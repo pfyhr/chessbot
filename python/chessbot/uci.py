@@ -18,6 +18,9 @@ Options exposed to the GUI:
     Sims         search simulations per move
     RootActions  root actions considered; 16 was the training default and is
                  worth about 160 Elo less than 32
+    RootNoise    Gumbel noise at the root (true by default). It is self-play's
+                 exploration; in a real game it only adds variety, and off
+                 the engine plays its best-ranked move every time
     Device       mps / cpu / cuda
 """
 
@@ -109,6 +112,7 @@ class Engine:
         self.generation = max(self.paths)
         self.sims = 128
         self.root_actions = 32
+        self.root_noise = True
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
@@ -156,6 +160,7 @@ class Engine:
             out(f"option name Generation type spin default {self.generation} min {lo} max {hi}")
             out(f"option name Sims type spin default {self.sims} min 1 max 100000")
             out(f"option name RootActions type spin default {self.root_actions} min 2 max 256")
+            out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
             out("option name Device type string default " + self.device)
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
@@ -191,6 +196,8 @@ class Engine:
             self.sims = max(1, int(value))
         elif name == "RootActions":
             self.root_actions = max(2, int(value))
+        elif name == "RootNoise":
+            self.root_noise = value.lower() in ("true", "1", "on", "yes")
         elif name == "Device":
             self.device, self.cache = value, {}
         elif name == "MultiPV":
@@ -347,6 +354,7 @@ class Engine:
             sims=sims,
             max_considered=self.root_actions,
             seed=self.rng.getrandbits(63),
+            root_noise=self.root_noise,
         )
         while (obs := search.next_batch()) is not None:
             with torch.no_grad():

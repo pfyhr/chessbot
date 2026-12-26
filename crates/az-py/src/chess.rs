@@ -575,11 +575,18 @@ pub struct PyChessSearch {
 impl PyChessSearch {
     /// One independent search per position, all sharing the network batches.
     #[new]
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0))]
-    fn new(positions: Vec<PyPosition>, sims: u32, max_considered: usize, seed: u64) -> Self {
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true))]
+    fn new(
+        positions: Vec<PyPosition>,
+        sims: u32,
+        max_considered: usize,
+        seed: u64,
+        root_noise: bool,
+    ) -> Self {
         let cfg = Config {
             sims,
             max_considered,
+            root_noise,
             ..Config::default()
         };
         let mut rng = Rng::new(seed);
