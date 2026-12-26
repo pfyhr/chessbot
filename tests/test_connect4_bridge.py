@@ -116,19 +116,20 @@ def test_selfplay_completes():
 
 
 def test_batches_stay_full_until_the_tail():
-    """Finished games are replaced immediately, so the batch should not sag.
+    """Every live slot contributes one leaf, and a slot never comes back.
 
-    Only the last `concurrency` games have nothing to refill from, so the batch
-    holds at the limit until that tail. Measured over the first 80% of the run,
-    where refills are still available.
+    Since games are dealt to slots in fixed quotas (reproducible when
+    threaded), a slot whose games ran short finishes its share early and goes
+    idle, so the batch sags before the very end. What must hold: full until
+    the first slot is done, and never growing after that.
     """
     sp, batches = run_selfplay(concurrency=16, total=160, sims=8)
     assert sp.games_completed == 160
-
-    body = batches[: int(len(batches) * 0.8)]
-    assert all(b == 16 for b in body), (
-        f"batch sagged mid-run: min {min(body)} of 16"
-    )
+    assert batches[0] == 16
+    assert all(a >= b for a, b in zip(batches, batches[1:])), "batch grew back"
+    # Each slot plays 10 games; the first can only run dry after several.
+    first_sag = next(i for i, b in enumerate(batches) if b < 16)
+    assert first_sag > len(batches) // 4
 
 
 def test_training_data_shapes_line_up():

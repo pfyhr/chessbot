@@ -90,7 +90,12 @@ def evaluate(net, batches, device, value_mix):
         tot["policy"] += pl.item()
         tot["value"] += vl.item()
         # Does the net's favourite legal move match the target's favourite?
-        legal_logits = logits.float().gather(1, idx).masked_fill(p == 0, -1e9)
+        # Mask only the padding (idx 0 with p 0), not every legal move the
+        # target gives p = 0: those are the net's worst picks, and hiding them
+        # read 23 % instead of 9 % on a barely trained net. A real move at
+        # policy index 0 with p = 0 is masked too; that is one move in 4672.
+        pad = (p == 0) & (idx == 0)
+        legal_logits = logits.float().gather(1, idx).masked_fill(pad, -1e9)
         tot["top1"] += (legal_logits.argmax(1) == p.argmax(1)).float().mean().item()
     net.train()
     return {k: v / len(batches) for k, v in tot.items()}
