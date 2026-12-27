@@ -83,7 +83,7 @@ Needed first (M1-M3 below): a larger book, one gauntlet script, and the curve fo
 | P0b | **Engine gap.** Lc0 (96x8 and 112x9 distilled nets) against warm-A2, equal time, mercury idle; and Lc0's own Elo per doubling of nodes from 128 to 4096 | How much of our deficit is engine and how much is net; the reference for whether our search scales (E5) |
 | M1 | Replace the 240-line book with a standard few-thousand-line one (verify source and licence first) | Matches of 2000+ games, so ±15 Elo is measurable |
 | M2 | `bench/gauntlet.sh`: frozen opponents (Lc0 small nets at fixed nodes, Stockfish rungs), fixed nodes, one Elo fit over the whole pool | One number per net, comparable across weeks (open since STATUS 2026-10-26) |
-| M3 | Elo(nodes) for warm-A2 at 64 ... 4096 in the gauntlet; read `q512`, the Lc0 ladder and the Stockfish ladder when chain3/chain4 finish | The baseline every later change is judged against |
+| M3 | Elo(nodes) for warm-A2 at 64 ... 4096 in the gauntlet; the Lc0 ladder and the Stockfish ladder when chain3/chain4 finish. `q512` landed: warm-A2 at 512 nodes beat itself at 128 by +197 ± 41 (300 games, noise off), about 100 Elo per doubling | The baseline every later change is judged against |
 
 ## Phase 1: the engine (mercury, no training)
 
@@ -93,7 +93,7 @@ costs at equal nodes.
 | # | change | why | expected |
 |---|---|---|---|
 | E1 | **Done** (PR #4, `bench/results/2026-12-27-clock-search.md`). One search per move, sized from the measured speed, cut at the deadline | The move was chosen by a third of the nodes the clock paid for | **+392 ± 77 Elo** new against old at 10+0.1 (200 games); `go movetime 2000` went from 95-166 nodes to 562-565. Less at longer clocks, not measured |
-| E2 | Many leaves per network call from one tree: the whole first Gumbel round in one batch (it is fixed before any result returns), then k leaves per pass with virtual visits | Batch 1 is the reason for 287 nodes/s | Most of the gap to Lc0; measure the Elo lost per node at batch 8 / 32 / 128 |
+| E2 | Many leaves per network call from one tree. **Step 1 done** (PR #5, `bench/results/2026-12-27-batched-leaves.md`): one leaf per root contender in each call, the same search to the last bit. **Step 2 open:** several leaves per subtree (virtual visits) to fill the late phases | Batch 1 was the reason for 287 nodes/s | Step 1: about 290 to 1,200-1,300 nodes/s on mercury, **+308 ± 62 Elo** against one leaf at 10+0.1 (200 games). Late phases still send 2-4 positions per call (300 of 387 calls at 2,000 simulations); step 2 is worth up to 6x more calls saved and must be measured for Elo lost per node at batch 8 / 32 / 128 |
 | E3 | Inference path for play: fold BatchNorm, fp16, compiled graph, packed inputs; then a native UCI binary (Rust, with `az-metal` on Apple and ONNX Runtime or TensorRT on CUDA) so no Python sits in the loop | The play path uses none of the speed work done for self-play | 1.3x measured for native Metal alone; more from fp16 and from removing Python |
 | E4 | Keep the subtree after each move; search on the opponent's time; honour `stop`; evaluation cache keyed on position and history | Free nodes | Measure the cache hit rate before building it |
 | E5 | The search rule at large budgets: PUCT against the current Gumbel rule at 512-8192 nodes, same net, plus `c_visit`/`c_scale` and root width at those budgets | Separates "the value head is the limit" from "the search stops scaling"; Lc0's curve from P0b is the yardstick | Decides bet order in Phase 2 |
