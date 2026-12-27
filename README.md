@@ -1,7 +1,9 @@
 # chessbot
 
-An AlphaZero-style self-improving chess engine. Rust core, PyTorch training, built to run
-on a single Apple Silicon machine.
+An AlphaZero-style chess engine. Rust core, PyTorch training, built to run on a single
+Apple Silicon machine, with CUDA paths for a borrowed or rented GPU. It learned first from
+its own self-play, and the network on the page now comes from a supervised warm start on
+Lc0's public training data.
 
 Three goals, in order:
 
@@ -20,11 +22,12 @@ Three goals, in order:
 - [x] **Phase 3** — chess self-play, and the search work it turned into:
   +531 Elo of self-improvement in 10h, plus +160 from proven-win propagation
   and a wider root search
-- [ ] Phase 4 — UCI binary, time-ladder checkpoints, fastchess/Ordo + SPRT
-  (every Elo figure so far is a 200-game match with no significance test)
-- [ ] Phase 5 — performance engineering, and a root-action sweep: worth +160 Elo
-  the one time it was changed, never tuned since
-- [ ] Phase 6 — tabula-rasa vs warm-start experiment
+- [~] Phase 4 — UCI engine (`chess-uci`) and fixed-node fastchess matches with paired
+  openings are done; time-ladder checkpoints, Ordo and SPRT are not
+- [~] Phase 5 — performance engineering: self-play from 765 to 201k evals/s on a 3090
+  (CUDA graphs, packed bridge), a native Metal prototype; the root-action sweep is open
+- [x] Phase 6 — tabula-rasa vs warm-start: a warm start on Lc0's data beat 72 hours of
+  our own self-play **295-0-5** (see [Warm start](#warm-start-from-lc0s-data))
 
 ## Layout
 
@@ -32,9 +35,13 @@ Three goals, in order:
 crates/az-core     game abstraction, encodings, Gumbel MCTS, self-play driver
 crates/az-perft    perft correctness + movegen throughput benchmark
 crates/az-py       PyO3 bindings -> the `chessbot_core` Python module
-python/chessbot    network, training loop, evaluation gates
+crates/az-wasm     the same core compiled to wasm for the browser build
+crates/az-metal    native Metal (MPSGraph) prototype of the network
+python/chessbot    network, self-play and supervised training, Lc0 importer, UCI engine
+web/               the browser build and its parity gates
 tests/             cross-language checks against python-chess
 bench/results      committed benchmark results and the decisions they drove
+docs/              plans: rented training, the big run, the policy-head question
 ```
 
 ## Play it in a browser
@@ -194,6 +201,7 @@ Options the GUI will show:
 | `Generation` | latest | which checkpoint to play — set it low to handicap it |
 | `Sims` | 128 | simulations per move when no clock is given |
 | `RootActions` | 32 | root actions considered; 16 was the training default and is worth ~160 Elo less |
+| `RootNoise` | true | root Gumbel noise. Off, the engine plays the move its search ranks best: **+299 ± 48 Elo** for warm-A2 at 128 nodes. Self-play needs it on |
 | `Device` | mps | `cpu` to leave the GPU to a training run |
 
 It accepts clocks (`wtime`/`btime`), fixed times (`movetime`) and node limits
@@ -247,6 +255,38 @@ The opening "instability" is also resolved: the metric read the **raw policy**, 
 really does prefer 1.g4. After search the engine plays 1.e4 with 69.5% of the mass. Four
 hypotheses were spent explaining a number that was never measuring what it was read as
 measuring — the third time a proxy has done that here.
+
+## Warm start from Lc0's data
+
+Lc0 publishes its self-play training data. `chessbot.lc0_data` converts its V6
+records into our own compact game store (replayable games plus sparse policies,
+~160 bytes per position), with zero mismatches against our move generator and policy
+indexing over 31,340 positions
+([report](bench/results/2026-11-12-lc0-data-as-a-warm-start.md)). `chessbot.train_supervised`
+trains on it; `bench/relay_shards.sh` streams shards to a GPU machine through a third one.
+
+| net | data | steps | result (fixed nodes, paired openings) |
+|---|---|---:|---|
+| warm-A | 86M test80 positions | 200k | beat `long-oct/gen2600` (72 h of self-play) **295-0-5** at 128 nodes |
+| warm-A2 | warm-A, continued on ~280M positions | +600k | beat warm-A **+74 ± 31** at 128 nodes, **+86 ± 27** at 1 node |
+
+Same 6x96 network (10.99M parameters) in all three. Both warm-start figures were measured
+with root noise on; noise-off reruns are queued.
+
+Against Lc0's own small networks at one node, warm-A2 (128 nodes, noise off) scores
+97-100% against the Maia nets (1100-2200), 90% against a distilled 96x8 net and 84%
+against a distilled 112x9 net, 40 games per rung. Harder rungs are next, to find where it
+scores 30-70%.
+
+**6x96 is near its ceiling.** warm-A2's training and validation policy losses are equal
+(2.079 vs 2.069): it is not memorising, it cannot fit the data any better. 3x the steps on
+3.5x the data moved the loss by 0.06. A bigger net is the next lever; on a 3090 one pass
+over 1.6B positions is ~4.5 h for 6x96, ~7.6 h for 10x128 and ~23 h for 15x192
+([throughput](bench/results/2026-11-15-supervised-throughput-3090.md)).
+
+`val_top1` in the training logs read too high before
+[the fix](python/chessbot/train_supervised.py) (it ignored the network's worst picks); the
+losses were always right, and matches decide.
 
 ## Compute budget
 
@@ -310,7 +350,7 @@ python3 -m venv .venv
 
 cargo build --release
 cargo test --release
-.venv/bin/python -m pytest tests/ -v          # 46 tests, no PYTHONPATH needed
+.venv/bin/python -m pytest tests/ -v          # 94 tests, no PYTHONPATH needed
 ```
 
 Always build in release. Debug builds are 20–50x slower and any timing from one is
