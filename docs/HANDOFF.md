@@ -1,6 +1,6 @@
 # Handoff: efficiency work toward beating Stockfish (2026-12-27)
 
-Start here. The goal, the measure and the bets are in `docs/efficiency-plan.md`;
+Start here (the previous handoff is [`handoff-2026-10-28.md`](handoff-2026-10-28.md)). The goal, the measure and the bets are in `docs/efficiency-plan.md`;
 literature in `docs/literature-architectures.md`; README "Next: strength per second"
 is the to-do list. Rules that carry over: commit and push finished work on a branch,
 not main; the user merges PRs. FEA solves never run on mercury; chessbot matches and
