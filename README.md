@@ -41,7 +41,7 @@ Details and status: [`docs/efficiency-plan.md`](docs/efficiency-plan.md).
   (does more search still pay, or is the value head the limit?)
 - [ ] Weight averaging of warm-A2's last checkpoints
 - [ ] Rented-GPU throughput per dollar (4090, 5090, A100, H100) for supervised training
-- [ ] Architecture comparison at equal training budget, judged at fixed time:
+- [ ] Architecture scaling study (about 5M / 20M / 80M parameters per family), judged at fixed time:
   ResNet + squeeze-excitation, efficient (depthwise) convolutions, a small transformer
   over the 64 squares, an attention policy head instead of the 4672 dense head,
   and distilling a large teacher into a fast student

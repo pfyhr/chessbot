@@ -43,6 +43,16 @@ fixed-time metric (and, for the page, ONNX Runtime Web latency):
 | attention policy head (from-square query x to-square key) | removes the 9.6M-parameter dense head; works with either trunk |
 | distillation: large teacher -> fast student | often the best strength-per-second trade |
 
+**Choose for the size we will grow into, not the size we are at.** The north star is
+Stockfish, and at Lc0's scale (80-190M parameters) transformers clearly lead, while at
+~6M two studies found convolutions as good or better (`docs/literature-architectures.md`).
+So the main experiment is a **scaling study**: the improved ResNet (better policy head,
+global pooling) and a small Lc0-style transformer, each at ~5M, ~20M and ~80M parameters
+on the same data, plotted as strength against training cost and against inference cost
+(fixed-time matches on the machine that will play). The family that keeps gaining with
+size wins, even if it loses at 6M. Distillation decouples the two choices: a large
+teacher can be a transformer while the player is the fastest student.
+
 Low-precision *training* is not a lever here: FP8/int8 training paths cover linear
 layers, our step is small convolutions and overhead, and bf16 + compile already gave
 1.6-3x. Low precision pays at inference (bet 3). A literature survey feeds this list.
