@@ -11,12 +11,16 @@ experiment that says whether the goal is reachable at all._
 scores over 50 % against Stockfish 19 using every CPU core of that same box, same clock.**
 Same box, same clock, same dollars: the comparison is what one rental buys either way.
 
+**Intermediate goal (Pontus, 2026-12-27): stage S3, Stockfish 19 at full strength on one
+thread, equal time.** The ceiling check showed Lc0 itself reaches S3 on such a box
+(47 %) and not S4 (31-36 %), so S3 comes first and S4 stays the goal beyond it.
+
 | stage | opponent | our side | status |
 |---|---|---|---|
 | S1 | Stockfish at 1 / 10 / 100 / 1000 nodes and `UCI_LimitStrength` 1320-2600 | 128 nodes | Read once, 40 games a rung (`bench/results/2026-12-27-ladders-and-swa.md`): level with `UCI_Elo` 2200 (48.75 %), 27.5 % against 2600, 83.75 % against 100 nodes, 25 % against 1,000 nodes |
 | S2 | Stockfish full strength, 1 thread, with 1/100 then 1/10 of our time | fixed time | |
-| S3 | Stockfish full strength, 1 thread, equal time | fixed time | |
-| S4 | Stockfish full strength, all cores of the box, equal time (10+0.1 and 60+0.6) | fixed time | the goal |
+| S3 | Stockfish full strength, 1 thread, equal time | fixed time | **the intermediate goal**; Lc0's two large nets score 47 % here |
+| S4 | Stockfish full strength, all cores of the box, equal time (10+0.1 and 60+0.6) | fixed time | the goal beyond S3; Lc0 scores 31-36 % here |
 
 A stage is passed at 50 % or better over at least 400 paired games.
 
@@ -79,7 +83,7 @@ Needed first (M1-M3 below): a larger book, one gauntlet script, and the curve fo
 | # | experiment | what it decides |
 |---|---|---|
 | P0a | **Ceiling check.** On one rented 5090 box: Lc0 with three or four of its published nets (from about 10M to its largest transformer) against Stockfish 19 at 1 thread and at all cores, 100 games each at 10+0.1, one game at a time; 60+0.6 only for the net nearest parity | Whether S4 is reachable on this hardware by anyone; which net size sits at parity for each stage; the nodes per second our engine must reach. If Lc0's best net loses badly at all cores, S4 is redefined before any money goes into training |
-| | _P0a result, 2026-12-27_ (`bench/results/2026-12-27-ceiling/README.md` on `head-bench`): RTX 5090 with a Ryzen 7 7800X3D (16 threads), $4.38. Lc0 0.32.1 with default settings against Stockfish 19, 100 games a pairing at 10+0.1. Against 14 threads: BT4 32.5 % (-127 ± 32), t3-512x15 35.5 % (-104 ± 26), t1-256x10 25.5 %; t3-512x15 again at 60+0.6: 30.8 % (-140 ± 31, 60 games). Against one thread: BT4 and t3-512x15 47.0 % each (-21 ± 34), t1-256x10 34.5 % | **S4 is not reached by Lc0 on this box; S3 is about parity for its two large nets.** The stop rule below applies; the goal's wording is Pontus's to change. Lc0 was not tuned for the card |
+| | _P0a result, 2026-12-27_ (`bench/results/2026-12-27-ceiling/README.md` on `head-bench`): RTX 5090 with a Ryzen 7 7800X3D (16 threads), $4.38. Lc0 0.32.1 with default settings against Stockfish 19, 100 games a pairing at 10+0.1. Against 14 threads: BT4 32.5 % (-127 ± 32), t3-512x15 35.5 % (-104 ± 26), t1-256x10 25.5 %; t3-512x15 again at 60+0.6: 30.8 % (-140 ± 31, 60 games). Against one thread: BT4 and t3-512x15 47.0 % each (-21 ± 34), t1-256x10 34.5 % | **S4 is not reached by Lc0 on this box; S3 is about parity for its two large nets.** The stop rule below applied: S3 is now the intermediate goal. Lc0 was not tuned for the card |
 | P0b | **Engine gap.** Lc0 (96x8 and 112x9 distilled nets) against warm-A2, equal time, mercury idle; and Lc0's own Elo per doubling of nodes from 128 to 4096 | How much of our deficit is engine and how much is net; the reference for whether our search scales (E5) |
 | M1 | Replace the 240-line book with a standard few-thousand-line one (verify source and licence first) | Matches of 2000+ games, so ±15 Elo is measurable |
 | M2 | `bench/gauntlet.sh`: frozen opponents (Lc0 small nets at fixed nodes, Stockfish rungs), fixed nodes, one Elo fit over the whole pool | One number per net, comparable across weeks (open since STATUS 2026-10-26) |
@@ -127,8 +131,8 @@ alpha-beta, Stockfish's own design) stays the long shot after S3.
   all cores, the goal becomes the hardest stage Lc0 does reach, and beating Lc0's
   strength per second at that stage.
   _2026-12-27: it cannot (32-36 % at 10+0.1, 31 % at 60+0.6, default settings). The
-  hardest stage Lc0 reaches is S3, one Stockfish thread at equal time, at 47 %. Proposed
-  and not yet confirmed: S3 becomes the goal, with S4 kept as the stretch beyond it._
+  hardest stage Lc0 reaches is S3, one Stockfish thread at equal time, at 47 %.
+  Confirmed by Pontus the same day: S3 is the intermediate goal, S4 stays beyond it._
 - No training run above $10 before Phase 1's gate: until then a stronger net is played at
   a small fraction of the nodes the card can deliver.
 - Every training run states its price and the stage it is meant to pass before it starts.
