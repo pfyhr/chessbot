@@ -9,6 +9,7 @@ tests are about time, not about moves.
 from __future__ import annotations
 
 import chessbot_core as cc
+import numpy as np
 import pytest
 import torch
 
@@ -232,3 +233,35 @@ def test_a_clock_search_with_leaves_per_move_stops_in_time(engine):
         took = go(engine, "go movetime 1000")
         assert took <= 1.0, f"overran: {took:.3f}s"
     assert engine.last["elapsed"] >= 0.75, engine.last
+
+
+
+def test_the_value_transform_constants_reach_the_search(engine, monkeypatch):
+    """`CVisit` and `CScale` are passed on; unset, the core keeps its defaults."""
+    seen = []
+    made = cc.ChessSearch
+    monkeypatch.setattr(cc, "ChessSearch", lambda *a, **k: seen.append((k["c_visit"], k["c_scale"])) or made(*a, **k))
+    engine.handle("go nodes 64")
+    engine.handle("setoption name CVisit value 25")
+    engine.handle("setoption name CScale value 0.4")
+    engine.handle("go nodes 64")
+    assert seen == [(None, None), (25.0, 0.4)]
+
+
+def test_the_value_transform_constants_change_the_search():
+    """The defaults are 50 and 0.1; another scale gives another tree."""
+    weights = np.random.default_rng(0).standard_normal(cc.OBS_SHAPE).astype(np.float32)
+
+    def searched(**constants):
+        search = cc.ChessSearch([cc.Position()], sims=400, max_considered=32, seed=1, root_noise=False, **constants)
+        while (obs := search.next_batch()) is not None:
+            key = (obs * weights).sum(axis=(1, 2, 3))  # one number per position, whatever the order
+            logits = np.sin(np.outer(1.0 + key, np.arange(cc.POLICY_LEN))).astype(np.float32)
+            search.submit(logits, np.tanh(key).astype(np.float32))
+        # Root visits are fixed by the halving schedule; what the constants
+        # change is where each move's simulations go below it, so its value.
+        return search.root_detail()
+
+    assert searched() == searched(c_visit=50.0, c_scale=0.1)
+    assert searched() != searched(c_scale=1.0)
+    assert searched() != searched(c_visit=500.0)
