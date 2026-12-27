@@ -15,7 +15,7 @@ beyond a second or two of import time at startup.
 Options exposed to the GUI:
 
     Generation   which checkpoint to play (default: the latest)
-    Sims         search simulations per move
+    Sims         search simulations per move when no clock is given
     RootActions  root actions considered; 16 was the training default and is
                  worth about 160 Elo less than 32
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
@@ -44,6 +44,13 @@ from .net import Net, load_checkpoint, net_from_checkpoint
 
 ENGINE_NAME = "chessbot"
 ENGINE_AUTHOR = "pontus"
+
+# Clock play. One search per move, sized from the measured speed and cut at
+# the deadline; see `Engine.go_timed`.
+MOVE_OVERHEAD = 0.02  # seconds held back for picking the move and writing it
+CLOCK_SHARE = 0.5  # never plan to spend more than this share of the clock on one move
+MAX_TIMED_SIMS = 500_000  # about 1 KB a node; this is where memory, not time, decides
+INFO_EVERY = 1.0  # seconds between progress reports during a clock search
 
 # Lc0's win-probability to centipawn mapping. Any monotonic transform would do;
 # this one is the convention GUIs are used to reading.
@@ -77,6 +84,51 @@ def wdl_of(value: float) -> str:
     loss = max(0.0, 1.0 - win - draw)
     total = win + draw + loss or 1.0
     return f"wdl {int(win / total * 1000)} {int(draw / total * 1000)} {int(loss / total * 1000)}"
+
+
+def halving_spend(sims: int, legal: int, considered: int) -> int:
+    """Simulations a search given a budget of `sims` actually runs.
+
+    Sequential halving gives every contender in a phase the same whole number
+    of visits, `sims // (phases * contenders)`, so part of the budget is never
+    spent: 162 of 196 with 20 legal moves, 120 of 128 with 32. This mirrors
+    `begin_phase` and `next_root_edge` in `mcts.rs`; `test_uci_clock.py` holds
+    the two together.
+    """
+    m = max(1, min(considered, legal))
+    phases = max(1, (m - 1).bit_length())
+    used = 0
+    while m > 1 and used < sims:
+        used += min(max(sims // (phases * m), 1) * m, sims - used)
+        m = (m + 1) // 2
+    return used
+
+
+def budget_for(target: int, legal: int, considered: int) -> int:
+    """The budget to ask for when there is time for `target` simulations.
+
+    Asking for `target` itself runs fewer (see `halving_spend`), and on a
+    clock the shortfall is time handed back unused. So ask for the smallest
+    budget that would run at least `target` and let the deadline end it --
+    as long as that only trims the last visits of the last phase. Otherwise
+    take the budget that runs the most without going over.
+
+    The rounding loses less than one visit per contender per phase, which
+    bounds how far to look.
+    """
+    m = max(1, min(considered, legal))
+    if m == 1:
+        return target
+    phases = (m - 1).bit_length()
+    under, under_spend = target, halving_spend(target, legal, considered)
+    for sims in range(target, target + phases * m + 1):
+        spend = halving_spend(sims, legal, considered)
+        if spend >= target:
+            last_phase_visits = max(sims // (phases * 2), 1)
+            return sims if spend - target <= last_phase_visits else under
+        if spend > under_spend:
+            under, under_spend = sims, spend
+    return under
 
 
 # Set CHESSBOT_UCI_LOG to a path to record the conversation. Protocol bugs with a
@@ -131,6 +183,13 @@ class Engine:
         # only loses a little depth, and the average corrects upward within a
         # move or two.
         self.sps = 120.0
+        # The slowest single network call lately, in seconds. A hard limit
+        # (`movetime`) has to leave room for one of these after its last check.
+        self.slow_batch = 0.01
+        # Injectable so tests can run the clock logic on a clock of their own.
+        self.now = time.perf_counter
+        # What the last search did, for the log and for tests.
+        self.last: dict = {}
 
     # --- network ------------------------------------------------------------
 
@@ -166,7 +225,10 @@ class Engine:
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
         elif cmd == "isready":
+            fresh = self.generation not in self.cache
             self.net()  # pay the load cost here, where the GUI expects to wait
+            if fresh:
+                self.warm_up()
             out("readyok")
         elif cmd == "setoption":
             self.set_option(args)
@@ -178,8 +240,9 @@ class Engine:
             self.go(args)
         elif cmd == "quit":
             return False
-        # "stop" and "ponderhit" are accepted and ignored: search is not
-        # interruptible mid-way, and every search here is short.
+        # "stop" outside a search and "ponderhit" are accepted and ignored.
+        # Clock and infinite searches read `stop` themselves, between network
+        # calls; a fixed-node search runs to its end.
         return True
 
     def set_option(self, args: list[str]) -> None:
@@ -223,34 +286,47 @@ class Engine:
 
     # --- search -------------------------------------------------------------
 
-    def go_timed(self, seconds: float) -> None:
-        """Search under a clock, deepening until the next round would overrun.
+    def warm_up(self) -> None:
+        """Measure the search speed once the network is loaded.
 
-        A single fixed-size search cannot respect a clock: the budget is chosen
-        from an estimated speed, and if the estimate is optimistic the engine
-        flags. Deepening in rounds and checking the clock between them turns a
-        guess into a guarantee -- the worst case is one round of overshoot, not
-        an unbounded one.
+        The first clock move is sized from this instead of from a guess, and
+        the one-off costs of the first network calls are paid here, where the
+        GUI expects to wait, rather than on the clock.
         """
-        deadline = time.perf_counter() + seconds
-        best = None
-        sims = 24
-        total_nodes = 0
-        total_time = 0.0
+        pos, self.pos = self.pos, cc.Position()
+        try:
+            self.run_search(16)
+            _, _, elapsed, done, _ = self.run_search(48)
+        finally:
+            self.pos = pos
+        if done:
+            self.sps = done / elapsed
+        self.slow_batch = self.last["worst"]
 
-        while True:
-            best, detail, elapsed, done, nodes = self.run_search(sims)
-            total_nodes += nodes
-            total_time += elapsed
-            self.report(detail, total_time, done, total_nodes, best)
+    def go_timed(self, deadline: float, seconds: float, legal: int) -> None:
+        """One search for the whole move, cut off at the deadline.
 
-            remaining = deadline - time.perf_counter()
-            next_cost = (sims * 2) / max(self.sps, 1.0)
-            if remaining <= 0 or next_cost > remaining:
-                break
-            sims = min(sims * 2, 4096)
+        The search is sized to run the measured speed times the time allowed,
+        so the halving schedule is laid out for the search that will actually
+        run.
+        The clock is checked before every network call: if the speed estimate
+        was optimistic the search stops where it is and plays its best move so
+        far, and if it was pessimistic the move comes back early.
 
+        This replaces deepening in rounds of 24, 48, 96, ... simulations, each
+        a fresh search. That was safe on the clock but the move came from the
+        last round alone: between a quarter and a half of the simulations the
+        time paid for.
+        """
+        target = max(1, min(int(self.sps * seconds), MAX_TIMED_SIMS))
+        sims = budget_for(target, legal, self.root_actions)
+        best, detail, elapsed, done, nodes = self.run_search(sims, deadline)
+        self.report(detail, elapsed, done, nodes, best)
+        log("#", f"clock allowed {seconds:.3f} used {elapsed:.3f} sims {done}/{sims} "
+                 f"sps {self.sps:.0f} cut {self.last['cut']}")
         out(f"bestmove {best}")
+        if self.last["quit"]:
+            raise SystemExit(0)
 
     def budget(self, args: list[str]) -> int:
         """Simulations to spend, from whatever the GUI asked for."""
@@ -265,25 +341,30 @@ class Engine:
         return -1  # no node limit; the caller works out the clock
 
     def seconds_available(self, args: list[str]) -> float | None:
-        """How long this move may take, or None if the GUI gave no clock."""
+        """How long this move may take, or None if the GUI gave no clock.
+
+        `movetime` is a hard limit, so it keeps back room for one slow network
+        call after the last check of the clock. A game clock is a budget: the
+        move gets an even share of what is left plus the increment, never more
+        than `CLOCK_SHARE` of the clock, and a late move costs a little of the
+        rest rather than the game.
+        """
         opts = {}
         for i, a in enumerate(args):
             if a in ("wtime", "btime", "winc", "binc", "movetime", "movestogo"):
                 if i + 1 < len(args):
                     opts[a] = int(args[i + 1])
 
-        seconds = None
         if "movetime" in opts:
-            seconds = opts["movetime"] / 1000.0
+            seconds = opts["movetime"] / 1000.0 - 2 * self.slow_batch
         else:
             ours = opts.get("wtime" if self.pos.turn == "white" else "btime")
-            if ours is not None:
-                inc = opts.get("winc" if self.pos.turn == "white" else "binc", 0)
-                moves_left = max(10, opts.get("movestogo", 30))
-                seconds = (ours / moves_left + inc) / 1000.0
-        # Leave headroom: a GUI that flags the engine is worse than one move
-        # searched a little less deeply.
-        return None if seconds is None else seconds * 0.7
+            if ours is None:
+                return None
+            inc = opts.get("winc" if self.pos.turn == "white" else "binc", 0)
+            moves_left = max(10, opts.get("movestogo", 30))
+            seconds = min(ours / moves_left + inc, CLOCK_SHARE * ours) / 1000.0
+        return max(0.0, seconds - MOVE_OVERHEAD)
 
     def pending_input(self) -> list[str]:
         """Whatever the GUI has said since we last looked, without blocking."""
@@ -294,6 +375,26 @@ class Engine:
                 break
             lines.append(line.strip())
         return lines
+
+    def poll(self) -> tuple[bool, bool]:
+        """Act on what the GUI said mid-search. Returns `(stop, quit)`.
+
+        Anything other than `stop`, `quit` and `isready` -- `position`, `go`,
+        `setoption` -- belongs to the next turn. It is kept, and the search
+        stops so that it gets one.
+        """
+        stop = quitting = False
+        for line in self.pending_input():
+            if line == "stop":
+                stop = True
+            elif line == "quit":
+                stop = quitting = True
+            elif line == "isready":
+                out("readyok")
+            elif line:
+                self.queued.append(line)
+                stop = True
+        return stop, quitting
 
     def go_infinite(self) -> None:
         """Analyse until told to stop, reporting as we go.
@@ -321,19 +422,7 @@ class Engine:
             total_time += elapsed
             self.report(detail, total_time, done, total_nodes, best)
 
-            stop = False
-            for line in self.pending_input():
-                if line == "stop":
-                    stop = True
-                elif line == "quit":
-                    stop, quitting = True, True
-                elif line == "isready":
-                    out("readyok")
-                elif line:
-                    # Anything else -- `position`, `go`, `setoption` -- belongs to
-                    # the next turn. Keep it and stop searching so it gets one.
-                    self.queued.append(line)
-                    stop = True
+            stop, quitting = self.poll()
             if stop:
                 break
             # Cap the round size: each round is a fresh search, so a huge one
@@ -345,9 +434,16 @@ class Engine:
         if quitting:
             raise SystemExit(0)
 
-    def run_search(self, sims: int):
+    def run_search(self, sims: int, deadline: float | None = None):
+        """Search the current position for `sims` simulations.
+
+        With a `deadline` (on `self.now`'s clock) the search also stops when
+        the next network call would run past it, or when the GUI says `stop`,
+        and reports its progress every `INFO_EVERY` seconds. The root is always
+        evaluated first: without it there is no move to return.
+        """
         net = self.net()
-        started = time.perf_counter()
+        started = self.now()
         self.searches_done += 1
         search = cc.ChessSearch(
             [self.pos],
@@ -356,7 +452,27 @@ class Engine:
             seed=self.rng.getrandbits(63),
             root_noise=self.root_noise,
         )
-        while (obs := search.next_batch()) is not None:
+        batches, worst, cut, quitting = 0, 0.0, None, False
+        last_info = started
+        while True:
+            if deadline is not None and batches:
+                t = self.now()
+                if t + (t - started) / batches > deadline:
+                    cut = "clock"
+                    break
+                stop, quitting = self.poll()
+                if stop:
+                    cut = "stop"
+                    break
+                if t - last_info >= INFO_EVERY:
+                    last_info = t
+                    if detail := search.root_detail():
+                        self.report(detail, t - started, int(search.simulations()[0]),
+                                    int(search.nodes()[0]), None)
+            obs = search.next_batch()
+            if obs is None:
+                break
+            t0 = self.now()
             with torch.no_grad():
                 logits, wdl = net(torch.from_numpy(obs).to(self.device))
                 p = torch.softmax(wdl.float(), dim=-1)
@@ -365,9 +481,17 @@ class Engine:
                 np.ascontiguousarray(logits.float().cpu().numpy()),
                 np.ascontiguousarray(values.astype(np.float32)),
             )
-        elapsed = max(1e-6, time.perf_counter() - started)
+            batches += 1
+            worst = max(worst, self.now() - t0)
+        elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
-        self.sps = 0.7 * self.sps + 0.3 * (done / elapsed)
+        # A handful of simulations is mostly the root call, not a speed.
+        if done >= 8:
+            self.sps = 0.7 * self.sps + 0.3 * (done / elapsed)
+        # Remember a slow call for a while, then let it fade.
+        self.slow_batch = max(worst, 0.8 * self.slow_batch)
+        self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
+                         worst=worst, cut=cut, quit=quitting)
         return (
             search.moves()[0],
             search.root_detail(),
@@ -414,6 +538,7 @@ class Engine:
             out(f"info depth 1 nodes {nodes} time {ms} nps {nps} pv {best}")
 
     def go(self, args: list[str]) -> None:
+        received = self.now()
         moves, outcome = self.pos.expand()
         if outcome is not None or not moves:
             out("bestmove 0000")
@@ -436,7 +561,7 @@ class Engine:
             self.report(detail, elapsed, done, nodes, best)
             out(f"bestmove {best}")
         else:
-            self.go_timed(seconds)
+            self.go_timed(received + seconds, seconds, len(moves))
 
 
 def commands(engine: "Engine"):
