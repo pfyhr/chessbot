@@ -73,11 +73,24 @@ Two readings:
 
 Pairs (0 to 2 points): 6, 11, 41, 17, 25. No game was lost on time by either side.
 
-About three times the nodes bought 78 Elo. At these node counts the exact search gains
-about 100 Elo per doubling (`q512`: 512 against 128 nodes, +197 ± 41), so three times
-the nodes of the exact search would be worth about 150. The wide search therefore gives
-up something like half of its extra nodes. That is an inference from two clock
-matches; the Elo at equal nodes has not been measured yet.
+## Matches at equal nodes
+
+Does the wider search cost strength per node? `LeavesPerMove` 16 and 4 against 1, every
+move searched with 800 nodes, 200 games each:
+
+| `LeavesPerMove` | games | wins | losses | draws | score | Elo against the exact search |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 200 | 78 | 85 | 37 | 48.25 % | **-12 ± 43** |
+| 4 | 200 | 87 | 77 | 36 | 52.5 % | **+17 ± 41** |
+
+No loss that 200 games can see: at 800 nodes the wide search costs less than about 55
+Elo, and the best estimate is nothing.
+
+That fits the clock result. Three times the nodes bought 78 Elo because a doubling is
+worth less and less for this net: +197 ± 41 for 128 to 512 nodes (`q512`, two
+doublings), and at the clock the two sides searched about 500 and 1,500 nodes a move.
+The earlier curve for gen695 read +59 and +42 for the doublings to 512 and 1,024
+(`2026-10-07-what-search-is-worth.md`).
 
 `LeavesPerMove` is 16 by default from here on. 4 and 8 were not played at a clock; by
 speed alone 8 is within 10 % of 16.
