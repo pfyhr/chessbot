@@ -33,6 +33,26 @@
 //! }
 //! let (mv, target) = search.result();
 //! ```
+//!
+//! # Many leaves per network call
+//!
+//! One tree can also hand out several leaves at once, for a caller with a
+//! single game and a network that costs about the same for 32 positions as
+//! for one:
+//!
+//! ```text
+//! while search.prepare_batch(32) > 0 {
+//!     for pos in search.batch_positions() { pos.encode(...) }
+//!     search.apply_batch(&logits, &values);
+//! }
+//! ```
+//!
+//! This changes the order simulations run in and nothing else. Within a
+//! halving phase every contender owns its own subtree, and a simulation reads
+//! and writes only the subtree it descends, so one simulation from each of
+//! several contenders can wait on the network together. The result is the one
+//! the one-leaf loop gives, bit for bit; `batched_search_is_the_same_search`
+//! holds it there.
 
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
@@ -170,6 +190,21 @@ pub struct Search<G: Game> {
     pending: u32,
     finished: bool,
 
+    /// Batched driving only: simulations that reached a leaf and are waiting
+    /// for the network. At most one per root contender.
+    flights: Vec<Flight>,
+    /// Batched driving only: visits each contender still has to start in the
+    /// current phase, in `contenders` order.
+    left: Vec<u32>,
+    /// Whether `left` describes the current phase.
+    left_ready: bool,
+}
+
+/// A simulation waiting for its leaf to be evaluated.
+struct Flight {
+    node: u32,
+    /// Descent path awaiting backup, as [`Search::path`].
+    path: Vec<(u32, usize)>,
 }
 
 impl<G: Game> Search<G> {
@@ -198,6 +233,9 @@ impl<G: Game> Search<G> {
             path: Vec::new(),
             pending: 0,
             finished: false,
+            flights: Vec::new(),
+            left: Vec::new(),
+            left_ready: false,
         };
         s.seed_gumbel(rng);
         s
@@ -290,67 +328,193 @@ impl<G: Game> Search<G> {
             };
 
             self.sims_done += 1;
-            self.path.clear();
+            if let Some(leaf) = self.descend(root_edge) {
+                self.pending = leaf;
+                return Status::NeedsEval;
+            }
+        }
+    }
 
-            // Descend: the root step is dictated by sequential halving, every
-            // step below it by the completed-Q improved policy.
-            let mut node = 0u32;
-            let mut edge = root_edge;
-            loop {
-                self.path.push((node, edge));
-                let child = self.nodes[node as usize].edges[edge].child;
+    /// Run one simulation down `root_edge` as far as it goes without the
+    /// network, leaving its path in `self.path`.
+    ///
+    /// Returns the leaf that needs evaluating. `None` means the simulation
+    /// ended on a result the rules already give, and has been backed up.
+    fn descend(&mut self, root_edge: usize) -> Option<u32> {
+        self.path.clear();
 
-                if child == NO_CHILD {
-                    prof_count!("n_create_child", 1);
-                    let created = prof_time!("ns_create_child", self.create_child(node, edge));
-                    if let Some(o) = self.nodes[created as usize].terminal {
-                        // Terminal leaves carry their own exact value; no
-                        // network call needed.
-                        self.backup(created, o.value());
-                        break;
-                    }
-                    self.pending = created;
-                    // Depth of the simulation that is asking for an evaluation.
-                    // A depth-1 leaf is a direct child of the root, chosen before
-                    // any result came back, so it could have shared a batch with
-                    // every other depth-1 leaf of this move. Deeper leaves were
-                    // selected using earlier results and could not.
-                    prof_count!("n_leaf_depth_sum", self.path.len() as u64);
-                    match self.path.len() {
-                        0 | 1 => prof_count!("n_leaf_d1", 1),
-                        2 => prof_count!("n_leaf_d2", 1),
-                        3 => prof_count!("n_leaf_d3", 1),
-                        4 => prof_count!("n_leaf_d4", 1),
-                        5 => prof_count!("n_leaf_d5", 1),
-                        6 => prof_count!("n_leaf_d6", 1),
-                        7 => prof_count!("n_leaf_d7", 1),
-                        8 => prof_count!("n_leaf_d8", 1),
-                        _ => prof_count!("n_leaf_d9p", 1),
-                    }
-                    return Status::NeedsEval;
+        // The root step is dictated by sequential halving, every step below
+        // it by the completed-Q improved policy.
+        let mut node = 0u32;
+        let mut edge = root_edge;
+        loop {
+            self.path.push((node, edge));
+            let child = self.nodes[node as usize].edges[edge].child;
+
+            if child == NO_CHILD {
+                prof_count!("n_create_child", 1);
+                let created = prof_time!("ns_create_child", self.create_child(node, edge));
+                if let Some(o) = self.nodes[created as usize].terminal {
+                    // Terminal leaves carry their own exact value; no
+                    // network call needed.
+                    self.backup(created, o.value());
+                    return None;
                 }
-
-                if !self.nodes[child as usize].expanded {
-                    // Reached before but never evaluated (can only happen for
-                    // terminal nodes, which are handled at creation).
-                    self.pending = child;
-                    return Status::NeedsEval;
+                // Depth of the simulation that is asking for an evaluation.
+                // A depth-1 leaf is a direct child of the root, chosen before
+                // any result came back, so it could have shared a batch with
+                // every other depth-1 leaf of this move. Deeper leaves were
+                // selected using earlier results and could not.
+                prof_count!("n_leaf_depth_sum", self.path.len() as u64);
+                match self.path.len() {
+                    0 | 1 => prof_count!("n_leaf_d1", 1),
+                    2 => prof_count!("n_leaf_d2", 1),
+                    3 => prof_count!("n_leaf_d3", 1),
+                    4 => prof_count!("n_leaf_d4", 1),
+                    5 => prof_count!("n_leaf_d5", 1),
+                    6 => prof_count!("n_leaf_d6", 1),
+                    7 => prof_count!("n_leaf_d7", 1),
+                    8 => prof_count!("n_leaf_d8", 1),
+                    _ => prof_count!("n_leaf_d9p", 1),
                 }
-                // A settled node has nothing left to teach. Back up the certainty
-                // rather than spending a simulation inside it -- otherwise the
-                // budget drains into lines whose result is already known.
-                let settled = self.nodes[child as usize]
-                    .terminal
-                    .or(self.nodes[child as usize].proven);
-                if let Some(o) = settled {
-                    self.backup(child, o.value());
+                return Some(created);
+            }
+
+            if !self.nodes[child as usize].expanded {
+                // Reached before but never evaluated (can only happen for
+                // terminal nodes, which are handled at creation).
+                return Some(child);
+            }
+            // A settled node has nothing left to teach. Back up the certainty
+            // rather than spending a simulation inside it -- otherwise the
+            // budget drains into lines whose result is already known.
+            let settled = self.nodes[child as usize]
+                .terminal
+                .or(self.nodes[child as usize].proven);
+            if let Some(o) = settled {
+                self.backup(child, o.value());
+                return None;
+            }
+
+            node = child;
+            prof_count!("n_select_interior", 1);
+            edge = prof_time!("ns_select_interior", self.select_interior(node));
+        }
+    }
+
+    // --- many leaves per network call ---------------------------------------
+
+    /// Advance until up to `max` leaves need the network, or the search is
+    /// done. Returns how many are waiting; zero means call [`Search::result`].
+    ///
+    /// Use either this with [`Search::apply_batch`], or [`Search::prepare`]
+    /// with [`Search::apply`], for the whole of one search -- not both.
+    pub fn prepare_batch(&mut self, max: usize) -> usize {
+        debug_assert!(self.flights.is_empty(), "apply_batch the last batch first");
+        if self.finished || max == 0 {
+            return 0;
+        }
+        if !self.nodes[0].expanded {
+            if self.nodes[0].terminal.is_some() {
+                self.finished = true;
+                return 0;
+            }
+            self.flights.push(Flight {
+                node: 0,
+                path: Vec::new(),
+            });
+            return 1;
+        }
+
+        loop {
+            if !self.left_ready {
+                if !self.open_phase() {
+                    self.finished = true;
+                    return 0;
+                }
+                self.left_ready = true;
+            }
+
+            // One simulation in flight per contender. A simulation that ends
+            // without the network is backed up on the spot, and its contender
+            // starts the next one.
+            for slot in 0..self.contenders.len() {
+                if self.flights.len() >= max {
                     break;
                 }
-
-                node = child;
-                prof_count!("n_select_interior", 1);
-                edge = prof_time!("ns_select_interior", self.select_interior(node));
+                while self.left[slot] > 0 {
+                    self.left[slot] -= 1;
+                    self.sims_done += 1;
+                    if let Some(node) = self.descend(self.contenders[slot]) {
+                        self.flights.push(Flight {
+                            node,
+                            path: std::mem::take(&mut self.path),
+                        });
+                        break;
+                    }
+                }
             }
+            if !self.flights.is_empty() {
+                return self.flights.len();
+            }
+
+            // Nothing in flight and nothing left to start: the phase is over.
+            // The same test, in the same place, as `next_root_edge`.
+            if self.sims_done >= self.cfg.sims || self.contenders.len() <= 1 {
+                self.finished = true;
+                return 0;
+            }
+            self.halve();
+            self.left_ready = false;
+        }
+    }
+
+    /// Share out the current phase's visits, exactly as `next_root_edge`
+    /// would walk them: `visits_each` per contender in order, until the
+    /// budget runs out. False when there is nothing to search.
+    fn open_phase(&mut self) -> bool {
+        if self.sims_done >= self.cfg.sims || self.contenders.len() <= 1 {
+            return false;
+        }
+        let mut budget = self.cfg.sims - self.sims_done;
+        let each = self.visits_each;
+        self.left = self
+            .contenders
+            .iter()
+            .map(|_| {
+                let visits = each.min(budget);
+                budget -= visits;
+                visits
+            })
+            .collect();
+        true
+    }
+
+    /// The positions waiting for the network, in the order
+    /// [`Search::apply_batch`] expects their results.
+    pub fn batch_positions(&self) -> impl Iterator<Item = &G> {
+        self.flights.iter().map(|f| &self.nodes[f.node as usize].pos)
+    }
+
+    /// Feed back the evaluations for [`Search::batch_positions`]: `logits`
+    /// holds one full policy vector per position, `values` one value each,
+    /// from that position's mover perspective.
+    pub fn apply_batch(&mut self, logits: &[f32], values: &[f32]) {
+        debug_assert_eq!(values.len(), self.flights.len());
+        debug_assert_eq!(logits.len(), self.flights.len() * G::POLICY_LEN);
+        let flights = std::mem::take(&mut self.flights);
+        for (k, flight) in flights.into_iter().enumerate() {
+            let row = &logits[k * G::POLICY_LEN..(k + 1) * G::POLICY_LEN];
+            self.expand_node(flight.node, row, values[k]);
+            if flight.node == 0 {
+                // As in `apply`: the root evaluation is not a simulation.
+                self.start_root_phases();
+                self.nodes[0].visits = 1;
+                self.left_ready = false;
+                continue;
+            }
+            self.path = flight.path;
+            self.backup(flight.node, values[k]);
         }
     }
 
@@ -904,6 +1068,142 @@ mod tests {
             s.apply(&logits, value);
         }
         s
+    }
+
+    /// A deterministic stand-in network: logits and value are a hash of the
+    /// observation, so two searches meet the same "network" whatever order
+    /// they ask in.
+    fn hashed_eval<G: Game>(pos: &G) -> (Vec<f32>, f32) {
+        let mut obs = vec![0.0f32; crate::game::obs_len::<G>()];
+        pos.encode(&mut obs);
+        let mut h = 0xcbf2_9ce4_8422_2325u64;
+        for (i, &x) in obs.iter().enumerate() {
+            if x != 0.0 {
+                h = (h ^ (i as u64) ^ ((x.to_bits() as u64) << 32)).wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        let mut next = move || {
+            h ^= h << 13;
+            h ^= h >> 7;
+            h ^= h << 17;
+            (h >> 40) as f32 / (1u32 << 24) as f32
+        };
+        let logits = (0..G::POLICY_LEN).map(|_| 4.0 * next() - 2.0).collect();
+        (logits, 1.6 * next() - 0.8)
+    }
+
+    fn run_batched<G: Game>(
+        root: G,
+        cfg: Config,
+        seed: u64,
+        max: usize,
+        eval: impl Fn(&G) -> (Vec<f32>, f32),
+    ) -> (Search<G>, Vec<usize>) {
+        let mut rng = Rng::new(seed);
+        let mut s = Search::new(root, cfg, &mut rng);
+        let mut sizes = Vec::new();
+        loop {
+            let n = s.prepare_batch(max);
+            if n == 0 {
+                break;
+            }
+            sizes.push(n);
+            let (mut logits, mut values) = (Vec::new(), Vec::new());
+            for pos in s.batch_positions() {
+                let (l, v) = eval(pos);
+                logits.extend(l);
+                values.push(v);
+            }
+            assert_eq!(values.len(), n);
+            s.apply_batch(&logits, &values);
+        }
+        (s, sizes)
+    }
+
+    /// Everything a caller can read from a finished search.
+    fn outcome_of<G: Game>(s: &Search<G>) -> (G::Move, Vec<f32>, Vec<RootMove<G>>, u32, Option<Outcome>, f32)
+    where
+        G::Move: PartialEq + std::fmt::Debug,
+    {
+        let (mv, target) = s.result();
+        (mv, target, s.root_detail(), s.simulations(), s.proven(), s.root_value())
+    }
+
+    fn assert_batching_changes_nothing<G: Game>(root: G, sims: &[u32], considered: &[usize])
+    where
+        G::Move: PartialEq + std::fmt::Debug,
+    {
+        for &sims in sims {
+            for &max_considered in considered {
+                for root_noise in [false, true] {
+                    for seed in 0..3 {
+                        let cfg = Config {
+                            sims,
+                            max_considered,
+                            root_noise,
+                            ..Config::default()
+                        };
+                        let one = outcome_of(&run(root.clone(), cfg, seed, hashed_eval));
+                        for max in [1usize, 2, 3, 5, 64] {
+                            let (s, sizes) = run_batched(root.clone(), cfg, seed, max, hashed_eval);
+                            assert!(sizes.iter().all(|&n| n <= max), "a batch exceeded {max}");
+                            assert_eq!(
+                                outcome_of(&s),
+                                one,
+                                "sims {sims} considered {max_considered} noise {root_noise} seed {seed} max {max}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Handing out several leaves at once reorders simulations between root
+    /// contenders and must change nothing else: same move, same training
+    /// target, same visits and values on every root move, to the last bit.
+    #[test]
+    fn batched_search_is_the_same_search() {
+        let sims = [1, 2, 5, 7, 16, 32, 33, 64, 200, 1000];
+        for moves in [&[][..], &[3, 3], &[3, 0, 3, 1, 3], &[3, 0, 3, 1, 3, 2], &[0, 1, 2, 4, 5, 6]] {
+            let pos = Connect4::from_moves(moves).unwrap();
+            assert_batching_changes_nothing(pos, &sims, &[2, 7, 16]);
+        }
+    }
+
+    #[test]
+    fn batched_chess_search_is_the_same_search() {
+        use crate::chess::ChessPos;
+        let mut rng = Rng::new(99);
+        let mut pos = ChessPos::new();
+        let mut moves = Vec::new();
+        for ply in 0..40 {
+            if ply % 8 == 0 {
+                assert_batching_changes_nothing(pos.clone(), &[1, 20, 31, 64, 128, 196, 500], &[8, 32]);
+            }
+            if pos.expand(&mut moves).is_some() {
+                break;
+            }
+            pos.play(moves[rng.below(moves.len())]);
+        }
+    }
+
+    /// The point of it: the first halving phase visits every contender once
+    /// and nothing in it depends on a result, so it is one network call.
+    #[test]
+    fn the_first_phase_is_one_batch() {
+        use crate::chess::ChessPos;
+        let cfg = Config {
+            sims: 128,
+            max_considered: 32,
+            root_noise: false,
+            ..Config::default()
+        };
+        let (s, sizes) = run_batched(ChessPos::new(), cfg, 1, 64, hashed_eval);
+        // The root alone, then all 20 legal moves of the start position.
+        assert_eq!(&sizes[..2], &[1, 20]);
+        let calls = sizes.len() as u32;
+        assert!(calls * 3 < s.simulations(), "{calls} calls for {} simulations", s.simulations());
     }
 
     #[test]

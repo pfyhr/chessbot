@@ -568,20 +568,29 @@ impl PyChessSelfPlay {
 pub struct PyChessSearch {
     searches: Vec<Search<ChessPos>>,
     obs: Vec<f32>,
-    batch_idx: Vec<usize>,
+    /// `(search, leaves)` for each search with rows in the current batch.
+    batch_idx: Vec<(usize, usize)>,
+    /// Leaves one search may put in a batch.
+    leaves: usize,
 }
 
 #[pymethods]
 impl PyChessSearch {
     /// One independent search per position, all sharing the network batches.
+    ///
+    /// `leaves` is how many positions one search may put in a batch. Above 1
+    /// a search hands out one leaf per root contender at a time, which gives
+    /// the same result as one at a time (`az_core::mcts`, "Many leaves per
+    /// network call") in far fewer network calls.
     #[new]
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true))]
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1))]
     fn new(
         positions: Vec<PyPosition>,
         sims: u32,
         max_considered: usize,
         seed: u64,
         root_noise: bool,
+        leaves: usize,
     ) -> Self {
         let cfg = Config {
             sims,
@@ -598,6 +607,7 @@ impl PyChessSearch {
             searches,
             obs: Vec::new(),
             batch_idx: Vec::new(),
+            leaves: leaves.max(1),
         }
     }
 
@@ -607,15 +617,27 @@ impl PyChessSearch {
         let len = obs_len::<ChessPos>();
 
         for i in 0..self.searches.len() {
-            if self.searches[i].prepare() == Status::NeedsEval {
+            if self.leaves == 1 {
+                if self.searches[i].prepare() == Status::NeedsEval {
+                    let start = self.obs.len();
+                    self.obs.resize(start + len, 0.0);
+                    self.searches[i].pending().encode(&mut self.obs[start..]);
+                    self.batch_idx.push((i, 1));
+                }
+                continue;
+            }
+            let k = self.searches[i].prepare_batch(self.leaves);
+            if k > 0 {
                 let start = self.obs.len();
-                self.obs.resize(start + len, 0.0);
-                self.searches[i].pending().encode(&mut self.obs[start..]);
-                self.batch_idx.push(i);
+                self.obs.resize(start + k * len, 0.0);
+                for (j, pos) in self.searches[i].batch_positions().enumerate() {
+                    pos.encode(&mut self.obs[start + j * len..start + (j + 1) * len]);
+                }
+                self.batch_idx.push((i, k));
             }
         }
 
-        let n = self.batch_idx.len();
+        let n: usize = self.batch_idx.iter().map(|&(_, k)| k).sum();
         if n == 0 {
             return Ok(None);
         }
@@ -631,9 +653,25 @@ impl PyChessSearch {
     ) -> PyResult<()> {
         let logits = logits.as_slice()?;
         let values = values.as_slice()?;
-        for (k, &i) in self.batch_idx.iter().enumerate() {
-            self.searches[i].apply(&logits[k * 4672..(k + 1) * 4672], values[k]);
+        let rows: usize = self.batch_idx.iter().map(|&(_, k)| k).sum();
+        if values.len() != rows || logits.len() != rows * 4672 {
+            return Err(PyValueError::new_err(format!(
+                "expected {rows} rows, got {} values and {} logits",
+                values.len(),
+                logits.len()
+            )));
         }
+        let mut row = 0;
+        for &(i, k) in &self.batch_idx {
+            let (l, v) = (&logits[row * 4672..(row + k) * 4672], &values[row..row + k]);
+            if self.leaves == 1 {
+                self.searches[i].apply(l, v[0]);
+            } else {
+                self.searches[i].apply_batch(l, v);
+            }
+            row += k;
+        }
+        self.batch_idx.clear();
         Ok(())
     }
 
