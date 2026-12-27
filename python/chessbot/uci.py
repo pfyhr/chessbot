@@ -22,6 +22,10 @@ Options exposed to the GUI:
                  default). The search hands out one leaf per root contender
                  at a time, which gives the same result as one at a time in
                  far fewer calls; 1 is the old behaviour
+    LeavesPerMove  leaves one root move may have waiting at once (1 by
+                 default, which is the exact search). Higher fills the calls
+                 of the late phases, where few root moves are left: more
+                 nodes per second from a wider, slightly worse search
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
@@ -179,6 +183,7 @@ class Engine:
         self.root_actions = 32
         self.root_noise = True
         self.leaves = 32
+        self.per_move = 1
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
@@ -235,6 +240,7 @@ class Engine:
             out(f"option name RootActions type spin default {self.root_actions} min 2 max 256")
             out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
             out(f"option name Leaves type spin default {self.leaves} min 1 max 256")
+            out(f"option name LeavesPerMove type spin default {self.per_move} min 1 max 256")
             out("option name Device type string default " + self.device)
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
@@ -278,6 +284,8 @@ class Engine:
             self.root_noise = value.lower() in ("true", "1", "on", "yes")
         elif name == "Leaves":
             self.leaves = max(1, int(value))
+        elif name == "LeavesPerMove":
+            self.per_move = max(1, int(value))
         elif name == "Device":
             self.device, self.cache = value, {}
         elif name == "MultiPV":
@@ -321,6 +329,10 @@ class Engine:
             # halving phases, so time a search long enough to have every phase
             # at its usual width.
             _, _, elapsed, done, _ = self.run_search(48 if self.leaves == 1 else 320)
+            if self.per_move > 1 and done:
+                # Several leaves per root move fill their calls better the
+                # larger the tree, so time a search the size of a real move.
+                _, _, elapsed, done, _ = self.run_search(max(320, int(0.3 * done / elapsed)))
         finally:
             self.pos = pos
         if done:
@@ -493,6 +505,7 @@ class Engine:
             seed=self.rng.getrandbits(63),
             root_noise=self.root_noise,
             leaves=self.leaves,
+            per_move=self.per_move,
         )
         batches, worst, cut, quitting = 0, 0.0, None, False
         last_info = started

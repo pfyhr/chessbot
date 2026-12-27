@@ -572,6 +572,8 @@ pub struct PyChessSearch {
     batch_idx: Vec<(usize, usize)>,
     /// Leaves one search may put in a batch.
     leaves: usize,
+    /// Leaves one root move may have waiting at once.
+    per_move: usize,
 }
 
 #[pymethods]
@@ -582,8 +584,12 @@ impl PyChessSearch {
     /// a search hands out one leaf per root contender at a time, which gives
     /// the same result as one at a time (`az_core::mcts`, "Many leaves per
     /// network call") in far fewer network calls.
+    ///
+    /// `per_move` above 1 lets one root move have that many leaves waiting,
+    /// which fills the batches of the late phases, where few moves are left.
+    /// That is a wider search than the one-leaf search, not the same one.
     #[new]
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1))]
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1))]
     fn new(
         positions: Vec<PyPosition>,
         sims: u32,
@@ -591,6 +597,7 @@ impl PyChessSearch {
         seed: u64,
         root_noise: bool,
         leaves: usize,
+        per_move: usize,
     ) -> Self {
         let cfg = Config {
             sims,
@@ -608,6 +615,7 @@ impl PyChessSearch {
             obs: Vec::new(),
             batch_idx: Vec::new(),
             leaves: leaves.max(1),
+            per_move: per_move.max(1),
         }
     }
 
@@ -626,7 +634,7 @@ impl PyChessSearch {
                 }
                 continue;
             }
-            let k = self.searches[i].prepare_batch(self.leaves);
+            let k = self.searches[i].prepare_batch(self.leaves, self.per_move);
             if k > 0 {
                 let start = self.obs.len();
                 self.obs.resize(start + k * len, 0.0);
