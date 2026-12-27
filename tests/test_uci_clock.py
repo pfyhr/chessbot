@@ -35,6 +35,7 @@ def engine(tmp_path, monkeypatch):
 
     eng = uci.Engine(tmp_path, 1, 8, "cpu")
     eng.root_noise = False
+    eng.leaves = 1  # one simulation per network call, so the fake clock counts simulations
     eng.now = clock = FakeClock()
     eng.pending_input = lambda: []  # pytest's stdin cannot be polled
 
@@ -186,3 +187,25 @@ def test_the_first_line_names_the_move_played(engine, capsys, command, fen):
     played = lines[-1].split()[1]
     last_pv = [ln for ln in lines if ln.startswith("info multipv 1 ")][-1].split(" pv ")[1]
     assert last_pv == played
+
+
+def test_leaves_share_network_calls(engine):
+    """With `Leaves` above 1 the same simulations take far fewer network calls."""
+    engine.handle("go nodes 320")
+    one = dict(engine.last)
+    engine.handle("setoption name Leaves value 32")
+    engine.handle("go nodes 320")
+    many = engine.last
+    assert many["done"] == one["done"] == uci.halving_spend(320, 20, engine.root_actions)
+    # One call per simulation and one for the root, less the few simulations
+    # that end on a mate or a draw and need no network.
+    assert one["done"] - 20 < one["batches"] <= one["done"] + 1
+    assert many["batches"] * 3 < one["batches"], (many["batches"], one["batches"])
+
+
+def test_a_clock_search_with_leaves_stops_in_time(engine):
+    engine.handle("setoption name Leaves value 32")
+    for _ in range(12):  # let the speed estimate find the batched speed
+        took = go(engine, "go movetime 1000")
+        assert took <= 1.0, f"overran: {took:.3f}s"
+    assert engine.last["elapsed"] >= 0.75, engine.last

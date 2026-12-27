@@ -18,6 +18,10 @@ Options exposed to the GUI:
     Sims         search simulations per move when no clock is given
     RootActions  root actions considered; 16 was the training default and is
                  worth about 160 Elo less than 32
+    Leaves       positions one search sends to the network per call (32 by
+                 default). The search hands out one leaf per root contender
+                 at a time, which gives the same result as one at a time in
+                 far fewer calls; 1 is the old behaviour
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
@@ -51,6 +55,15 @@ MOVE_OVERHEAD = 0.02  # seconds held back for picking the move and writing it
 CLOCK_SHARE = 0.5  # never plan to spend more than this share of the clock on one move
 MAX_TIMED_SIMS = 500_000  # about 1 KB a node; this is where memory, not time, decides
 INFO_EVERY = 1.0  # seconds between progress reports during a clock search
+# Batch sizes the network is called with. A search asks for anything from 1 to
+# `Leaves` positions, and MPS builds a graph for every new input shape: about
+# 0.1 s each, on the clock, the first time a size turns up. So batches are
+# padded up to one of these, and `warm_up` builds them all before the game.
+BATCH_SIZES = (1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256)
+
+
+def padded_size(n: int) -> int:
+    return next((b for b in BATCH_SIZES if b >= n), n)
 
 # Lc0's win-probability to centipawn mapping. Any monotonic transform would do;
 # this one is the convention GUIs are used to reading.
@@ -165,6 +178,7 @@ class Engine:
         self.sims = 128
         self.root_actions = 32
         self.root_noise = True
+        self.leaves = 32
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
@@ -220,6 +234,7 @@ class Engine:
             out(f"option name Sims type spin default {self.sims} min 1 max 100000")
             out(f"option name RootActions type spin default {self.root_actions} min 2 max 256")
             out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
+            out(f"option name Leaves type spin default {self.leaves} min 1 max 256")
             out("option name Device type string default " + self.device)
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
@@ -261,6 +276,8 @@ class Engine:
             self.root_actions = max(2, int(value))
         elif name == "RootNoise":
             self.root_noise = value.lower() in ("true", "1", "on", "yes")
+        elif name == "Leaves":
+            self.leaves = max(1, int(value))
         elif name == "Device":
             self.device, self.cache = value, {}
         elif name == "MultiPV":
@@ -295,8 +312,15 @@ class Engine:
         """
         pos, self.pos = self.pos, cc.Position()
         try:
+            planes, h, w = cc.OBS_SHAPE
+            for b in BATCH_SIZES:
+                if b <= padded_size(self.leaves):
+                    self.evaluate(np.zeros((b, planes, h, w), np.float32))
             self.run_search(16)
-            _, _, elapsed, done, _ = self.run_search(48)
+            # With several leaves per call the speed depends on the mix of
+            # halving phases, so time a search long enough to have every phase
+            # at its usual width.
+            _, _, elapsed, done, _ = self.run_search(48 if self.leaves == 1 else 320)
         finally:
             self.pos = pos
         if done:
@@ -434,6 +458,24 @@ class Engine:
         if quitting:
             raise SystemExit(0)
 
+    def evaluate(self, obs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Policy logits and values for a batch of observations.
+
+        The batch is padded with empty boards up to one of `BATCH_SIZES`; the
+        network is in eval mode, so the extra rows do not touch the real ones.
+        """
+        n = len(obs)
+        if (size := padded_size(n)) != n:
+            obs = np.concatenate([obs, np.zeros((size - n, *obs.shape[1:]), obs.dtype)])
+        with torch.no_grad():
+            logits, wdl = self.net()(torch.from_numpy(obs).to(self.device))
+            p = torch.softmax(wdl.float(), dim=-1)
+            values = (p[:, 0] - p[:, 2]).cpu().numpy()
+        return (
+            np.ascontiguousarray(logits.float().cpu().numpy()[:n]),
+            np.ascontiguousarray(values.astype(np.float32)[:n]),
+        )
+
     def run_search(self, sims: int, deadline: float | None = None):
         """Search the current position for `sims` simulations.
 
@@ -442,7 +484,6 @@ class Engine:
         and reports its progress every `INFO_EVERY` seconds. The root is always
         evaluated first: without it there is no move to return.
         """
-        net = self.net()
         started = self.now()
         self.searches_done += 1
         search = cc.ChessSearch(
@@ -451,6 +492,7 @@ class Engine:
             max_considered=self.root_actions,
             seed=self.rng.getrandbits(63),
             root_noise=self.root_noise,
+            leaves=self.leaves,
         )
         batches, worst, cut, quitting = 0, 0.0, None, False
         last_info = started
@@ -473,21 +515,14 @@ class Engine:
             if obs is None:
                 break
             t0 = self.now()
-            with torch.no_grad():
-                logits, wdl = net(torch.from_numpy(obs).to(self.device))
-                p = torch.softmax(wdl.float(), dim=-1)
-                values = (p[:, 0] - p[:, 2]).cpu().numpy()
-            search.submit(
-                np.ascontiguousarray(logits.float().cpu().numpy()),
-                np.ascontiguousarray(values.astype(np.float32)),
-            )
+            search.submit(*self.evaluate(obs))
             batches += 1
             worst = max(worst, self.now() - t0)
         elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
         # A handful of simulations is mostly the root call, not a speed.
         if done >= 8:
-            self.sps = 0.7 * self.sps + 0.3 * (done / elapsed)
+            self.sps = 0.5 * self.sps + 0.5 * (done / elapsed)
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
