@@ -194,6 +194,7 @@ def test_leaves_share_network_calls(engine):
     engine.handle("go nodes 320")
     one = dict(engine.last)
     engine.handle("setoption name Leaves value 32")
+    engine.handle("setoption name LeavesPerMove value 1")
     engine.handle("go nodes 320")
     many = engine.last
     assert many["done"] == one["done"] == uci.halving_spend(320, 20, engine.root_actions)
@@ -206,6 +207,28 @@ def test_leaves_share_network_calls(engine):
 def test_a_clock_search_with_leaves_stops_in_time(engine):
     engine.handle("setoption name Leaves value 32")
     for _ in range(12):  # let the speed estimate find the batched speed
+        took = go(engine, "go movetime 1000")
+        assert took <= 1.0, f"overran: {took:.3f}s"
+    assert engine.last["elapsed"] >= 0.75, engine.last
+
+
+def test_leaves_per_move_fill_the_late_calls(engine):
+    """Several leaves per root move: the same simulations in fewer calls again."""
+    engine.handle("setoption name Leaves value 32")
+    engine.handle("setoption name LeavesPerMove value 1")
+    engine.handle("go nodes 800")
+    exact = dict(engine.last)
+    engine.handle("setoption name LeavesPerMove value 16")
+    engine.handle("go nodes 800")
+    wide = engine.last
+    assert wide["done"] == exact["done"] == uci.halving_spend(800, 20, engine.root_actions)
+    assert wide["batches"] * 2 < exact["batches"], (wide["batches"], exact["batches"])
+
+
+def test_a_clock_search_with_leaves_per_move_stops_in_time(engine):
+    engine.handle("setoption name Leaves value 32")
+    engine.handle("setoption name LeavesPerMove value 16")
+    for _ in range(12):
         took = go(engine, "go movetime 1000")
         assert took <= 1.0, f"overran: {took:.3f}s"
     assert engine.last["elapsed"] >= 0.75, engine.last
