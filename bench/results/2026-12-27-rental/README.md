@@ -30,4 +30,4 @@ compile+bf16 at batch 4096 everywhere. One host per card, so host variation is u
   A100 23.4k, 4090 15.6k pos/s.
 - Egress to Sweden varied 2-83 Mbps; China hosts gave ~0 and dropped ssh.
 
-Total spent including the failed first attempts: about $1.5.
+Total spent including the failed first attempts: $1.73 (Vast credit 25.20 -> 23.47).
