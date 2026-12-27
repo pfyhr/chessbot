@@ -29,6 +29,13 @@ used as labels and as teachers; the weights we play are trained by us; the searc
 the engine are ours. Running Lc0 itself would be the cheapest way to meet S4 and is not
 the project. Anything we learn that is new goes back to Lc0.
 
+Narrowed by Pontus the same evening: **a student distilled from an Lc0 net is a test, not
+the end goal.** It may be trained to measure what a net of a given size can reach and
+whether our distillation works; the net a stage is passed with is not one of those.
+Open, and assumed yes until he says otherwise: whether Lc0's public game data (its
+search policy and results, as in warm-A2) may label the end-goal net, or only warm-start
+it.
+
 Not known: whether any network on one consumer card reaches S4. Lc0 is the existence
 proof to check, and Phase 0 checks it before anything is built.
 
@@ -112,7 +119,7 @@ and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
 |---|---|---|---|
 | N0 | Free ones on the current net: SWA (**done, nothing**: -3 ± 30 and +2 ± 32 over 400 games each); `--value-mix` 0.25 / 0.5 continued from warm-A2 | hours on mercury or $1 | Lc0 is said to find its own Q mix roughly neutral (unchecked), so expect little; it costs almost nothing to know |
 | N1 | **Scaling study**, as planned: families at about 5M / 20M / 80M trunk parameters on the same data, one pass each. Families: (a) current ResNet + flat head (control), (b) ResNet with a from-to/attention policy head and global pooling, (c) wider-not-deeper ResNet, (d) Lc0-style transformer over 64 squares | measure positions/s first; 15x192 is 14 h and $6 per 1.6B positions on a 5090 | Judged by Elo(nodes) x nodes/s on the play hardware, not by loss. The family that keeps gaining with size wins even if it loses at 5M |
-| N2 | **Distillation**: relabel positions with Lc0's strongest net (policy and value) and train the student on those | teacher inference on the rented card; measure rate | The literature's best strength-per-second trade; also replaces the noisy game-result value target |
+| N2 | **Distillation, as a yardstick only** (see the rules): relabel positions with Lc0's strongest net (policy and value) and train a student on those, to learn what a net of our size can reach and to prove the pipeline. For the end goal the teacher has to be ours: a large net we train, distilled into the net we play | teacher inference on the rented card; measure rate | The literature's best strength-per-second trade; also replaces the noisy game-result value target |
 | N3 | Data at scale: download and convert Lc0 data on the rented box itself, not through mercury | measure conversion positions/s per core | The 48 GB store is about 300M positions; an 80M net needs billions |
 | N4 | Play precision: fp16 first, int8 only with quantisation-aware training (post-training int8 wrecked the policy in one study) | part of E3 | |
 | N5 | Inputs and extra heads: fewer history steps, attack planes, moves-left | cheap to try: the store keeps games, not planes, so inputs change without a re-import | Moves-left needs a re-import (`plies_left` is not stored) |
