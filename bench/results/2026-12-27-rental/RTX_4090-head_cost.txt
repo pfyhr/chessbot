@@ -1,0 +1,9 @@
+device cuda, 119 input planes, bottleneck 32, torch 2.14.1+cu132
+    net batch |  4672 ms  1858 ms nohead ms | head share 1858 saves |  head/params 4672
+   6x96  1024 |     29.1     29.1      29.2 |        -1%        -0% |   9.57M /  10.99M
+   6x96  4096 |     92.8     89.3      87.0 |         6%         4% |   9.57M /  10.99M
+ 10x128  1024 |     49.8     48.4      47.6 |         4%         3% |   9.57M /  13.06M
+ 10x128  4096 |    227.6    224.0     221.8 |         3%         2% |   9.57M /  13.06M
+ 15x192  1024 |    135.5    134.1     133.2 |         2%         1% |   9.57M /  20.44M
+[W1227 07:49:40.747971158 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 201326592 bytes (free: 145489920, total: 25304104960).
+ 15x192  4096 |    564.5    560.9     558.5 |         1%         1% |   9.57M /  20.44M
