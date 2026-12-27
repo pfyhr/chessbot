@@ -268,10 +268,11 @@ trains on it; `bench/relay_shards.sh` streams shards to a GPU machine through a 
 | net | data | steps | result (fixed nodes, paired openings) |
 |---|---|---:|---|
 | warm-A | 86M test80 positions | 200k | beat `long-oct/gen2600` (72 h of self-play) **295-0-5** at 128 nodes |
-| warm-A2 | warm-A, continued on ~280M positions | +600k | beat warm-A **+74 ± 31** at 128 nodes, **+86 ± 27** at 1 node |
+| warm-A2 | warm-A, continued on ~280M positions | +600k | beat warm-A **+150 ± 34** at 128 nodes, **+101 ± 32** at 1 node (400 games each) |
 
-Same 6x96 network (10.99M parameters) in all three. Both warm-start figures were measured
-with root noise on; noise-off reruns are queued.
+Same 6x96 network (10.99M parameters) in all three. The warm-A2 figures are with root
+noise off on both sides (with noise on they were +74 ± 31 and +86 ± 27); the warm-A figure
+was measured with root noise on.
 
 Against Lc0's own small networks at one node, warm-A2 (128 nodes, noise off) scores
 97-100% against the Maia nets (1100-2200), 90% against a distilled 96x8 net and 84%
