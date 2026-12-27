@@ -20,10 +20,10 @@ Same box, same clock, same dollars: the comparison is what one rental buys eithe
 
 A stage is passed at 50 % or better over at least 400 paired games.
 
-Assumed rules (say so if they are wrong): Lc0's public data and published nets may be
+Rules (confirmed by Pontus, 2026-12-27): Lc0's public data and published nets may be
 used as labels and as teachers; the weights we play are trained by us; the search and
 the engine are ours. Running Lc0 itself would be the cheapest way to meet S4 and is not
-the project.
+the project. Anything we learn that is new goes back to Lc0.
 
 Not known: whether any network on one consumer card reaches S4. Lc0 is the existence
 proof to check, and Phase 0 checks it before anything is built.
