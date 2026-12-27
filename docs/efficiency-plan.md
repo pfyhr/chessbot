@@ -13,7 +13,7 @@ Same box, same clock, same dollars: the comparison is what one rental buys eithe
 
 | stage | opponent | our side | status |
 |---|---|---|---|
-| S1 | Stockfish at 1 / 10 / 100 / 1000 nodes and `UCI_LimitStrength` 1320-2600 | 128 nodes | `ladder_sf.sh` queued behind chain4 |
+| S1 | Stockfish at 1 / 10 / 100 / 1000 nodes and `UCI_LimitStrength` 1320-2600 | 128 nodes | Read once, 40 games a rung (`bench/results/2026-12-27-ladders-and-swa.md`): level with `UCI_Elo` 2200 (48.75 %), 27.5 % against 2600, 83.75 % against 100 nodes, 25 % against 1,000 nodes |
 | S2 | Stockfish full strength, 1 thread, with 1/100 then 1/10 of our time | fixed time | |
 | S3 | Stockfish full strength, 1 thread, equal time | fixed time | |
 | S4 | Stockfish full strength, all cores of the box, equal time (10+0.1 and 60+0.6) | fixed time | the goal |
@@ -83,7 +83,7 @@ Needed first (M1-M3 below): a larger book, one gauntlet script, and the curve fo
 | P0b | **Engine gap.** Lc0 (96x8 and 112x9 distilled nets) against warm-A2, equal time, mercury idle; and Lc0's own Elo per doubling of nodes from 128 to 4096 | How much of our deficit is engine and how much is net; the reference for whether our search scales (E5) |
 | M1 | Replace the 240-line book with a standard few-thousand-line one (verify source and licence first) | Matches of 2000+ games, so ±15 Elo is measurable |
 | M2 | `bench/gauntlet.sh`: frozen opponents (Lc0 small nets at fixed nodes, Stockfish rungs), fixed nodes, one Elo fit over the whole pool | One number per net, comparable across weeks (open since STATUS 2026-10-26) |
-| M3 | Elo(nodes) for warm-A2 at 64 ... 4096 in the gauntlet; the Lc0 ladder and the Stockfish ladder when chain3/chain4 finish. `q512` landed: warm-A2 at 512 nodes beat itself at 128 by +197 ± 41 (300 games, noise off), about 100 Elo per doubling | The baseline every later change is judged against |
+| M3 | Elo(nodes) for warm-A2 at 64 ... 4096 in the gauntlet; `q512` landed: warm-A2 at 512 nodes beat itself at 128 by +197 ± 41 (300 games, noise off), about 100 Elo per doubling. The ladders landed (`2026-12-27-ladders-and-swa.md`): at 128 nodes warm-A2 is level with Lc0's 112x9 net at about 12 nodes. Running overnight 2026-12-27: 1600 against 800 and 3200 against 1600 for warm-A2, Lc0's own curve from 128 to 4096 with its 96x8 net, and anchors between the two | The baseline every later change is judged against |
 
 ## Phase 1: the engine (mercury, no training)
 
@@ -93,7 +93,7 @@ costs at equal nodes.
 | # | change | why | expected |
 |---|---|---|---|
 | E1 | **Done** (PR #4, `bench/results/2026-12-27-clock-search.md`). One search per move, sized from the measured speed, cut at the deadline | The move was chosen by a third of the nodes the clock paid for | **+392 ± 77 Elo** new against old at 10+0.1 (200 games); `go movetime 2000` went from 95-166 nodes to 562-565. Less at longer clocks, not measured |
-| E2 | Many leaves per network call from one tree. **Step 1 done** (PR #5, `bench/results/2026-12-27-batched-leaves.md`): one leaf per root contender in each call, the same search to the last bit. **Step 2 done** (PR #6, `bench/results/2026-12-27-wide-leaves.md`): up to 16 leaves waiting per root move, a wider search. **Open:** calls larger than 32 (subtrees run out of distinct leaves and collide), and the Elo cost at equal nodes | Batch 1 was the reason for 287 nodes/s | Step 1: about 290 to 1,200-1,300 nodes/s on mercury, **+308 ± 62 Elo** against one leaf at 10+0.1. Step 2: 3,200-4,300 nodes/s, **+78 ± 41 Elo** against step 1 at 10+0.1 (200 games each). Lc0 ran a 96x8 net at 3.9-5.1k nodes/s on this machine, so the speed gap is closed to within the gate; the gap per node is not measured |
+| E2 | Many leaves per network call from one tree. **Step 1 done** (PR #5, `bench/results/2026-12-27-batched-leaves.md`): one leaf per root contender in each call, the same search to the last bit. **Step 2 done** (PR #6, `bench/results/2026-12-27-wide-leaves.md`): up to 16 leaves waiting per root move, a wider search. **Open:** calls larger than 32 (subtrees run out of distinct leaves and collide) | Batch 1 was the reason for 287 nodes/s | Step 1: about 290 to 1,200-1,300 nodes/s on mercury, **+308 ± 62 Elo** against one leaf at 10+0.1. Step 2: 3,200-4,300 nodes/s, **+78 ± 41 Elo** against step 1 at 10+0.1 (200 games each). Lc0 ran a 96x8 net at 3.9-5.1k nodes/s on this machine, so the speed gap is closed to within the gate. At equal nodes (800) the wide search loses nothing 200 games can see: -12 ± 43 at 16 leaves per move, +17 ± 41 at 4 |
 | E3 | Inference path for play: fold BatchNorm, fp16, compiled graph, packed inputs; then a native UCI binary (Rust, with `az-metal` on Apple and ONNX Runtime or TensorRT on CUDA) so no Python sits in the loop | The play path uses none of the speed work done for self-play | 1.3x measured for native Metal alone; more from fp16 and from removing Python |
 | E4 | Keep the subtree after each move; search on the opponent's time; honour `stop`; evaluation cache keyed on position and history | Free nodes | Measure the cache hit rate before building it |
 | E5 | The search rule at large budgets: PUCT against the current Gumbel rule at 512-8192 nodes, same net, plus `c_visit`/`c_scale` and root width at those budgets | Separates "the value head is the limit" from "the search stops scaling"; Lc0's curve from P0b is the yardstick | Decides bet order in Phase 2 |
@@ -106,7 +106,7 @@ and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
 
 | # | experiment | cost | note |
 |---|---|---|---|
-| N0 | Free ones on the current net: SWA (chain4, running); `--value-mix` 0.25 / 0.5 continued from warm-A2 | hours on mercury or $1 | Lc0 is said to find its own Q mix roughly neutral (unchecked), so expect little; it costs almost nothing to know |
+| N0 | Free ones on the current net: SWA (**done, nothing**: -3 ± 30 and +2 ± 32 over 400 games each); `--value-mix` 0.25 / 0.5 continued from warm-A2 | hours on mercury or $1 | Lc0 is said to find its own Q mix roughly neutral (unchecked), so expect little; it costs almost nothing to know |
 | N1 | **Scaling study**, as planned: families at about 5M / 20M / 80M trunk parameters on the same data, one pass each. Families: (a) current ResNet + flat head (control), (b) ResNet with a from-to/attention policy head and global pooling, (c) wider-not-deeper ResNet, (d) Lc0-style transformer over 64 squares | measure positions/s first; 15x192 is 14 h and $6 per 1.6B positions on a 5090 | Judged by Elo(nodes) x nodes/s on the play hardware, not by loss. The family that keeps gaining with size wins even if it loses at 5M |
 | N2 | **Distillation**: relabel positions with Lc0's strongest net (policy and value) and train the student on those | teacher inference on the rented card; measure rate | The literature's best strength-per-second trade; also replaces the noisy game-result value target |
 | N3 | Data at scale: download and convert Lc0 data on the rented box itself, not through mercury | measure conversion positions/s per core | The 48 GB store is about 300M positions; an 80M net needs billions |
