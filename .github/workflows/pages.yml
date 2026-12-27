@@ -28,7 +28,7 @@ env:
   # Where the exported network lives. It is a release asset rather than a file
   # in the repo: 22 MB of weights in git history is 22 MB forever, and this way
   # the published weights have a version and a changelog of their own.
-  MODEL_RELEASE: weights-gen2600
+  MODEL_RELEASE: weights-warmA2
 
 jobs:
   build:
@@ -61,12 +61,12 @@ jobs:
           mkdir -p web/dist/model
           gh release download "$MODEL_RELEASE" \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern 'gen2600.onnx' --pattern 'manifest.json' --pattern 'selfcheck.json' \
+            --pattern 'warmA2.onnx' --pattern 'manifest.json' --pattern 'selfcheck.json' \
             --dir web/dist/model
           ls -la web/dist/model
 
       - name: Build
-        run: SKIP_MODEL=1 ./build.sh
+        run: SKIP_MODEL=1 MODEL=warmA2 ./build.sh
         working-directory: web
 
       # The gate. Both of these exit non-zero on a mismatch, which fails the

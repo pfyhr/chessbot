@@ -158,10 +158,11 @@ export class Engine {
    *
    * `seed` fixes the root Gumbel perturbation, so the same seed and the same
    * network give the same move -- which is what makes the parity test possible
-   * at all.
+   * at all. With `rootNoise` false there is no perturbation and the seed does
+   * not matter: the engine plays the move its search ranks best.
    */
-  async search(evaluate, { sims = 128, considered = 32, seed = 1, onProgress } = {}) {
-    this.#x.eng_search_start(this.#h, sims, considered, BigInt(seed));
+  async search(evaluate, { sims = 128, considered = 32, seed = 1, rootNoise = false, onProgress } = {}) {
+    this.#x.eng_search_start(this.#h, sims, considered, BigInt(seed), rootNoise ? 1 : 0);
 
     let done = 0;
     while (this.#x.eng_search_prepare(this.#h) === 0) {

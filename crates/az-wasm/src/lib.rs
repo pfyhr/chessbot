@@ -14,7 +14,7 @@
 //! trainer does:
 //!
 //! ```text
-//! eng_search_start(h, sims, considered, seed);
+//! eng_search_start(h, sims, considered, seed, root_noise);
 //! while eng_search_prepare(h) == 0 {
 //!     let obs = eng_search_encode(h);      // 119*64 floats in wasm memory
 //!     let (logits, value) = await onnx(obs);
@@ -421,11 +421,16 @@ pub unsafe extern "C" fn eng_search_start(
     sims: u32,
     considered: usize,
     seed: u64,
+    root_noise: u32,
 ) {
     let e = eng!(h);
+    // root_noise 0 is how the page plays: no Gumbel perturbation at the root,
+    // so the engine plays the move its search ranks best (+299 Elo at 128
+    // nodes for warm-A2). Self-play keeps it on; it is the exploration.
     let cfg = Config {
         sims,
         max_considered: considered,
+        root_noise: root_noise != 0,
         ..Config::default()
     };
     // One `Rng` per search, seeded explicitly -- same construction as the

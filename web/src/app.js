@@ -31,7 +31,7 @@ async function boot() {
 
     status("Downloading the network…");
     const ref = await (await fetch("model/selfcheck.json")).json();
-    state.net = await Net.load("model/gen2600.onnx", {
+    state.net = await Net.load("model/warmA2.onnx", {
       obsLen: state.engine.obsLen,
       policyLen: state.engine.policyLen,
       tolerance: ref.tolerance,
@@ -202,6 +202,7 @@ async function maybeEngineMove() {
       sims: state.sims,
       considered: state.considered,
       seed: state.seed + e.ply,
+      rootNoise: false,
       onProgress: (done, total) => status(`Thinking… ${done}/${total}`),
     };
     const res = state.sims === 0

@@ -4,7 +4,7 @@ use az_core::chess::ChessPos;
 use az_core::game::obs_len;
 use az_core::game::{Game, Outcome};
 use az_core::mcts::{Config, Rng, Search, Status};
-use az_core::selfplay::{Pcr, SelfPlay};
+use az_core::selfplay::{PackedBatch, Pcr, SelfPlay};
 use ndarray::{Array1, Array2, Array3, Array4};
 use numpy::{
     IntoPyArray, PyArray1, PyArray2, PyArray3, PyArray4, PyReadonlyArray1, PyReadonlyArray2,
@@ -13,7 +13,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use shakmaty::uci::UciMove;
-use shakmaty::Move;
+use shakmaty::{Move, Role, Square};
 
 /// A chess position, with the history needed for repetition detection.
 // `from_py_object` so batch calls can take `Vec<PyPosition>` directly; PyO3 0.29
@@ -189,6 +189,70 @@ pub(crate) fn encode_batch<'py>(
         .map_err(|e| PyValueError::new_err(e.to_string()))
 }
 
+/// Policy index of a UCI move from its geometry alone, read in the mover's
+/// frame (Black's moves already rank-flipped). `None` if no piece moves so.
+///
+/// Castling must be given as the king's two-square move (`e1g1`), and a
+/// queen promotion may carry its `q` or not -- both are the plain pawn move.
+#[pyfunction]
+pub(crate) fn relative_move_index(uci: &str) -> PyResult<Option<usize>> {
+    let bad = || PyValueError::new_err(format!("not a UCI move: {uci:?}"));
+    if !(4..=5).contains(&uci.len()) || !uci.is_ascii() {
+        return Err(bad());
+    }
+    let from = Square::from_ascii(&uci.as_bytes()[0..2]).map_err(|_| bad())?;
+    let to = Square::from_ascii(&uci.as_bytes()[2..4]).map_err(|_| bad())?;
+    let promotion = match uci.as_bytes().get(4) {
+        None => None,
+        Some(&c) => Some(Role::from_char(c as char).ok_or_else(bad)?),
+    };
+    Ok(az_core::chess::relative_move_index(from, to, promotion))
+}
+
+/// `(bits, scale)` rows of packed observations.
+type PackedRows<'py> = (Bound<'py, PyArray2<u64>>, Bound<'py, PyArray2<f32>>);
+
+/// Replay a game and return every position's packed observation.
+///
+/// `moves[i]` is the policy index of the move played from position `i`, so
+/// the result has `len(moves) + 1` rows: `(bits u64 (P, C), scale f32 (P, C))`,
+/// the same layout `SelfPlay::next_batch_packed` sends to the device. History
+/// and repetition planes come out right because the game is really played.
+///
+/// This is what lets a stored game cost ~150 bytes a position instead of the
+/// ~29 KB of float planes: positions are rebuilt on demand, in microseconds.
+#[pyfunction]
+pub(crate) fn replay_packed<'py>(
+    py: Python<'py>,
+    fen: &str,
+    moves: PyReadonlyArray1<'py, u16>,
+) -> PyResult<PackedRows<'py>> {
+    let mut pos = ChessPos::from_fen(fen).map_err(PyValueError::new_err)?;
+    let moves = moves.as_slice()?.to_vec();
+    let c = ChessPos::OBS_SHAPE.0;
+    let rows = moves.len() + 1;
+    let (bits, scale) = py.detach(|| -> Result<_, String> {
+        let mut bits = vec![0u64; rows * c];
+        let mut scale = vec![0f32; rows * c];
+        for (i, &idx) in moves.iter().enumerate() {
+            pos.encode_packed(&mut bits[i * c..(i + 1) * c], &mut scale[i * c..(i + 1) * c]);
+            let mv = pos.move_from_policy_index(usize::from(idx)).ok_or_else(|| {
+                format!("ply {i}: no legal move has index {idx} in {}", pos.fen())
+            })?;
+            pos.play(mv);
+        }
+        let last = moves.len();
+        pos.encode_packed(&mut bits[last * c..], &mut scale[last * c..]);
+        Ok((bits, scale))
+    })
+    .map_err(PyValueError::new_err)?;
+    let to_err = |e: ndarray::ShapeError| PyValueError::new_err(e.to_string());
+    Ok((
+        Array2::from_shape_vec((rows, c), bits).map_err(to_err)?.into_pyarray(py),
+        Array2::from_shape_vec((rows, c), scale).map_err(to_err)?.into_pyarray(py),
+    ))
+}
+
 /// Legal-move masks for many positions, shaped `(N, POLICY_LEN)`.
 #[pyfunction]
 pub(crate) fn legal_mask_batch<'py>(
@@ -256,6 +320,7 @@ pub struct PyChessSelfPlay {
     inner: SelfPlay<ChessPos>,
     obs: Vec<f32>,
     batch: usize,
+    packed: PackedBatch,
 }
 
 #[pymethods]
@@ -305,6 +370,7 @@ impl PyChessSelfPlay {
             inner,
             obs: Vec::new(),
             batch: 0,
+            packed: PackedBatch::default(),
         }
     }
 
@@ -329,8 +395,12 @@ impl PyChessSelfPlay {
     }
 
     /// Feed back one forward pass: `logits` is `(N, 4672)`, `values` is `(N,)`.
+    ///
+    /// Releases the GIL for the tree backup, so that with several pools on
+    /// several Python threads one pool's backup overlaps another's forward.
     fn submit(
         &mut self,
+        py: Python<'_>,
         logits: PyReadonlyArray2<f32>,
         values: PyReadonlyArray1<f32>,
     ) -> PyResult<()> {
@@ -343,7 +413,70 @@ impl PyChessSelfPlay {
                 values.len()
             )));
         }
-        self.inner.submit(logits, values);
+        let inner = &mut self.inner;
+        py.detach(|| inner.submit(logits, values));
+        Ok(())
+    }
+
+    /// `next_batch` in compact form: `(bits, scale, legal)` or `None` when done.
+    ///
+    /// `bits` is `(N, 119)` uint64 and `scale` `(N, 119)` float32: plane p of
+    /// row r is bit i of `bits[r, p]` times `scale[r, p]` at square i, exactly
+    /// the planes `next_batch` would have returned. `legal` is `(N, W)` int32,
+    /// the legal policy indices of each row padded with 0; send back the logits
+    /// gathered at those indices with `submit_packed`.
+    #[allow(clippy::type_complexity)]
+    fn next_batch_packed<'py>(
+        &mut self,
+        py: Python<'py>,
+    ) -> PyResult<
+        Option<(
+            Bound<'py, PyArray2<u64>>,
+            Bound<'py, PyArray2<f32>>,
+            Bound<'py, PyArray2<i32>>,
+        )>,
+    > {
+        let (inner, b) = (&mut self.inner, &mut self.packed);
+        let n = py.detach(|| inner.next_batch_packed(b));
+        self.batch = n;
+        if n == 0 {
+            return Ok(None);
+        }
+        let planes = ChessPos::OBS_SHAPE.0;
+        let err = |e: ndarray::ShapeError| PyValueError::new_err(e.to_string());
+        let b = &self.packed;
+        Ok(Some((
+            Array2::from_shape_vec((n, planes), b.bits[..n * planes].to_vec())
+                .map_err(err)?
+                .into_pyarray(py),
+            Array2::from_shape_vec((n, planes), b.scale[..n * planes].to_vec())
+                .map_err(err)?
+                .into_pyarray(py),
+            Array2::from_shape_vec((n, b.width), b.legal.clone()).map_err(err)?.into_pyarray(py),
+        )))
+    }
+
+    /// Feed back a forward for a `next_batch_packed` batch: `compact` is
+    /// `(N, W)`, the logits gathered at that batch's `legal`; `values` is `(N,)`.
+    fn submit_packed(
+        &mut self,
+        py: Python<'_>,
+        compact: PyReadonlyArray2<f32>,
+        values: PyReadonlyArray1<f32>,
+    ) -> PyResult<()> {
+        let compact = compact.as_slice()?;
+        let values = values.as_slice()?;
+        if values.len() != self.batch || compact.len() != self.batch * self.packed.width {
+            return Err(PyValueError::new_err(format!(
+                "expected {} rows of width {}, got {} values and {} logits",
+                self.batch,
+                self.packed.width,
+                values.len(),
+                compact.len()
+            )));
+        }
+        let (inner, b) = (&mut self.inner, &mut self.packed);
+        py.detach(|| inner.submit_packed(b, compact, values));
         Ok(())
     }
 
@@ -442,11 +575,18 @@ pub struct PyChessSearch {
 impl PyChessSearch {
     /// One independent search per position, all sharing the network batches.
     #[new]
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0))]
-    fn new(positions: Vec<PyPosition>, sims: u32, max_considered: usize, seed: u64) -> Self {
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true))]
+    fn new(
+        positions: Vec<PyPosition>,
+        sims: u32,
+        max_considered: usize,
+        seed: u64,
+        root_noise: bool,
+    ) -> Self {
         let cfg = Config {
             sims,
             max_considered,
+            root_noise,
             ..Config::default()
         };
         let mut rng = Rng::new(seed);

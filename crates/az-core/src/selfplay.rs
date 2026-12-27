@@ -41,6 +41,7 @@
 //! merely equivalent.
 
 use crate::game::{obs_len, Game, Outcome, Player};
+pub use crate::game::pack_plane;
 use crate::mcts::{Config, Rng, Search, Status};
 use crate::{prof_count, prof_time};
 
@@ -163,6 +164,27 @@ pub struct SelfPlay<G: Game> {
     pool: Option<rayon::ThreadPool>,
 }
 
+/// Buffers for [`SelfPlay::next_batch_packed`], reused across batches.
+///
+/// After a call returning `n` (also stored in `rows`): the first
+/// `n * planes` entries of `bits` and `scale` are the batch -- plane p of row
+/// r is bit i of `bits[r*planes+p]` times `scale[r*planes+p]` at square i --
+/// and anything after them is stale. `legal` is exactly `n * width`, the
+/// first `lens[r]` entries of row r being its legal policy indices and the
+/// rest padding.
+#[derive(Default)]
+pub struct PackedBatch {
+    pub bits: Vec<u64>,
+    pub scale: Vec<f32>,
+    pub rows: usize,
+    pub planes: usize,
+    pub legal: Vec<i32>,
+    pub lens: Vec<u16>,
+    pub width: usize,
+    flat: Vec<i32>,
+    row: Vec<f32>,
+}
+
 /// Does this move get the full budget? A fresh draw per move.
 fn roll(rng: &mut Rng, pcr: Option<Pcr>) -> bool {
     match pcr {
@@ -179,12 +201,24 @@ fn budget(cfg: Config, pcr: Option<Pcr>, full: bool) -> Config {
     }
 }
 
+/// Where a slot writes the observation of the leaf it stops at.
+enum Row<'a> {
+    Dense(&'a mut [f32]),
+    Packed(&'a mut [u64], &'a mut [f32]),
+}
+
+/// Every slot's row of a batch: the whole buffer and one row's width.
+enum Rows<'a> {
+    Dense(&'a mut [f32], usize),
+    Packed(&'a mut [u64], &'a mut [f32], usize),
+}
+
 impl<G: Game> Slot<G> {
     /// Step this one game to its next leaf, encoding it into `row`.
     ///
     /// `row` is exactly this slot's `obs_len` floats and nobody else's, which is
     /// what makes the whole function safe to run on its own thread.
-    fn step(&mut self, row: &mut [f32], cfg: Config, pcr: Option<Pcr>, max_plies: usize) {
+    fn step(&mut self, row: Row<'_>, cfg: Config, pcr: Option<Pcr>, max_plies: usize) {
         self.produced = false;
         if !self.live {
             return;
@@ -194,7 +228,11 @@ impl<G: Game> Slot<G> {
             let st = prof_time!("ns_prepare", self.search.prepare());
             match st {
                 Status::NeedsEval => {
-                    prof_time!("ns_encode", self.search.pending().encode(row));
+                    let pos = self.search.pending();
+                    prof_time!("ns_encode", match row {
+                        Row::Dense(out) => pos.encode(out),
+                        Row::Packed(bits, scale) => pos.encode_packed(bits, scale),
+                    });
                     self.produced = true;
                     return;
                 }
@@ -423,47 +461,67 @@ impl<G: Game> SelfPlay<G> {
     /// here and once in `encode`, which is 30 KB of pointless memset per
     /// evaluation.
     pub fn next_batch(&mut self, out: &mut Vec<f32>) -> usize {
-        let __nb = std::time::Instant::now();
-        prof_count!("n_next_batch", 1);
         let obs = obs_len::<G>();
         let needed = self.slots.len() * obs;
         if out.len() < needed {
             out.resize(needed, 0.0);
         }
-        self.batch_slots.clear();
+        self.fill_batch(Rows::Dense(&mut out[..needed], obs))
+    }
 
-        // Each slot encodes into *its own* row, out[i*obs ..][..obs], so the
-        // shards below write to disjoint memory and need no coordination. The
-        // batch is compacted afterwards, which costs nothing until games start
-        // running out: while every slot is live, every slot produces a row and
-        // row i is already in the right place.
+    /// Step every live slot to its next leaf, each writing its own row, then
+    /// compact the produced rows to the front.
+    ///
+    /// Each slot encodes into *its own* row, so the shards below write to
+    /// disjoint memory and need no coordination. Compaction costs nothing until
+    /// games start running out: while every slot is live, every slot produces a
+    /// row and row i is already in the right place.
+    fn fill_batch(&mut self, mut rows: Rows<'_>) -> usize {
+        let __nb = std::time::Instant::now();
+        prof_count!("n_next_batch", 1);
+        self.batch_slots.clear();
         let (cfg, pcr, max_plies) = (self.cfg, self.pcr, self.max_plies);
-        let rows = &mut out[..needed];
 
         #[cfg(feature = "parallel")]
         if let Some(pool) = &self.pool {
             use rayon::prelude::*;
             let per = self.slots.len().div_ceil(self.threads);
             let slots = &mut self.slots;
-            pool.install(|| {
-                slots
-                    .par_chunks_mut(per)
-                    .zip(rows.par_chunks_mut(per * obs))
-                    .for_each(|(shard, buf)| {
-                        for (k, slot) in shard.iter_mut().enumerate() {
-                            slot.step(&mut buf[k * obs..(k + 1) * obs], cfg, pcr, max_plies);
-                        }
-                    });
+            pool.install(|| match &mut rows {
+                Rows::Dense(buf, w) => {
+                    let w = *w;
+                    slots.par_chunks_mut(per).zip(buf.par_chunks_mut(per * w)).for_each(
+                        |(shard, buf)| {
+                            for (k, slot) in shard.iter_mut().enumerate() {
+                                slot.step(Row::Dense(&mut buf[k * w..(k + 1) * w]), cfg, pcr, max_plies);
+                            }
+                        },
+                    );
+                }
+                Rows::Packed(bits, scale, w) => {
+                    let w = *w;
+                    slots
+                        .par_chunks_mut(per)
+                        .zip(bits.par_chunks_mut(per * w))
+                        .zip(scale.par_chunks_mut(per * w))
+                        .for_each(|((shard, bits), scale)| {
+                            for (k, slot) in shard.iter_mut().enumerate() {
+                                let r = k * w..(k + 1) * w;
+                                slot.step(
+                                    Row::Packed(&mut bits[r.clone()], &mut scale[r]),
+                                    cfg,
+                                    pcr,
+                                    max_plies,
+                                );
+                            }
+                        });
+                }
             });
         } else {
-            for (i, slot) in self.slots.iter_mut().enumerate() {
-                slot.step(&mut rows[i * obs..(i + 1) * obs], cfg, pcr, max_plies);
-            }
+            self.fill_sequential(&mut rows);
         }
         #[cfg(not(feature = "parallel"))]
-        for (i, slot) in self.slots.iter_mut().enumerate() {
-            slot.step(&mut rows[i * obs..(i + 1) * obs], cfg, pcr, max_plies);
-        }
+        self.fill_sequential(&mut rows);
 
         // Close the gaps left by slots that have run out of games. A copy only
         // happens once a row's index has drifted from its slot's, so the steady
@@ -474,7 +532,13 @@ impl<G: Game> SelfPlay<G> {
             }
             let dst = self.batch_slots.len();
             if dst != i {
-                rows.copy_within(i * obs..(i + 1) * obs, dst * obs);
+                match &mut rows {
+                    Rows::Dense(buf, w) => buf.copy_within(i * *w..(i + 1) * *w, dst * *w),
+                    Rows::Packed(bits, scale, w) => {
+                        bits.copy_within(i * *w..(i + 1) * *w, dst * *w);
+                        scale.copy_within(i * *w..(i + 1) * *w, dst * *w);
+                    }
+                }
             }
             self.batch_slots.push(i);
         }
@@ -483,6 +547,20 @@ impl<G: Game> SelfPlay<G> {
         prof_count!("n_evals", self.batch_slots.len());
         prof_count!("ns_next_batch", __nb.elapsed().as_nanos());
         self.batch_slots.len()
+    }
+
+    fn fill_sequential(&mut self, rows: &mut Rows<'_>) {
+        let (cfg, pcr, max_plies) = (self.cfg, self.pcr, self.max_plies);
+        for (i, slot) in self.slots.iter_mut().enumerate() {
+            let row = match rows {
+                Rows::Dense(buf, w) => Row::Dense(&mut buf[i * *w..(i + 1) * *w]),
+                Rows::Packed(bits, scale, w) => {
+                    let r = i * *w..(i + 1) * *w;
+                    Row::Packed(&mut bits[r.clone()], &mut scale[r])
+                }
+            };
+            slot.step(row, cfg, pcr, max_plies);
+        }
     }
 
     /// Feed back one forward pass.
@@ -541,6 +619,70 @@ impl<G: Game> SelfPlay<G> {
         self.slots.iter().map(|s| s.truncated).sum()
     }
 
+    /// [`SelfPlay::next_batch`] in the compact form that crosses to the GPU.
+    ///
+    /// The dense batch is ~30 KB of f32 per position, almost all of it 0.0 and
+    /// 1.0, and the network's answer is `POLICY_LEN` logits of which ~35 are
+    /// read. On a 3090 at batch 1024 moving those two arrays cost about three
+    /// times the forward pass itself. Here every plane is one bit mask and one
+    /// scale, written directly by [`Game::encode_packed`] -- never as floats --
+    /// and the legal policy indices travel along so the device can gather just
+    /// those logits for [`SelfPlay::submit_packed`].
+    pub fn next_batch_packed(&mut self, b: &mut PackedBatch) -> usize {
+        let (planes, h, w) = G::OBS_SHAPE;
+        assert!(h * w <= 64, "a plane must fit one u64 mask");
+        let needed = self.slots.len() * planes;
+        if b.bits.len() < needed {
+            b.bits.resize(needed, 0);
+            b.scale.resize(needed, 0.0);
+        }
+        let n = self.fill_batch(Rows::Packed(&mut b.bits[..needed], &mut b.scale[..needed], planes));
+        b.rows = n;
+        b.planes = planes;
+
+        // Legal indices, padded to the batch's widest row. Padding repeats
+        // index 0, which the device gathers harmlessly and the scatter ignores.
+        b.lens.clear();
+        let mut flat = std::mem::take(&mut b.flat);
+        flat.clear();
+        for &slot in &self.batch_slots {
+            let before = flat.len();
+            self.slots[slot].search.pending_policy_indices(&mut flat);
+            b.lens.push((flat.len() - before) as u16);
+        }
+        b.width = b.lens.iter().copied().max().unwrap_or(0).max(1) as usize;
+        b.legal.clear();
+        b.legal.resize(n * b.width, 0);
+        let mut src = 0;
+        for (r, &len) in b.lens.iter().enumerate() {
+            let len = len as usize;
+            b.legal[r * b.width..r * b.width + len].copy_from_slice(&flat[src..src + len]);
+            src += len;
+        }
+        b.flat = flat;
+        n
+    }
+
+    /// [`SelfPlay::submit`] for a batch from [`SelfPlay::next_batch_packed`].
+    ///
+    /// `compact` is `n * b.width`: row k holds the logits at `b.legal[k]`, in
+    /// that order. They are scattered into a full policy row before `apply`,
+    /// which reads only the legal entries, so the rest of the row is never
+    /// looked at and is not cleared between rows.
+    pub fn submit_packed(&mut self, b: &mut PackedBatch, compact: &[f32], values: &[f32]) {
+        let n = self.batch_slots.len();
+        assert_eq!(values.len(), n, "expected {n} values");
+        assert_eq!(compact.len(), n * b.width, "expected {n} rows of {}", b.width);
+        b.row.resize(G::POLICY_LEN, 0.0);
+        for (k, &slot) in self.batch_slots.iter().enumerate() {
+            let len = b.lens[k] as usize;
+            for j in 0..len {
+                b.row[b.legal[k * b.width + j] as usize] = compact[k * b.width + j];
+            }
+            prof_time!("ns_apply", self.slots[slot].search.apply(&b.row, values[k]));
+        }
+    }
+
     /// Drain the finished games.
     ///
     /// Grouped by slot rather than interleaved in completion order, because the
@@ -559,6 +701,25 @@ impl<G: Game> SelfPlay<G> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pack_plane_is_exact_for_masks_and_fills() {
+        let mut p = [0.0f32; 64];
+        p[0] = 1.0;
+        p[63] = 1.0;
+        assert_eq!(super::pack_plane(&p), ((1u64 << 63) | 1, 1.0));
+        assert_eq!(super::pack_plane(&[0.37f32; 64]), (u64::MAX, 0.37));
+        assert_eq!(super::pack_plane(&[0.0f32; 42]), (0, 0.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "not mask x scale")]
+    fn pack_plane_refuses_a_lossy_plane() {
+        let mut p = [0.0f32; 64];
+        p[1] = 1.0;
+        p[2] = 0.5;
+        super::pack_plane(&p);
+    }
     use crate::connect4::Connect4;
 
     /// As `run_flat`, with playout cap randomization.

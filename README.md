@@ -39,7 +39,12 @@ bench/results      committed benchmark results and the decisions they drove
 
 ## Play it in a browser
 
-<https://pfyhr.github.io/chessbot/> — `long-oct/gen2600`, client-side, no server.
+<https://pfyhr.github.io/chessbot/> — `warm-A2`, client-side, no server. The same
+6x96 network as before, trained supervised on Lc0's public test80 self-play data
+(warm start from `warm-A`), and played without root Gumbel noise: the engine plays
+the move its search ranks best. Measured at 128 nodes, paired openings: warm-A2
+beat warm-A by +74 +/- 31 Elo (300 games), warm-A beat the previous page net
+`long-oct/gen2600` 295-0-5, and turning the root noise off was worth +299 +/- 48.
 
 The page is not a reimplementation. `crates/az-wasm` compiles the same `az-core`
 the trainer uses to `wasm32-unknown-unknown`, so the browser's search, position

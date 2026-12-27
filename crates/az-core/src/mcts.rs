@@ -76,6 +76,12 @@ pub struct Config {
     /// improved policy collapses onto argmax-Q and throws the prior away.
     pub c_visit: f32,
     pub c_scale: f32,
+    /// Add the Gumbel perturbation at the root. Self-play needs it: it is the
+    /// exploration, and the policy-improvement argument assumes it. In a real
+    /// game it only adds variety, so play can turn it off and rank root moves
+    /// by logit + sigma(Q) alone. The seed is still drawn either way, so the
+    /// caller's RNG stream does not depend on this switch.
+    pub root_noise: bool,
 }
 
 impl Default for Config {
@@ -85,6 +91,7 @@ impl Default for Config {
             max_considered: 16,
             c_visit: 50.0,
             c_scale: 0.1,
+            root_noise: true,
         }
     }
 }
@@ -212,6 +219,9 @@ impl<G: Game> Search<G> {
     #[inline]
     fn gumbel_at(&self, index: usize) -> f32 {
         prof_count!("n_gumbel_draws", 1);
+        if !self.cfg.root_noise {
+            return 0.0;
+        }
         // splitmix64 over (seed, index).
         let mut z = self
             .gumbel_seed
@@ -228,6 +238,27 @@ impl<G: Game> Search<G> {
     /// The position awaiting evaluation.
     pub fn pending(&self) -> &G {
         &self.nodes[self.pending as usize].pos
+    }
+
+    /// Policy indices [`Search::apply`] will read for the pending position:
+    /// its legal moves, or nothing for a terminal one. Appended to `out`.
+    ///
+    /// This is what lets a caller ship only these logits back from the
+    /// network instead of all `POLICY_LEN` of them.
+    pub fn pending_policy_indices(&self, out: &mut Vec<i32>) {
+        let node = &self.nodes[self.pending as usize];
+        if node.terminal.is_some() {
+            return;
+        }
+        let push = |out: &mut Vec<i32>, mv: &G::Move| out.push(node.pos.policy_index(*mv) as i32);
+        if node.moves.is_empty() {
+            // Mirrors `expand_node`, which regenerates a missing list.
+            let mut moves = Vec::new();
+            node.pos.expand(&mut moves);
+            moves.iter().for_each(|mv| push(out, mv));
+        } else {
+            node.moves.iter().for_each(|mv| push(out, mv));
+        }
     }
 
     pub fn is_complete(&self) -> bool {
@@ -919,6 +950,25 @@ mod tests {
     /// The sharpest correctness check available without a trained network: with
     /// a *uniform* policy and no value signal, search alone must still find a
     /// move that wins on the spot.
+    /// Without root noise the search is a function of the position alone:
+    /// every seed picks the same move and gives the same target. With noise a
+    /// flat prior lets the seed decide, so the switch must actually bite.
+    #[test]
+    fn without_root_noise_the_seed_does_not_matter() {
+        let pos = Connect4::from_moves(&[3, 3]).unwrap();
+        let quiet = Config { sims: 32, max_considered: 7, root_noise: false, ..Config::default() };
+        let (mv0, t0) = run(pos, quiet, 0, flat_eval).result();
+        for seed in 1..20 {
+            let (mv, t) = run(pos, quiet, seed, flat_eval).result();
+            assert_eq!(mv, mv0, "seed {seed} changed the move");
+            assert_eq!(t, t0, "seed {seed} changed the target");
+        }
+        let noisy = Config { root_noise: true, ..quiet };
+        let moves: std::collections::HashSet<_> =
+            (0..20).map(|seed| run(pos, noisy, seed, flat_eval).result().0).collect();
+        assert!(moves.len() > 1, "root noise had no effect");
+    }
+
     #[test]
     fn finds_an_immediate_win() {
         // First player has three in column 3 with the fourth available.

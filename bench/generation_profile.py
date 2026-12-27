@@ -26,10 +26,10 @@ import contextlib
 import time
 
 import chessbot_core as cc
-import numpy as np
 import torch
 
-from chessbot.net import Net, wdl_to_scalar
+from chessbot import pipeline
+from chessbot.net import Net
 
 
 # What "fp32" actually means on CUDA, which is not what it sounds like.
@@ -92,49 +92,82 @@ def profile_selfplay(net, device: str, args) -> dict:
 
     `next_batch` and `submit` are the Rust side: tree descent, expansion,
     backup, and the bridge crossing. Everything between them is the network.
+
+    With `--pools N > 1` the pools run on their own threads and their phases
+    overlap, so `gpu` and `driver` are summed per pool and can exceed `total`.
+    `total` and `samples` are then the only numbers that compare across N.
     """
     net.eval()
-    sp = cc.ChessSelfPlay(
+    if args.stream:
+        return profile_stream(net, device, args)
+    pools = pipeline.make_pools(
+        pools=args.pools,
         concurrency=args.concurrency,
-        total_games=args.games,
+        games=args.games,
+        seed=12345,
         sims=args.sims,
         max_considered=args.considered,
         max_plies=args.max_plies,
-        seed=12345,
         threads=args.driver_threads,
     )
-    t_gpu = t_driver = 0.0
-    evals = 0
+    forward = make_profile_forward(net, device, args)
     t0 = time.perf_counter()
-    while True:
-        a = time.perf_counter()
-        obs = sp.next_batch()
-        t_driver += time.perf_counter() - a
-        if obs is None:
-            break
-
-        a = time.perf_counter()
-        with torch.no_grad(), autocast(device, args.amp):
-            logits, wdl = net(torch.from_numpy(obs).to(device))
-            values = wdl_to_scalar(wdl.float()).cpu().numpy()
-        sync(device)
-        t_gpu += time.perf_counter() - a
-        evals += len(obs)
-
-        a = time.perf_counter()
-        sp.submit(
-            np.ascontiguousarray(logits.float().cpu().numpy()),
-            np.ascontiguousarray(values.astype(np.float32)),
-        )
-        t_driver += time.perf_counter() - a
-
-    obs, policy, z, vmask, pmask = sp.take_training_data()
+    results = pipeline.run(pools, forward)
     total = time.perf_counter() - t0
+    (obs, *_), _stats = pipeline.merge(results)
+    t_gpu = sum(r.timing.gpu for r in results)
+    t_driver = sum(r.timing.driver for r in results)
+    evals = sum(r.timing.evals for r in results)
     return {
         "total": total,
         "gpu": t_gpu,
         "driver": t_driver,
-        "other": total - t_gpu - t_driver,
+        "other": max(total - t_gpu - t_driver, 0.0),
+        "evals": evals,
+        "pos_per_sec": evals / t_gpu if t_gpu else 0.0,
+        "samples": len(obs),
+    }
+
+
+def make_profile_forward(net, device: str, args):
+    if args.graphs:
+        if args.bridge != "packed":
+            raise SystemExit("--graphs needs --bridge packed")
+        return pipeline.GraphForward(net, device, bucket=args.bucket,
+                                     cap=-(-args.concurrency // args.pools),
+                                     amp=args.amp, pools=args.pools,
+                                     channels_last=args.channels_last)
+    return pipeline.make_forward(net, device, amp=args.amp, packed=args.bridge == "packed")
+
+
+def profile_stream(net, device: str, args) -> dict:
+    """Steady-state self-play: one warm-up generation, then one measured.
+
+    The warm-up fills the pipeline -- every slot mid-game, game lengths
+    spread out -- which is the state a streaming run lives in. Only the
+    second generation is reported.
+    """
+    stream = pipeline.Stream(
+        pools=args.pools, concurrency=args.concurrency, seed=12345,
+        sims=args.sims, max_considered=args.considered, max_plies=args.max_plies,
+        threads=args.driver_threads,
+    )
+    forward = make_profile_forward(net, device, args)
+    stream.generation(args.games, forward)
+    t0 = time.perf_counter()
+    (obs, *_), _stats, timings = stream.generation(args.games, forward)
+    total = time.perf_counter() - t0
+    t_gpu = sum(t.gpu for t in timings)
+    t_driver = sum(t.driver for t in timings)
+    evals = sum(t.evals for t in timings)
+    batches = sum(t.batches for t in timings)
+    print(f"steady state: mean batch {evals / max(batches, 1):,.0f} per pool call, "
+          f"{evals / total:,.0f} evals per wall second")
+    return {
+        "total": total,
+        "gpu": t_gpu,
+        "driver": t_driver,
+        "other": max(total - t_gpu - t_driver, 0.0),
         "evals": evals,
         "pos_per_sec": evals / t_gpu if t_gpu else 0.0,
         "samples": len(obs),
@@ -191,7 +224,8 @@ def report(sp: dict, train_s: float, args, device: str) -> None:
 
     print(f"\n{'=' * 62}")
     print(f"generation profile  device={device}  concurrency={args.concurrency}  "
-          f"games={args.games}  sims={args.sims}  driver-threads={args.driver_threads}")
+          f"games={args.games}  sims={args.sims}  driver-threads={args.driver_threads}  "
+          f"pools={args.pools}  bridge={args.bridge}")
     print("=" * 62)
     print(f"{'self-play, network forward':34s} {sp['gpu']:7.1f}s")
     print(f"{'self-play, Rust driver + bridge':34s} {sp['driver']:7.1f}s")
@@ -199,9 +233,15 @@ def report(sp: dict, train_s: float, args, device: str) -> None:
     print(f"{'training, ' + str(args.steps) + ' steps':34s} {train_s:7.1f}s")
     print("-" * 62)
     print(f"{'generation total (no eval)':34s} {gen:7.1f}s")
-    print(f"{'GPU-bound fraction':34s} {f:7.1%}")
+    if args.pools == 1:
+        print(f"{'GPU-bound fraction':34s} {f:7.1%}")
     print(f"{'inference throughput':34s} {sp['pos_per_sec']:7,.0f} pos/sec")
     print(f"{'positions produced':34s} {sp['samples']:7,d}")
+    print(f"{'positions per wall second':34s} {sp['samples'] / gen:7,.0f}")
+    if args.pools > 1:
+        print("  (pools overlap: forward and driver are summed per pool, so they")
+        print("   exceed the total; compare runs by total and positions per second)")
+        return  # the GPU fraction and Amdahl below assume the phases take turns
     # The number that transfers between machines. Wall clock does not: it is
     # dominated by whichever GPU happens to be attached. Driver seconds are the
     # CPU's half of the generation, and they are what decides whether a rented
@@ -223,6 +263,18 @@ def main() -> None:
     ap.add_argument("--games", type=int, default=64,
                     help="fewer than a real generation; the split is what matters")
     ap.add_argument("--concurrency", type=int, default=256)
+    ap.add_argument("--stream", action="store_true",
+                    help="measure steady-state streaming self-play (warm-up generation first)")
+    ap.add_argument("--channels-last", action="store_true",
+                    help="NHWC weights and inputs (only applied inside --graphs)")
+    ap.add_argument("--graphs", action="store_true",
+                    help="CUDA graphs per bucket size (needs --bridge packed)")
+    ap.add_argument("--bucket", type=int, default=64,
+                    help="pad batches to a multiple of this for --graphs")
+    ap.add_argument("--bridge", choices=["dense", "packed"], default="dense",
+                    help="packed: bit-packed planes up, legal-move logits down")
+    ap.add_argument("--pools", type=int, default=1,
+                    help="independent game pools on separate threads (double buffering)")
     ap.add_argument("--driver-threads", type=int, default=1,
                     help="self-play driver threads, sharded by game")
     ap.add_argument("--sims", type=int, default=32)
@@ -253,8 +305,14 @@ def main() -> None:
     planes, h, w = cc.OBS_SHAPE
     net = Net(planes, (h, w), cc.POLICY_LEN, args.blocks, args.channels).to(device)
     params = sum(p.numel() for p in net.parameters())
+    if args.channels_last:
+        net = net.to(memory_format=torch.channels_last)
     if args.compile:
-        net = torch.compile(net)
+        # One compiled graph per bucket shape. dynamic=False keeps fixed-shape
+        # fusion; the raised limit stops dynamo silently falling back to eager
+        # once the bucket count passes its default of 8 recompiles.
+        torch._dynamo.config.cache_size_limit = 64
+        net = torch.compile(net, dynamic=False)
     print(f"torch {torch.__version__}  device={device}  net={args.blocks}x{args.channels} "
           f"({params / 1e6:.2f}M params)  compile={args.compile}")
     print(f"precision: {args.precision}  ->  {effective}  autocast={args.amp}")
@@ -273,11 +331,17 @@ def main() -> None:
                 for _ in range(5):
                     net(x)
                 sync(device)
+                # Synchronise every few calls. MPS has no back-pressure: an
+                # unsynchronised 5 s loop queued thousands of calls and then
+                # spent many minutes draining them (CUDA blocks at ~1k queued
+                # launches, so it never showed). Four in flight keeps the
+                # pipeline full and the drain short.
                 t0, n = time.perf_counter(), 0
                 while time.perf_counter() - t0 < 5.0:
-                    net(x)
-                    n += b
-                sync(device)
+                    for _ in range(4):
+                        net(x)
+                        n += b
+                    sync(device)
                 r = n / (time.perf_counter() - t0)
             base = base or r
             print(f"{b:>7d} {r:>11,.0f}  {r / base:>5.2f}x")

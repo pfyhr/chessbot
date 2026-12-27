@@ -11,7 +11,10 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 WEB=$REPO/web
 DIST=${DIST:-$WEB/dist}
-CKPT=${CKPT:-$REPO/runs/long-oct/gen2600.pt}
+CKPT=${CKPT:-$REPO/runs/warm-A2/warmA2.pt}
+# The ONNX file is named after the checkpoint: parity_check.mjs and smoke.mjs
+# find it from manifest.json the same way.
+MODEL=${MODEL:-$(basename "$CKPT" .pt)}
 PY=${PY:-$REPO/.venv/bin/python}
 ORT=$WEB/node_modules/onnxruntime-web/dist
 
@@ -30,18 +33,18 @@ say "search core -> wasm32"
 # the model and the numbers that gate it are produced by one command.
 if [ "${SKIP_MODEL:-0}" = "1" ]; then
   say "network: using the pre-exported model in $DIST/model"
-  test -f "$DIST/model/gen2600.onnx" || { echo "missing $DIST/model/gen2600.onnx"; exit 1; }
+  test -f "$DIST/model/$MODEL.onnx" || { echo "missing $DIST/model/$MODEL.onnx"; exit 1; }
   test -f "$DIST/model/selfcheck.json" || { echo "missing $DIST/model/selfcheck.json"; exit 1; }
 else
   say "network -> ONNX (fp16)"
   # fp16 halves a 44 MB download. Justified by measurement, not by hope: see
   # bench/results/ and the gate in tools/parity_check.mjs.
   PYTHONPATH=$REPO/python nice -n 15 "$PY" "$WEB/tools/export_onnx.py" "$CKPT" \
-    --out "$DIST/model/gen2600.onnx" --fp16
+    --out "$DIST/model/$MODEL.onnx" --fp16
 
   say "reference vectors"
   PYTHONPATH=$REPO/python nice -n 15 "$PY" "$WEB/tools/parity_ref.py" "$CKPT" \
-    --onnx "$DIST/model/gen2600.onnx" \
+    --onnx "$DIST/model/$MODEL.onnx" \
     --out "$WEB/parity/reference.json" \
     --selfcheck "$DIST/model/selfcheck.json"
 fi
