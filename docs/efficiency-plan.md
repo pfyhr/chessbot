@@ -32,9 +32,9 @@ the project. Anything we learn that is new goes back to Lc0.
 Narrowed by Pontus the same evening: **a student distilled from an Lc0 net is a test, not
 the end goal.** It may be trained to measure what a net of a given size can reach and
 whether our distillation works; the net a stage is passed with is not one of those.
-Open, and assumed yes until he says otherwise: whether Lc0's public game data (its
-search policy and results, as in warm-A2) may label the end-goal net, or only warm-start
-it.
+Lc0's public game data (its search policy and results, as in warm-A2) stays in: it gets
+the net going at far lower cost. The route is to learn what that data can teach, then go
+further by self-play.
 
 Not known: whether any network on one consumer card reaches S4. Lc0 is the existence
 proof to check, and Phase 0 checks it before anything is built.
@@ -127,9 +127,11 @@ and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
 ## Phase 3: the climb
 
 Pick the family and the size that P0a says sits at the next stage, train it, pass the
-stage, repeat. Self-play returns only when more Lc0 data and a stronger teacher stop
-helping: with 28 TB of public data, that is not soon, so the CUDA self-play re-measurement
-in the handoff is parked. Hybrid search (a tiny incrementally updated net inside
+stage, repeat. Self-play returns when more Lc0 data stops helping, and is how the net is
+meant to go past what that data can teach. With 28 TB of public data that is not soon, so
+the CUDA self-play re-measurement in the handoff is parked until a net trained on the
+data stops gaining; what self-play costs per Elo on a 5090 is measured then, before any
+of it is bought. Hybrid search (a tiny incrementally updated net inside
 alpha-beta, Stockfish's own design) stays the long shot after S3.
 
 ## Stop rules and budget
