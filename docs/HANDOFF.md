@@ -1,6 +1,7 @@
 # Handoff: efficiency work toward beating Stockfish (2026-12-27)
 
-Start here (the previous handoff is [`handoff-2026-10-28.md`](handoff-2026-10-28.md)). The goal, the measure and the bets are in `docs/efficiency-plan.md`;
+Start here, then read `docs/efficiency-plan.md`, rewritten later the same day: engine
+first, and a Phase 0 that checks the goal is reachable (the previous handoff is [`handoff-2026-10-28.md`](handoff-2026-10-28.md)). The goal, the measure and the bets are in `docs/efficiency-plan.md`;
 literature in `docs/literature-architectures.md`; README "Next: strength per second"
 is the to-do list. Rules that carry over: commit and push finished work on a branch,
 not main; the user merges PRs. FEA solves never run on mercury; chessbot matches and
@@ -16,11 +17,13 @@ short Metal runs may, at most 6 heavy processes at a time.
 | `~/repos/chessbot-page` | `efficiency-plan` (pushed) | this file, the plans, README to-do |
 
 - `main` has the live page (warm-A2, root noise off) and the updated README (PRs #1, #2 merged).
-- Checkpoints: `runs/mA/A/gen1.pt` (warm-A), `runs/mA/A2/gen1.pt` (warm-A2),
-  `runs/mA/A2ckpt/step340000..600000.pt`, averaged nets `runs/mA/A2swa14`, `A2swa7`.
+- Checkpoints: `runs/mA/A/gen1.pt` (warm-A), `runs/mA/A2/gen1.pt` (warm-A2), averaged nets
+  `runs/mA/A2swa14`, `A2swa7`. The step checkpoints they were built from
+  (`A2ckpt/step340000..600000.pt`) and `chessbot-fixes/target` were deleted from mercury on
+  2026-12-27; the checkpoints are on jupiter.
   Originals and the 48 GB Lc0 game store are on jupiter (`~/repos/chessbot/runs/lc0-data/store`,
   `~/repos/chessbot-warm/runs/warm-A2`). Jupiter is busy with FEA until about 2026-12-29.
-- Mercury disk: ~19 GB free. Prune checkpoints you no longer need.
+- Mercury disk: ~21 GB free. Prune checkpoints you no longer need.
 
 ## Running unattended on mercury (in this order)
 
@@ -35,16 +38,16 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
 
 ## Open threads
 
-- When `q128`/`q1` land: replace the "measured with root noise on" line in the README's
-  warm-start section with the noise-off numbers (small PR to main).
-- `q512` decides between value-head work (bet 5) and speed work (bets 3/4).
+- `q128`/`q1` landed (+150 ± 34, +101 ± 32); the README update is PR #3 to main.
+- `q512` no longer decides alone between value-head work and speed work: a flat result can
+  also mean the search stops scaling (plan, E5).
 - SWA result: if it helps, it is a free improvement for the page net.
 - Rental: the 5090 is the training card (`bench/results/2026-12-27-rental/README.md`).
   The A100 host was faulty; re-test only if it matters. Self-play on CUDA was measured
   without CUDA graphs and the packed bridge; re-measure with them before a self-play run.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
-- Next experiments: the architecture scaling study (plan), starting with the ResNet
-  with a from-to / attention policy head and global pooling, and a small transformer.
+- Next: Phase 0 of the plan (ceiling check on a rented 5090, engine gap against Lc0,
+  larger book, gauntlet), then the engine items E1-E3. The scaling study comes after.
 
 ## Gotchas learned the hard way
 

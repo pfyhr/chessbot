@@ -1,99 +1,160 @@
-# Efficiency plan: strength per second, not strength per dollar of someone else's cluster
+# Plan: beat Stockfish from a rented consumer card
 
-_2026-12-27._ Goal: beat Stockfish, in steps, by being efficient rather than big. Lc0
-needed years of distributed training and large GPUs to trade blows with Stockfish; we
-will not match that budget, so every design decision is judged by **strength per unit of
-compute on our own hardware**.
+_2026-12-27, rewritten the same day after a read of the source. The morning version
+ranked seven bets and put the network first. This one puts the engine first, because the
+source shows the play engine uses about 2 % of the GPU it runs on, and adds a first
+experiment that says whether the goal is reachable at all._
 
-## The metric
+## The goal, and what counts
 
-Matches at a **fixed time per move** on the machine the engine will run on (mercury, or
-one rented GPU), against a fixed reference: Stockfish 19 rungs (`runs/lc0-ladder/ladder_sf.sh`)
-and Lc0's public nets. Fixed time makes every choice pay for its own cost: a bigger net
-must win more than it loses in nodes per second. Fixed-node matches stay, for diagnosis
-(e.g. is the policy or the value the limit).
+**Our engine on one rented consumer GPU box (RTX 5090 class, about $0.5-0.7 per hour)
+scores over 50 % against Stockfish 19 using every CPU core of that same box, same clock.**
+Same box, same clock, same dollars: the comparison is what one rental buys either way.
 
-Stockfish milestones: 1 node, 10 and 100 nodes, `UCI_LimitStrength` 1800 / 2200 / 2600
-(10+0.1 clock, as calibrated), then a short fixed time on the same machine.
+| stage | opponent | our side | status |
+|---|---|---|---|
+| S1 | Stockfish at 1 / 10 / 100 / 1000 nodes and `UCI_LimitStrength` 1320-2600 | 128 nodes | `ladder_sf.sh` queued behind chain4 |
+| S2 | Stockfish full strength, 1 thread, with 1/100 then 1/10 of our time | fixed time | |
+| S3 | Stockfish full strength, 1 thread, equal time | fixed time | |
+| S4 | Stockfish full strength, all cores of the box, equal time (10+0.1 and 60+0.6) | fixed time | the goal |
 
-## Bets, cheapest first
+A stage is passed at 50 % or better over at least 400 paired games.
 
-| # | idea | why | first test | status |
-|---|---|---|---|---|
-| 1 | weight averaging (SWA) | Lc0 ships averaged nets; free at inference | average warm-A2 steps 340k-600k (14) and 480k-600k (7), match vs A2 | queued on mercury |
-| 2 | fewer input planes | 8 history steps (119 planes) are likely mostly waste; cheaper stem and encoder | 6x96 with 1-2 history steps on the same data: loss, then speed and Elo | |
-| 3 | faster inference | native Metal 1.3x over PyTorch MPS; the Neural Engine is idle; fp16/int8 via Core ML; int8 after quantisation-aware training (a short last phase), FP8 on Ada/Hopper/Blackwell via TensorRT | evals/s at search batch sizes: MPS vs Metal vs Core ML/ANE | |
-| 4 | search efficiency | eval cache (transpositions), tree reuse between moves, time management | cache hit rate; Elo at fixed time | |
-| 5 | sharper value targets | if 4x nodes buys little, value is the limit; Lc0 data re-scored by Stockfish exists | after the 128-vs-512 match | match queued |
-| 6 | Elo per FLOP architecture | depth vs width, cheaper blocks, attention policy | small sweep at fixed training budget, fixed-time matches | |
-| 7 | hybrid search (long shot) | Stockfish's edge is a tiny incrementally updated net inside alpha-beta | only after 1-6 | |
+Assumed rules (say so if they are wrong): Lc0's public data and published nets may be
+used as labels and as teachers; the weights we play are trained by us; the search and
+the engine are ours. Running Lc0 itself would be the cheapest way to meet S4 and is not
+the project.
 
-## Architecture: not tied to the conv net
+Not known: whether any network on one consumer card reaches S4. Lc0 is the existence
+proof to check, and Phase 0 checks it before anything is built.
 
-The network only has to read the 119 input planes and output the 4672 move logits and
-WDL; search, data, trainer and page stay the same. Lc0's data are labels, so any
-architecture trains on them. Candidates, judged at equal training budget by the
-fixed-time metric (and, for the page, ONNX Runtime Web latency):
+## What the source says (measured 2026-12-27 unless dated)
 
-| candidate | why |
-|---|---|
-| ResNet + squeeze-excitation | small change, Lc0's classic nets; the baseline |
-| efficient convolutions (depthwise / mobile blocks) | more strength per inference FLOP |
-| transformer over the 64 squares (Lc0 BT-style, learned position bias) | Lc0's strongest nets; attention over 64 tokens is cheap |
-| attention policy head (from-square query x to-square key) | removes the 9.6M-parameter dense head; works with either trunk |
-| distillation: large teacher -> fast student | often the best strength-per-second trade |
+| fact | number | where |
+|---|---|---|
+| Play search sends **one position per network call** | 287 nodes/s (warm-A2, 512 nodes, mercury, while a match shared the GPU) | `uci.py:352` builds `ChessSearch([self.pos])`; `mcts.rs` yields one leaf per `prepare()` |
+| Lc0 on the same machine, same moment, similar net (96x8) | 3.9-5.1k nodes/s, still rising at 3 s | `lc0` Metal backend |
+| The network alone on MPS, batched | 9.8-15.1k positions/s at batch 128-2048 (2026-11-12, idle) | `2026-11-12-mps-bridge-and-native-metal.md` |
+| Stockfish 19, one thread, same machine | 332k nodes/s | |
+| **A clock search keeps a third of its work** | `go movetime 4000`: the move came from a 358-node search that ended at 2.4 s; 4 s buys about 1160 nodes | `uci.py:226` restarts at 24, 48, 96, ... nodes, drops each tree, stops when the next round would overrun, and first scales the time by 0.7 |
+| Nothing carries over between moves | no tree reuse, no pondering, `stop` ignored, no evaluation cache | `uci.py`, `mcts.rs` |
+| Play inference is eager fp32 PyTorch from Python | BatchNorm unfolded, no compile, no fp16; `az-metal`, CUDA graphs and the packed bridge serve self-play only | `uci.py:359` |
+| Value target is the game result only | `value_mix = 0.0` in warm-A and warm-A2; the store already holds Lc0's root Q for every position | checkpoint meta; `gamestore.py`, `train_supervised.py --value-mix` |
+| The opening book caps a noise-off match at 480 games | about ±30 Elo, larger than the gains several items below are expected to give | `bench/openings-4ply.epd`, 240 lines |
+| What a doubling of nodes was worth | +248, +100, +90, +59, +42 ±65 for 32 -> 64 -> ... -> 1024 (gen695, 2026-10-07) | `2026-10-07-what-search-is-worth.md` |
+| warm-A2 over warm-A, noise off | +150 ±34 at 128 nodes, +101 ±32 at 1 node (400 games each) | `runs/mA/report.log` |
 
-**Choose for the size we will grow into, not the size we are at.** The north star is
-Stockfish, and at Lc0's scale (80-190M parameters) transformers clearly lead, while at
-~6M two studies found convolutions as good or better (`docs/literature-architectures.md`).
-So the main experiment is a **scaling study**: the improved ResNet (better policy head,
-global pooling) and a small Lc0-style transformer, each at ~5M, ~20M and ~80M parameters
-on the same data, plotted as strength against training cost and against inference cost
-(fixed-time matches on the machine that will play). The family that keeps gaining with
-size wins, even if it loses at 6M. Distillation decouples the two choices: a large
-teacher can be a transformer while the player is the fastest student.
+Three consequences the morning plan missed:
 
-Low-precision *training* is not a lever here: FP8/int8 training paths cover linear
-layers, our step is small convolutions and overhead, and bf16 + compile already gave
-1.6-3x. Low precision pays at inference (bet 3). A literature survey feeds this list.
+1. **The engine, not the network, is the first limit at a clock.** 287 nodes/s against
+   Lc0's roughly 4.5k is four doublings, and the clock loop gives away one to two more.
+   None of it needs training or a rented card.
+2. **"More nodes buy little" has two explanations.** The 128-vs-512 match (`q512`) was
+   to decide between value-head work and speed work. A flat result could equally mean
+   the search stops scaling: Gumbel with sequential halving is built for tens of
+   simulations, not thousands. The plan now separates the two (E5).
+3. **Some architecture bets already have an in-house result.** At 6x96 in self-play the
+   flat 9.6M-parameter policy head beat the convolutional head by 125 Elo, a narrowed
+   head lost 133, and an attention trunk came last at -230
+   (`2026-09-25-policy-head-round-robin.md`). That was 180 generations of self-play, not
+   600M supervised positions, so it is a prior and not a verdict; but the flat head is
+   the control in every comparison below, and a replacement has to beat it.
 
-Already decided: the 1858-move policy head is not worth it on MPS (2-11 % of a step,
-`bench/results/2026-12-27-policy-head-cost-mps.md`); re-check on CUDA.
+## How strength is measured
+
+Strength at a clock is two curves multiplied: **Elo against nodes** for a net and a
+search, and **nodes per second** for an engine on a machine.
+
+- Elo(nodes) comes from fixed-node matches. They are immune to contention, so they can
+  share a machine and run in parallel. (A contended clock match once read +137 where the
+  idle one read +241.)
+- Nodes per second is measured on an idle machine, per position, at the target clock.
+- A clock match on an idle machine, one game at a time per GPU, confirms the product at
+  each stage gate. It is the verdict, not the daily instrument.
+
+Needed first (M1-M3 below): a larger book, one gauntlet script, and the curve for warm-A2.
+
+## Phase 0: measure the target and the gaps (about $10 and a few days)
+
+| # | experiment | what it decides |
+|---|---|---|
+| P0a | **Ceiling check.** On one rented 5090 box: Lc0 with three or four of its published nets (from about 10M to its largest transformer) against Stockfish 19 at 1 thread and at all cores, 100 games each at 10+0.1, one game at a time; 60+0.6 only for the net nearest parity | Whether S4 is reachable on this hardware by anyone; which net size sits at parity for each stage; the nodes per second our engine must reach. If Lc0's best net loses badly at all cores, S4 is redefined before any money goes into training |
+| P0b | **Engine gap.** Lc0 (96x8 and 112x9 distilled nets) against warm-A2, equal time, mercury idle; and Lc0's own Elo per doubling of nodes from 128 to 4096 | How much of our deficit is engine and how much is net; the reference for whether our search scales (E5) |
+| M1 | Replace the 240-line book with a standard few-thousand-line one (verify source and licence first) | Matches of 2000+ games, so ±15 Elo is measurable |
+| M2 | `bench/gauntlet.sh`: frozen opponents (Lc0 small nets at fixed nodes, Stockfish rungs), fixed nodes, one Elo fit over the whole pool | One number per net, comparable across weeks (open since STATUS 2026-10-26) |
+| M3 | Elo(nodes) for warm-A2 at 64 ... 4096 in the gauntlet; read `q512`, the Lc0 ladder and the Stockfish ladder when chain3/chain4 finish | The baseline every later change is judged against |
+
+## Phase 1: the engine (mercury, no training)
+
+Cheapest first. Each item is judged by Elo(nodes) x nodes/s, and E2 also by what batching
+costs at equal nodes.
+
+| # | change | why | expected |
+|---|---|---|---|
+| E1 | One search per move, sized from the clock and the running speed, with the deadline checked every batch; no restarts, and a small fixed margin instead of the 0.7 factor | The move is chosen by a third of the nodes the clock paid for | 1-2 doublings, hours of work |
+| E2 | Many leaves per network call from one tree: the whole first Gumbel round in one batch (it is fixed before any result returns), then k leaves per pass with virtual visits | Batch 1 is the reason for 287 nodes/s | Most of the gap to Lc0; measure the Elo lost per node at batch 8 / 32 / 128 |
+| E3 | Inference path for play: fold BatchNorm, fp16, compiled graph, packed inputs; then a native UCI binary (Rust, with `az-metal` on Apple and ONNX Runtime or TensorRT on CUDA) so no Python sits in the loop | The play path uses none of the speed work done for self-play | 1.3x measured for native Metal alone; more from fp16 and from removing Python |
+| E4 | Keep the subtree after each move; search on the opponent's time; honour `stop`; evaluation cache keyed on position and history | Free nodes | Measure the cache hit rate before building it |
+| E5 | The search rule at large budgets: PUCT against the current Gumbel rule at 512-8192 nodes, same net, plus `c_visit`/`c_scale` and root width at those budgets | Separates "the value head is the limit" from "the search stops scaling"; Lc0's curve from P0b is the yardstick | Decides bet order in Phase 2 |
+| E6 | Tree cost on the CPU: no allocation per selection step (each one builds several vectors and two softmaxes today), then search threads | After E2 the single-threaded tree becomes the ceiling, as it did in self-play | Only once E2 shows it |
+
+Gate to leave Phase 1: within 2x of Lc0's nodes per second at equal net size, on mercury
+and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
+
+## Phase 2: the network (rented 5090; small tests on mercury)
+
+| # | experiment | cost | note |
+|---|---|---|---|
+| N0 | Free ones on the current net: SWA (chain4, running); `--value-mix` 0.25 / 0.5 continued from warm-A2 | hours on mercury or $1 | Lc0 is said to find its own Q mix roughly neutral (unchecked), so expect little; it costs almost nothing to know |
+| N1 | **Scaling study**, as planned: families at about 5M / 20M / 80M trunk parameters on the same data, one pass each. Families: (a) current ResNet + flat head (control), (b) ResNet with a from-to/attention policy head and global pooling, (c) wider-not-deeper ResNet, (d) Lc0-style transformer over 64 squares | measure positions/s first; 15x192 is 14 h and $6 per 1.6B positions on a 5090 | Judged by Elo(nodes) x nodes/s on the play hardware, not by loss. The family that keeps gaining with size wins even if it loses at 5M |
+| N2 | **Distillation**: relabel positions with Lc0's strongest net (policy and value) and train the student on those | teacher inference on the rented card; measure rate | The literature's best strength-per-second trade; also replaces the noisy game-result value target |
+| N3 | Data at scale: download and convert Lc0 data on the rented box itself, not through mercury | measure conversion positions/s per core | The 48 GB store is about 300M positions; an 80M net needs billions |
+| N4 | Play precision: fp16 first, int8 only with quantisation-aware training (post-training int8 wrecked the policy in one study) | part of E3 | |
+| N5 | Inputs and extra heads: fewer history steps, attack planes, moves-left | cheap to try: the store keeps games, not planes, so inputs change without a re-import | Moves-left needs a re-import (`plies_left` is not stored) |
+
+## Phase 3: the climb
+
+Pick the family and the size that P0a says sits at the next stage, train it, pass the
+stage, repeat. Self-play returns only when more Lc0 data and a stronger teacher stop
+helping: with 28 TB of public data, that is not soon, so the CUDA self-play re-measurement
+in the handoff is parked. Hybrid search (a tiny incrementally updated net inside
+alpha-beta, Stockfish's own design) stays the long shot after S3.
+
+## Stop rules and budget
+
+- P0a decides whether S4 stands. If Lc0's largest net on a 5090 cannot hold Stockfish on
+  all cores, the goal becomes the hardest stage Lc0 does reach, and beating Lc0's
+  strength per second at that stage.
+- No training run above $10 before Phase 1's gate: until then a stronger net is played at
+  a small fraction of the nodes the card can deliver.
+- Every training run states its price and the stage it is meant to pass before it starts.
+
+## Kept from the morning plan
+
+- Low-precision training is not a lever; bf16 + compile already gave 1.6-3x.
+- The 1858-move policy head is not worth it: 1-13 % of a training step on CUDA and MPS.
+- Literature figures (`docs/literature-architectures.md`) are unchecked; verify at the
+  source before relying on one.
 
 ## Where things run
 
-- **mercury** (M1 Pro, 16 GB): Metal experiments, matches, short trainings. At most 6
-  heavy processes; 19 GB disk free, so checkpoints are pruned.
-- **jupiter** (M2 Max, 96 GB): busy with FEA until about 2026-12-29; then the Lc0 store
-  (48 GB) and longer Metal trainings.
-- **rented GPU**: the real training runs. Which card is decided by measurement, below.
+- **mercury** (M1 Pro, 16 GB): engine work, matches, node-rate measurements (idle only).
+  At most 6 heavy processes. 21 GB disk free.
+- **jupiter** (M2 Max, 96 GB): busy with FEA until about 2026-12-29; holds the Lc0 store
+  (88 shards) and the warm-A2 checkpoints.
+- **rented 5090**: P0a, training, and the play hardware for S2-S4.
 
-## Renting: which card per dollar
+## Renting: the 5090 is the card (measured 2026-12-27)
 
-List prices fetched 2026-12-27 (on-demand, per GPU-hour; Vast is a live marketplace,
-64 single-GPU offers from its public offers API at that moment, so treat as a snapshot):
+`bench/results/2026-12-27-rental/README.md` on `head-bench`. Supervised training,
+compile + bf16, batch 4096, one host per card:
 
-| card | Vast.ai (min / median) | Runpod | Lambda | Verda (on-demand / spot) |
-|---|---|---|---|---|
-| RTX 3090 | $0.07 / $0.19 | $0.50 | - | - |
-| RTX 4090 | $0.28 / $0.42 | $0.89 | - | - |
-| RTX 5090 | $0.45 / $0.67 | $1.39 | - | - |
-| L40S | $0.60 / $0.72 | $1.09 | - | $1.49 / $0.60 |
-| A100 SXM 80 GB | $0.42 / $0.74 | $2.19 | $3.19 | $2.07 / $0.83 |
-| H100 SXM | $1.94 / $2.34 | $4.39 | $4.59-4.89 | $5.68 / $2.27 |
+| card | $/h | 6x96 pos/s | 10x128 | 15x192 | M positions per $ |
+|---|---:|---:|---:|---:|---|
+| RTX 5090 | 0.446 | 202.5k | 105.4k | 32.1k | **1635 / 851 / 259** |
+| RTX 4090 | 0.363 | 121.3k | 49.2k | 20.5k | 1203 / 488 / 203 |
+| H100 SXM | 2.335 | 222.9k | 110.0k | 40.5k | 344 / 170 / 62 |
 
-Sources: vast.ai public offers API (`console.vast.ai/api/v0/bundles`), runpod.io/pricing
-("updated 2026-12-15"), lambda.com/pricing, verda.com/pricing (formerly DataCrunch). Hetzner
-only rents monthly dedicated GPU servers (RTX PRO 4000/6000 Blackwell, setup fees); not a fit
-for bursts.
-
-Measured so far, only one card: 3090 (aida) trains 6x96 at 101k positions/s with
-compile+bf16 at batch 4096 (`bench/results/2026-11-15-supervised-throughput-3090.md`).
-
-**The measurement session** (`bench/vast_deploy.sh ... measure` plus `bench/supervised_throughput.py`,
-`bench/head_cost.py --device cuda` and the self-play driver benchmark): rent the cheapest
-reliable Vast offer of each of 4090, 5090, A100 80 GB, H100 for about 45 minutes each, and
-record **positions/s per dollar** for supervised training at 6x96, 10x128 and 15x192, and
-self-play evals/s per dollar. Check host egress first (one host delivered 0.2 Mbps in
-October). At the medians above that is roughly $3 of GPU time; the decision it buys is the
-card for every later run.
+The A100 host was faulty and is not a measurement. List prices that day (Vast median):
+3090 $0.19, 4090 $0.42, 5090 $0.67, A100 80 GB $0.74, H100 $2.34 per hour; Runpod,
+Lambda and Verda were 2-4x higher. Vast gotchas are in `docs/HANDOFF.md`.

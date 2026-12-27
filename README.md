@@ -29,25 +29,31 @@ Three goals, in order:
 - [x] Phase 6 — tabula-rasa vs warm-start: a warm start on Lc0's data beat 72 hours of
   our own self-play **295-0-5** (see [Warm start](#warm-start-from-lc0s-data))
 
-### Next: strength per second
+### Next: beat Stockfish from a rented consumer card
 
-The goal is to beat Stockfish in steps, by efficiency rather than size. Every
-choice is judged by matches at a fixed time per move on our own hardware.
-Details and status: [`docs/efficiency-plan.md`](docs/efficiency-plan.md).
+The goal: our engine on one rented RTX 5090 box scores over 50 % against Stockfish 19
+on all CPU cores of the same box, same clock. Plan, stages and measurements:
+[`docs/efficiency-plan.md`](docs/efficiency-plan.md). The engine comes first: at a clock
+it plays at about 290 nodes/s where Lc0 gets 4-5k on the same machine, and keeps a third
+of the nodes the clock pays for.
 
+- [ ] Phase 0: is the goal reachable? Lc0 with its own nets against Stockfish on a rented
+  5090 box; Lc0 against our engine at equal time; a larger opening book, one gauntlet
+  script, Elo against nodes for warm-A2
 - [ ] Stockfish 19 rungs in the match ladder: 1 / 10 / 100 / 1000 nodes, then
   `UCI_LimitStrength` 1320-2600
-- [ ] Noise-off reruns of warm-A2 vs warm-A (128 nodes, 1 node), and 128 vs 512 nodes
-  (does more search still pay, or is the value head the limit?)
-- [ ] Weight averaging of warm-A2's last checkpoints
-- [ ] Rented-GPU throughput per dollar (4090, 5090, A100, H100) for supervised training
-- [ ] Architecture scaling study (about 5M / 20M / 80M parameters per family), judged at fixed time:
-  ResNet + squeeze-excitation, efficient (depthwise) convolutions, a small transformer
-  over the 64 squares, an attention policy head instead of the 4672 dense head,
-  and distilling a large teacher into a fast student
-- [ ] Fewer history planes; int8 inference after quantisation-aware training
-- [ ] Search efficiency: evaluation cache, tree reuse, time management
-- [x] The 1858-move policy head: not worth it (2-11 % of a training step on MPS)
+- [x] Noise-off reruns of warm-A2 vs warm-A: +150 ± 34 at 128 nodes, +101 ± 32 at 1 node
+- [ ] 128 vs 512 nodes, and PUCT against the Gumbel rule at 512-8192 nodes (is the value
+  head the limit, or does the search stop scaling?)
+- [ ] Engine: one search per move sized from the clock; many leaves per network call from
+  one tree; fp16 and a native inference path for play; tree reuse, pondering, evaluation cache
+- [ ] Weight averaging of warm-A2's last checkpoints; mixing Lc0's root Q into the value target
+- [ ] Architecture scaling study (about 5M / 20M / 80M parameters per family, the current
+  flat-head ResNet as control), judged by Elo against nodes times nodes per second
+- [ ] Distilling Lc0's strongest net into a fast student; int8 play after
+  quantisation-aware training; fewer history planes
+- [x] Rented-GPU throughput per dollar: the 5090 (1635M positions per dollar at 6x96)
+- [x] The 1858-move policy head: not worth it (1-13 % of a training step)
 
 ## Layout
 
