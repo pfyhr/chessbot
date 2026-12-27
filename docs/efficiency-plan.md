@@ -79,6 +79,7 @@ Needed first (M1-M3 below): a larger book, one gauntlet script, and the curve fo
 | # | experiment | what it decides |
 |---|---|---|
 | P0a | **Ceiling check.** On one rented 5090 box: Lc0 with three or four of its published nets (from about 10M to its largest transformer) against Stockfish 19 at 1 thread and at all cores, 100 games each at 10+0.1, one game at a time; 60+0.6 only for the net nearest parity | Whether S4 is reachable on this hardware by anyone; which net size sits at parity for each stage; the nodes per second our engine must reach. If Lc0's best net loses badly at all cores, S4 is redefined before any money goes into training |
+| | _P0a status, 2026-12-27:_ running on a rented box (RTX 5090, Ryzen 7 7800X3D, 16 threads, $0.446/h; `bench/ceiling_check.sh` on `head-bench`). Nets: BT4-it332 (1024x15), t3-512x15 distilled, T1-256x10 distilled. "All cores" is 14 Stockfish threads, two left for Lc0. Speeds on the box: Lc0 benchmark 27.6k / 94k / 319k nodes/s for the three nets; Stockfish 1.38M nodes/s on one thread, 13.7M on 14 | results in `runs/ceiling/out`, then `bench/results` |
 | P0b | **Engine gap.** Lc0 (96x8 and 112x9 distilled nets) against warm-A2, equal time, mercury idle; and Lc0's own Elo per doubling of nodes from 128 to 4096 | How much of our deficit is engine and how much is net; the reference for whether our search scales (E5) |
 | M1 | Replace the 240-line book with a standard few-thousand-line one (verify source and licence first) | Matches of 2000+ games, so ±15 Elo is measurable |
 | M2 | `bench/gauntlet.sh`: frozen opponents (Lc0 small nets at fixed nodes, Stockfish rungs), fixed nodes, one Elo fit over the whole pool | One number per net, comparable across weeks (open since STATUS 2026-10-26) |
@@ -91,7 +92,7 @@ costs at equal nodes.
 
 | # | change | why | expected |
 |---|---|---|---|
-| E1 | One search per move, sized from the clock and the running speed, with the deadline checked every batch; no restarts, and a small fixed margin instead of the 0.7 factor | The move is chosen by a third of the nodes the clock paid for | 1-2 doublings, hours of work |
+| E1 | **Done** (PR #4, `bench/results/2026-12-27-clock-search.md`). One search per move, sized from the measured speed, cut at the deadline | The move was chosen by a third of the nodes the clock paid for | **+392 ± 77 Elo** new against old at 10+0.1 (200 games); `go movetime 2000` went from 95-166 nodes to 562-565. Less at longer clocks, not measured |
 | E2 | Many leaves per network call from one tree: the whole first Gumbel round in one batch (it is fixed before any result returns), then k leaves per pass with virtual visits | Batch 1 is the reason for 287 nodes/s | Most of the gap to Lc0; measure the Elo lost per node at batch 8 / 32 / 128 |
 | E3 | Inference path for play: fold BatchNorm, fp16, compiled graph, packed inputs; then a native UCI binary (Rust, with `az-metal` on Apple and ONNX Runtime or TensorRT on CUDA) so no Python sits in the loop | The play path uses none of the speed work done for self-play | 1.3x measured for native Metal alone; more from fp16 and from removing Python |
 | E4 | Keep the subtree after each move; search on the opponent's time; honour `stop`; evaluation cache keyed on position and history | Free nodes | Measure the cache hit rate before building it |
