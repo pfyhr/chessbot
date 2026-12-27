@@ -170,3 +170,19 @@ def test_the_budget_asked_for_runs_about_the_target(target, legal):
     # Under: at most one visit per contender per phase is lost to rounding.
     assert target - spend <= (m - 1).bit_length() * m
     assert spend >= uci.halving_spend(target, legal, 32), "worse than asking for the target"
+
+
+@pytest.mark.parametrize("command", ["go movetime 300", "go movetime 1500", "go nodes 40", "go nodes 300"])
+@pytest.mark.parametrize("fen", [
+    None,
+    "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2Q1RK1 w - - 0 9",
+    "8/5pk1/6p1/8/3R4/6P1/5PK1/3r4 b - - 0 40",
+])
+def test_the_first_line_names_the_move_played(engine, capsys, command, fen):
+    engine.handle("position " + (f"fen {fen}" if fen else "startpos"))
+    capsys.readouterr()
+    engine.handle(command)
+    lines = capsys.readouterr().out.strip().splitlines()
+    played = lines[-1].split()[1]
+    last_pv = [ln for ln in lines if ln.startswith("info multipv 1 ")][-1].split(" pv ")[1]
+    assert last_pv == played

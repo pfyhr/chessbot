@@ -508,6 +508,12 @@ class Engine:
         `info string` lines instead.
         """
         ms, nps = int(elapsed * 1000), int(nodes / max(elapsed, 1e-6))
+        # The move being played goes first. `detail` is ranked over every root
+        # move, but the search plays the best of the moves that survived the
+        # halving, and a move dropped early can keep a higher score than the
+        # survivor: the first line then named a move the engine did not play.
+        if best is not None:
+            detail = sorted(detail, key=lambda row: row[0] != best)
 
         for rank, (uci, prob, prior, visits, q, proven) in enumerate(detail[: self.multipv], 1):
             v = q if q is not None else 0.0
