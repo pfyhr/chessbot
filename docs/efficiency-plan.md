@@ -22,11 +22,30 @@ Stockfish milestones: 1 node, 10 and 100 nodes, `UCI_LimitStrength` 1800 / 2200 
 |---|---|---|---|---|
 | 1 | weight averaging (SWA) | Lc0 ships averaged nets; free at inference | average warm-A2 steps 340k-600k (14) and 480k-600k (7), match vs A2 | queued on mercury |
 | 2 | fewer input planes | 8 history steps (119 planes) are likely mostly waste; cheaper stem and encoder | 6x96 with 1-2 history steps on the same data: loss, then speed and Elo | |
-| 3 | faster inference | native Metal 1.3x over PyTorch MPS; the Neural Engine is idle; fp16/int8 via Core ML | evals/s at search batch sizes: MPS vs Metal vs Core ML/ANE | |
+| 3 | faster inference | native Metal 1.3x over PyTorch MPS; the Neural Engine is idle; fp16/int8 via Core ML; int8 after quantisation-aware training (a short last phase), FP8 on Ada/Hopper/Blackwell via TensorRT | evals/s at search batch sizes: MPS vs Metal vs Core ML/ANE | |
 | 4 | search efficiency | eval cache (transpositions), tree reuse between moves, time management | cache hit rate; Elo at fixed time | |
 | 5 | sharper value targets | if 4x nodes buys little, value is the limit; Lc0 data re-scored by Stockfish exists | after the 128-vs-512 match | match queued |
 | 6 | Elo per FLOP architecture | depth vs width, cheaper blocks, attention policy | small sweep at fixed training budget, fixed-time matches | |
 | 7 | hybrid search (long shot) | Stockfish's edge is a tiny incrementally updated net inside alpha-beta | only after 1-6 | |
+
+## Architecture: not tied to the conv net
+
+The network only has to read the 119 input planes and output the 4672 move logits and
+WDL; search, data, trainer and page stay the same. Lc0's data are labels, so any
+architecture trains on them. Candidates, judged at equal training budget by the
+fixed-time metric (and, for the page, ONNX Runtime Web latency):
+
+| candidate | why |
+|---|---|
+| ResNet + squeeze-excitation | small change, Lc0's classic nets; the baseline |
+| efficient convolutions (depthwise / mobile blocks) | more strength per inference FLOP |
+| transformer over the 64 squares (Lc0 BT-style, learned position bias) | Lc0's strongest nets; attention over 64 tokens is cheap |
+| attention policy head (from-square query x to-square key) | removes the 9.6M-parameter dense head; works with either trunk |
+| distillation: large teacher -> fast student | often the best strength-per-second trade |
+
+Low-precision *training* is not a lever here: FP8/int8 training paths cover linear
+layers, our step is small convolutions and overhead, and bf16 + compile already gave
+1.6-3x. Low precision pays at inference (bet 3). A literature survey feeds this list.
 
 Already decided: the 1858-move policy head is not worth it on MPS (2-11 % of a step,
 `bench/results/2026-12-27-policy-head-cost-mps.md`); re-check on CUDA.

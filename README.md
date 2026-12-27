@@ -22,12 +22,32 @@ Three goals, in order:
 - [x] **Phase 3** — chess self-play, and the search work it turned into:
   +531 Elo of self-improvement in 10h, plus +160 from proven-win propagation
   and a wider root search
-- [~] Phase 4 — UCI engine (`chess-uci`) and fixed-node fastchess matches with paired
+- [ ] Phase 4 (partly) — UCI engine (`chess-uci`) and fixed-node fastchess matches with paired
   openings are done; time-ladder checkpoints, Ordo and SPRT are not
-- [~] Phase 5 — performance engineering: self-play from 765 to 201k evals/s on a 3090
+- [ ] Phase 5 (partly) — performance engineering: self-play from 765 to 201k evals/s on a 3090
   (CUDA graphs, packed bridge), a native Metal prototype; the root-action sweep is open
 - [x] Phase 6 — tabula-rasa vs warm-start: a warm start on Lc0's data beat 72 hours of
   our own self-play **295-0-5** (see [Warm start](#warm-start-from-lc0s-data))
+
+### Next: strength per second
+
+The goal is to beat Stockfish in steps, by efficiency rather than size. Every
+choice is judged by matches at a fixed time per move on our own hardware.
+Details and status: [`docs/efficiency-plan.md`](docs/efficiency-plan.md).
+
+- [ ] Stockfish 19 rungs in the match ladder: 1 / 10 / 100 / 1000 nodes, then
+  `UCI_LimitStrength` 1320-2600
+- [ ] Noise-off reruns of warm-A2 vs warm-A (128 nodes, 1 node), and 128 vs 512 nodes
+  (does more search still pay, or is the value head the limit?)
+- [ ] Weight averaging of warm-A2's last checkpoints
+- [ ] Rented-GPU throughput per dollar (4090, 5090, A100, H100) for supervised training
+- [ ] Architecture comparison at equal training budget, judged at fixed time:
+  ResNet + squeeze-excitation, efficient (depthwise) convolutions, a small transformer
+  over the 64 squares, an attention policy head instead of the 4672 dense head,
+  and distilling a large teacher into a fast student
+- [ ] Fewer history planes; int8 inference after quantisation-aware training
+- [ ] Search efficiency: evaluation cache, tree reuse, time management
+- [x] The 1858-move policy head: not worth it (2-11 % of a training step on MPS)
 
 ## Layout
 
