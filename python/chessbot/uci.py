@@ -22,10 +22,12 @@ Options exposed to the GUI:
                  default). The search hands out one leaf per root contender
                  at a time, which gives the same result as one at a time in
                  far fewer calls; 1 is the old behaviour
-    LeavesPerMove  leaves one root move may have waiting at once (1 by
-                 default, which is the exact search). Higher fills the calls
-                 of the late phases, where few root moves are left: more
-                 nodes per second from a wider, slightly worse search
+    LeavesPerMove  leaves one root move may have waiting at once (16 by
+                 default). Above 1 it fills the calls of the late phases,
+                 where few root moves are left: about three times the nodes
+                 per second from a wider search that is worth less per node.
+                 1 is the exact search, for measurements that must not
+                 depend on batching
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
@@ -183,7 +185,7 @@ class Engine:
         self.root_actions = 32
         self.root_noise = True
         self.leaves = 32
-        self.per_move = 1
+        self.per_move = 16
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`

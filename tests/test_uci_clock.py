@@ -194,6 +194,7 @@ def test_leaves_share_network_calls(engine):
     engine.handle("go nodes 320")
     one = dict(engine.last)
     engine.handle("setoption name Leaves value 32")
+    engine.handle("setoption name LeavesPerMove value 1")
     engine.handle("go nodes 320")
     many = engine.last
     assert many["done"] == one["done"] == uci.halving_spend(320, 20, engine.root_actions)
@@ -214,6 +215,7 @@ def test_a_clock_search_with_leaves_stops_in_time(engine):
 def test_leaves_per_move_fill_the_late_calls(engine):
     """Several leaves per root move: the same simulations in fewer calls again."""
     engine.handle("setoption name Leaves value 32")
+    engine.handle("setoption name LeavesPerMove value 1")
     engine.handle("go nodes 800")
     exact = dict(engine.last)
     engine.handle("setoption name LeavesPerMove value 16")
