@@ -187,9 +187,13 @@ def main() -> None:
     # game left in them.
     playable = [i for i, p in enumerate(positions) if p.expand()[1] is None]
     searches = []
-    for i in playable[: args.search_cases]:
+    # Half the searches with root noise (self-play's search), half without (how
+    # the page plays), so both paths through the wasm search are gated.
+    for k, i in enumerate(playable[: args.search_cases]):
         pos = positions[i]
-        s = cc.ChessSearch([pos], sims=args.sims, max_considered=args.considered, seed=i + 1)
+        noise = k % 2 == 0
+        s = cc.ChessSearch([pos], sims=args.sims, max_considered=args.considered, seed=i + 1,
+                           root_noise=noise)
         while (batch := s.next_batch()) is not None:
             lg, _, val = sess.run(None, {"obs": batch.astype(np.float32)})
             s.submit(np.ascontiguousarray(lg.astype(np.float32)),
@@ -200,6 +204,7 @@ def main() -> None:
             "sims": args.sims,
             "considered": args.considered,
             "seed": i + 1,
+            "root_noise": noise,
             "best": s.moves()[0],
             "value": round(float(s.values()[0]), 5),
             "sims_done": int(s.simulations()[0]),

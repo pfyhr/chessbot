@@ -157,7 +157,7 @@ console.log("   the same seed and the same model must give the same move\n");
 let agree = 0;
 for (const sc of ref.searches) {
   setup(sc.moves);
-  x.eng_search_start(h, sc.sims, sc.considered, BigInt(sc.seed));
+  x.eng_search_start(h, sc.sims, sc.considered, BigInt(sc.seed), (sc.root_noise ?? true) ? 1 : 0);
   const logitPtr = x.wasm_alloc(x.policy_floats() * 4);
   while (x.eng_search_prepare(h) === 0) {
     const p = x.eng_search_encode(h);

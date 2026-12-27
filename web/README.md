@@ -1,6 +1,6 @@
 # The browser build
 
-`gen2600` playable in a tab, with no server and nothing sent anywhere. The
+`warm-A2` playable in a tab, with no server and nothing sent anywhere. The
 network, the search and the move generator all run client-side.
 
 Live: **https://pfyhr.github.io/chessbot/**
@@ -10,7 +10,7 @@ Live: **https://pfyhr.github.io/chessbot/**
 | piece | where it comes from | size on the wire |
 |---|---|---|
 | Gumbel MCTS, position encoding, move generation | `crates/az-wasm` → `az_wasm.wasm` | 0.1 MB |
-| the network | `runs/long-oct/gen2600.pt` → ONNX fp16 | 19.0 MB |
+| the network | `runs/warm-A2/warmA2.pt` (step 600k) → ONNX fp16 | 22.1 MB |
 | ONNX Runtime Web (WebGPU + wasm kernels) | npm, vendored at build time | 5.7 MB |
 | the six piece glyphs | Noto Sans Symbols 2, subset at build time | 1.7 KB |
 
@@ -222,7 +222,9 @@ PyTorch nor the checkpoint.
 ## Deploying
 
 `.github/workflows/pages.yml` builds the wasm, downloads the exported network
-from the `weights-gen2600` release, runs both gates, and publishes to Pages.
+from the `weights-warmA2` release, runs both gates, and publishes to Pages.
+The ONNX file is named after the checkpoint (`MODEL=warmA2`); the gates find it
+through `manifest.json`.
 The deploy is downstream of the gate: parity failing fails the job.
 
 The weights are a release asset rather than a file in the repo — 22 MB in git
@@ -231,9 +233,10 @@ notes of its own.
 
 ## Honest limits
 
-* It is a 10.99M-parameter network that trained at roughly 1.6 plies of search.
-  It gained +145 Elo over its last 72-hour run and it is still not a strong
-  engine. It will hang pieces.
+* It is a 10.99M-parameter network trained supervised on Lc0's public data. Its
+  train and validation losses are equal, so this size is close to its ceiling;
+  it is still not a strong engine and will hang pieces.
+* It plays without root noise, so the same position always gets the same move.
 * No clock, no opening book, no endgame tables. That is the point.
 * Threefold repetition is detected from the moves played in the tab. A position
   loaded from FEN starts with no history.
