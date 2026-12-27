@@ -1,118 +1,59 @@
-# Handoff — 2026-10-28
+# Handoff: efficiency work toward beating Stockfish (2026-12-27)
 
-Nothing is running. Jupiter is free. Working tree clean, `main` pushed, the
-Pages site is live and green.
+Start here. The goal, the measure and the bets are in `docs/efficiency-plan.md`;
+literature in `docs/literature-architectures.md`; README "Next: strength per second"
+is the to-do list. Rules that carry over: commit and push finished work on a branch,
+not main; the user merges PRs. FEA solves never run on mercury; chessbot matches and
+short Metal runs may, at most 6 heavy processes at a time.
 
-## Done since the last handoff
+## Where things are (all on mercury unless stated)
 
-**The browser build.** `gen2600` plays in a tab at
-<https://pfyhr.github.io/chessbot/>, client-side, no server. It is not a
-reimplementation — `crates/az-wasm` compiles the same `az-core` the trainer
-uses, and the deploy is gated on reproducing the trainer exactly (FEN, legal
-move order, policy indices, observation hash, fixed-seed searches).
-See [`web/README.md`](../web/README.md) and
-[`2026-10-26-browser-build-parity.md`](../bench/results/2026-10-26-browser-build-parity.md).
+| worktree | branch | what |
+|---|---|---|
+| `~/repos/chessbot` | `warm-start` | main venv (`.venv`, no `RootNoise` option); `runs/mA` (matches, checkpoints), `runs/lc0-ladder` |
+| `~/repos/chessbot-fixes` | `root-noise` (pushed) | its `.venv/bin/chess-uci` has `RootNoise`; **every queued match uses it, so do not edit `python/` there while matches run** |
+| `~/repos/chessbot-headbench` | `head-bench` (pushed) | `bench/head_cost.py`, `bench/rent_bench.sh`, results in `bench/results/2026-12-27-*` |
+| `~/repos/chessbot-page` | `efficiency-plan` (pushed) | this file, the plans, README to-do |
 
-**The piece font.** The page used to borrow `U+2654..265F` from the platform.
-On iOS every pawn rendered as a glossy black emoji — `U+265F` is the only chess
-symbol with a Unicode Emoji property — and the black queen and king came out as
-hollow outlines. Fixed by shipping a 1.7 KB subset of Noto Sans Symbols 2
-(`web/src/chess-pieces.woff2`, regenerate with `web/tools/make_piece_font.sh`).
-The conventional `U+FE0E` fix was measured first and rejected: it costs 27% of
-advance width in WebKit. Vertical centring is baked into the font's
-`hhea`/`OS/2` metrics, derived from the glyph outlines, not nudged in CSS.
+- `main` has the live page (warm-A2, root noise off) and the updated README (PRs #1, #2 merged).
+- Checkpoints: `runs/mA/A/gen1.pt` (warm-A), `runs/mA/A2/gen1.pt` (warm-A2),
+  `runs/mA/A2ckpt/step340000..600000.pt`, averaged nets `runs/mA/A2swa14`, `A2swa7`.
+  Originals and the 48 GB Lc0 game store are on jupiter (`~/repos/chessbot/runs/lc0-data/store`,
+  `~/repos/chessbot-warm/runs/warm-A2`). Jupiter is busy with FEA until about 2026-12-29.
+- Mercury disk: ~19 GB free. Prune checkpoints you no longer need.
 
-**Three gates in `web/tools/layout_check.mjs`**, running in Chromium and WebKit
-on every deploy: the font actually loaded; each piece reads light or dark by a
-signed score against itself in the other colour; the ink is centred in its
-square to within 4%. Each was validated by injecting the bug it is meant to
-catch. CI last read centring −1.4% / +2.2%.
+## Running unattended on mercury (in this order)
 
-**Driver threading: measured, and it does not pay.** Game-granularity threading
-is implemented and correct (slots sharded across K threads, each owning whole
-games, reproducible ply-for-ply at any K). It bought **+0.5% ± 9.8%** on a real
-generation; driver s/gen went 6.4 → 5.9 → 6.1 at 1/2/4 threads — flat. Isolated
-ceiling 1.27×, and 8 threads is worse than 4. Default is `threads=1`.
-[`2026-10-26-driver-threads.md`](../bench/results/2026-10-26-driver-threads.md).
+1. `runs/mA/chain3.sh`: noise-off A2 vs A at 128 nodes (`q128`), at 1 node (`q1`),
+   A2@512 vs A2@128 (`q512`), then `runs/lc0-ladder/ladder2.sh` (harder lc0 rungs).
+2. `runs/mA/chain4.sh` (waits for chain3): A2swa14 and A2swa7 vs A2 at 1 and 128 nodes,
+   then `runs/lc0-ladder/ladder_sf.sh` (Stockfish 19 rungs).
 
-**The 97.0 s baseline was wrong.** It included a ~12 s probe suite
-(`evaluated: true` on all 2,602 long-oct generations). Corrected to **85.2
-s/gen, 42.3 gens/h**, and every derived threshold moved in
-`bench/vast_deploy.sh` and `docs/rented-training-plan.md`. It had been close to
-flipping a rental verdict.
+Results: `runs/mA/report.log`, `runs/lc0-ladder/ladder.log`, `runs/lc0-ladder/ladder_sf.log`.
+Noise off makes games deterministic: never reuse an opening beyond the colour swap
+(the 4-ply book has 240 openings, so at most 480 games per match).
 
-## Open
+## Open threads
 
-**The rented-GPU measurement session** — the next real piece of work, and it is
-blocked on Pontus, not on code. `docs/rented-training-plan.md` §5:
+- When `q128`/`q1` land: replace the "measured with root noise on" line in the README's
+  warm-start section with the noise-off numbers (small PR to main).
+- `q512` decides between value-head work (bet 5) and speed work (bets 3/4).
+- SWA result: if it helps, it is a free improvement for the page net.
+- Rental: the 5090 is the training card (`bench/results/2026-12-27-rental/README.md`).
+  The A100 host was faulty; re-test only if it matters. Self-play on CUDA was measured
+  without CUDA graphs and the packed bridge; re-measure with them before a self-play run.
+- Literature numbers are unchecked: verify a figure at its source before relying on it.
+- Next experiments: the architecture scaling study (plan), starting with the ResNet
+  with a from-to / attention policy head and global pooling, and a small transformer.
 
-1. Fund a Vast.ai account; $20 covers all three GPU classes.
-2. Pick an offer — sort by **CPU single-thread quality**, not core count or
-   DLPerf, because the driver is 53–92% of every row. Set **disk ≥ 100 GB at
-   rent time**; it cannot be changed afterwards.
-3. `./bench/vast_deploy.sh <host> <port> check` first (installs nothing, rules
-   out a bad box in a minute), then `measure`.
-4. Decide against the written thresholds in §1, not against effort spent.
+## Gotchas learned the hard way
 
-Two questions, not one: *is a rented card worth it* (the 4090 straddles the
-bar), and *are tensor cores reachable at this net size* (TF32 is worth 7.4× on
-an H100 and nothing on a GeForce card, and PyTorch enables it by itself).
-
-**Loose ends**
-
-* The home directory path is **out of the working tree** as of 2026-10-29: the
-  bench scripts derive `R` from their own location, `fastchess` is found beside
-  the repo, and the stray `config.json` (fastchess autosave, read by nothing) is
-  deleted and ignored. Keep it that way — no absolute paths in committed files.
-  Git history still contains the old ones; not rewritten, and the commit
-  metadata gives the same thing away regardless.
-* `?backend=webgpu` is untested surface: CI runners have no GPU.
-* Wanted, not needed: **our own piece glyphs**, six SVG paths instead of a
-  subset of Noto Sans Symbols 2. Would drop the font licence from the deploy
-  and read better at promotion-picker size. Nothing waits on it.
-* Still open and cheap, from `STATUS.md`: `c_scale` is 0.1 where the paper uses
-  1.0, and `chess_eval.py:213` hardcodes `max_considered=16`.
-
-## Commands to resume
-
-```bash
-# play
-.venv/bin/chess-play --run runs/long-oct --gen 2600   # or chess-serve / chess-uci
-.venv/bin/c4-play --ladder                 # the fast sanity loop
-
-# the browser build
-cd web && npm install && ./build.sh        # needs .venv + the checkpoint
-node tools/parity_check.mjs                # the gate; exits non-zero on drift
-node tools/smoke.mjs
-node tools/layout_check.mjs
-python -m http.server -d dist 8099
-# SKIP_MODEL=1 reuses dist/model — the path CI takes
-
-# bench
-./bench/driver_threads.sh                  # needs the machine to itself
-./bench/vast_deploy.sh <host> <port> check | measure
-
-# deploy
-git push origin main                       # web/** or crates/** triggers pages.yml
-gh workflow run pages.yml                  # or by hand
-gh run watch
-```
-
-## What a fresh session should know
-
-* **Benchmarks need the machine to themselves.** A contended match read
-  +137 ±49 where an idle one read +241 ±73 on the same pair. Check mtimes and
-  `ps` before believing any A/B.
-* **Driver seconds per generation is the number that transfers.** Wall clock is
-  not; it moves with whatever else is on the box.
-* **A recorded baseline may be measuring different work.** This bit twice now.
-  Re-measure the control in the same session as the arm.
-* **Before believing "no change", feed the measurement a case it must fail.**
-  The font centring read pixel-identical because the fix was inert *and* the
-  instrument was blind, at the same time. A gate that has never failed on
-  purpose is not known to work.
-* **SPRT decides, fixed length publishes.** Its point estimate is biased upward
-  — +249 became +145 on the same pair.
-* Pushing anything under `.github/workflows/` needs the `workflow` token scope.
-* Claude attribution is wanted on this repo; the public attribution is
-  deliberate.
+- **zsh `$VAR:x` is a modifier**: `root@$HOST:dir/` silently becomes a local path, and
+  rsync/scp exit 0. Write `${HOST}:dir/`; `rent_bench.sh` uses tar over ssh.
+- `vastai destroy instance` now asks for confirmation: use `-y`, then check
+  `vastai show instances`. `rent_bench.sh` does both and has a 90-minute watchdog.
+- Vast China hosts gave ~0 Mbps egress and dropped ssh; the script excludes them and
+  rejects any box under 5 Mbps.
+- In a zsh script that is already running, appended lines never run; chain by PID
+  (`while kill -0 PID`), and never `pgrep -f` a pattern that matches your own waiter.
+- `maturin build` may pick the wrong Python: pass `-i .venv/bin/python`.
