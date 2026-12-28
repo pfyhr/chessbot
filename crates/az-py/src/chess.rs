@@ -3,7 +3,7 @@
 use az_core::chess::ChessPos;
 use az_core::game::obs_len;
 use az_core::game::{Game, Outcome};
-use az_core::mcts::{Config, Puct, Rng, Search, Status};
+use az_core::mcts::{Config, EvalCache, Puct, Rng, Search, SharedEvalCache, Status};
 use az_core::selfplay::{PackedBatch, Pcr, SelfPlay};
 use std::collections::VecDeque;
 use ndarray::{Array1, Array2, Array3, Array4};
@@ -565,6 +565,38 @@ impl PyChessSelfPlay {
 // Batched search over arbitrary positions
 // ---------------------------------------------------------------------------
 
+/// Evaluations kept by position from one search to the next
+/// (`az_core::mcts::EvalCache`): hand the same one to every `ChessSearch` of
+/// a game, under PUCT. `capacity` is in positions; the oldest are dropped.
+#[pyclass(name = "EvalCache", module = "chessbot_core")]
+pub struct PyEvalCache {
+    inner: SharedEvalCache,
+}
+
+#[pymethods]
+impl PyEvalCache {
+    #[new]
+    #[pyo3(signature = (capacity=1_000_000))]
+    fn new(capacity: usize) -> Self {
+        Self { inner: EvalCache::shared(capacity) }
+    }
+
+    fn __len__(&self) -> usize {
+        self.inner.lock().unwrap().len()
+    }
+
+    fn clear(&self) {
+        self.inner.lock().unwrap().clear();
+    }
+
+    /// `(lookups, hits)` since the cache was made: leaves looked up, and
+    /// how many of them were found.
+    fn stats(&self) -> (u64, u64) {
+        let c = self.inner.lock().unwrap();
+        (c.lookups, c.hits)
+    }
+}
+
 #[pyclass(name = "ChessSearch", module = "chessbot_core")]
 pub struct PyChessSearch {
     searches: Vec<Search<ChessPos>>,
@@ -573,6 +605,10 @@ pub struct PyChessSearch {
     batch_idx: Vec<(usize, usize)>,
     /// Leaves one search may put in a batch.
     leaves: usize,
+    /// One leaf at a time through `prepare` and `apply`. With a cache a
+    /// search is driven in batches whatever their size: that is where the
+    /// cache is read.
+    single: bool,
     /// Leaves one root move may have waiting at once.
     per_move: usize,
     /// The compact bridge's buffers (`next_batch_packed`): one mask and one
@@ -601,7 +637,7 @@ impl PyChessSearch {
         let mut row = 0;
         for &(i, k) in idx {
             let (l, v) = (&logits[row * 4672..(row + k) * 4672], &values[row..row + k]);
-            if self.leaves == 1 {
+            if self.single {
                 self.searches[i].apply(l, v[0]);
             } else {
                 self.searches[i].apply_batch(l, v);
@@ -632,7 +668,11 @@ impl PyChessSearch {
     /// `cpuct`, `fpu_reduction` and `policy_temperature` to override its
     /// defaults. `max_considered`, `root_noise` and `per_move` are then not
     /// read; `leaves` still sizes the network calls.
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None))]
+    ///
+    /// `cache` keeps evaluations by position and is read under PUCT only.
+    /// A leaf found there is expanded without a network call and counts as
+    /// a simulation.
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None, cache=None))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         positions: Vec<PyPosition>,
@@ -648,6 +688,7 @@ impl PyChessSearch {
         cpuct: Option<f32>,
         fpu_reduction: Option<f32>,
         policy_temperature: Option<f32>,
+        cache: Option<PyRef<'_, PyEvalCache>>,
     ) -> Self {
         let base = Config::default();
         let rule = Puct::default();
@@ -665,15 +706,23 @@ impl PyChessSearch {
             }),
         };
         let mut rng = Rng::new(seed);
+        let cache = cache.filter(|_| puct).map(|c| c.inner.clone());
         let searches = positions
             .into_iter()
-            .map(|p| Search::new(p.inner, cfg, &mut rng))
+            .map(|p| {
+                let mut s = Search::new(p.inner, cfg, &mut rng);
+                if let Some(c) = &cache {
+                    s.set_cache(c.clone());
+                }
+                s
+            })
             .collect();
         Self {
             searches,
             obs: Vec::new(),
             batch_idx: Vec::new(),
             leaves: leaves.max(1),
+            single: leaves <= 1 && cache.is_none(),
             per_move: per_move.max(1),
             bits: Vec::new(),
             scale: Vec::new(),
@@ -688,7 +737,7 @@ impl PyChessSearch {
         let len = obs_len::<ChessPos>();
 
         for i in 0..self.searches.len() {
-            if self.leaves == 1 {
+            if self.single {
                 if self.searches[i].prepare() == Status::NeedsEval {
                     let start = self.obs.len();
                     self.obs.resize(start + len, 0.0);
@@ -763,7 +812,7 @@ impl PyChessSearch {
     > {
         let planes = ChessPos::OBS_SHAPE.0;
         // One leaf at a time has one place to wait in: no second batch.
-        if self.leaves == 1 && !self.out.is_empty() {
+        if self.single && !self.out.is_empty() {
             return Ok(None);
         }
         self.bits.clear();
@@ -774,7 +823,7 @@ impl PyChessSearch {
 
         for i in 0..self.searches.len() {
             let s = &mut self.searches[i];
-            let k = if self.leaves == 1 {
+            let k = if self.single {
                 usize::from(s.prepare() == Status::NeedsEval)
             } else {
                 s.prepare_batch(self.leaves, self.per_move)
@@ -785,7 +834,7 @@ impl PyChessSearch {
             let start = self.bits.len();
             self.bits.resize(start + k * planes, 0);
             self.scale.resize(start + k * planes, 0.0);
-            if self.leaves == 1 {
+            if self.single {
                 s.pending().encode_packed(&mut self.bits[start..], &mut self.scale[start..]);
                 let before = self.flat.len();
                 s.pending_policy_indices(&mut self.flat);
@@ -827,6 +876,14 @@ impl PyChessSearch {
         self.out.len()
     }
 
+    /// True when a search has no batch out and is not done. With a cache
+    /// that is what `None` from `next_batch` or `next_batch_packed` can
+    /// mean: every leaf the call reached was in the cache and it came back
+    /// to give the caller a turn. Ask for the next batch again.
+    fn resting(&self) -> bool {
+        !self.single && self.searches.iter().any(|s| !s.is_complete() && s.batches_out() == 0)
+    }
+
     /// Feed back a forward for the oldest `next_batch_packed` batch still
     /// out: `compact` is `(N, W)`, the logits gathered at that batch's
     /// `legal`; `values` is `(N,)`.
@@ -854,7 +911,7 @@ impl PyChessSearch {
         let mut row = 0;
         for &(i, k) in &meta.idx {
             let (l, v) = (&compact[row * width..(row + k) * width], &values[row..row + k]);
-            if self.leaves == 1 {
+            if self.single {
                 self.searches[i].apply_legal(&l[..meta.lens[row] as usize], v[0]);
             } else {
                 self.searches[i].apply_batch_legal(l, width, v);

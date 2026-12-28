@@ -226,6 +226,11 @@ class Engine:
         # cheaper call, for a few seconds of start-up per batch size.
         self.compile = False
         self.forwards: dict = {}
+        # Evaluations kept by position from one search to the next, under
+        # PUCT (`az_core::mcts::EvalCache`): this many positions, 0 for none.
+        # About 200 bytes each, and they stay until the oldest are dropped.
+        self.cache_size = 1_000_000
+        self.evals = None  # (what the evaluations depend on, the cache)
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
         # back to back, and swallowing the last two desyncs it permanently.
@@ -293,6 +298,21 @@ class Engine:
             return None
         return "tensorrt" if self.inference == "tensorrt" else "graphs"
 
+    def eval_cache(self):
+        """The cache the next search reads and fills, or None without one.
+
+        Its entries are one net's answers by one numeric path, so it starts
+        empty when any of that changes. A new game keeps it: the answers do
+        not depend on the game.
+        """
+        if self.search != "puct" or self.cache_size <= 0:
+            return None
+        stamp = (self.generation, self.device, self.forward_kind(), self.precision,
+                 self.cache_size)
+        if self.evals is None or self.evals[0] != stamp:
+            self.evals = (stamp, cc.EvalCache(self.cache_size))
+        return self.evals[1]
+
     def forward(self):
         """The graphed network call for this net and call width, or None where
         the eager call is used: off CUDA, on request, and for an Lc0 net.
@@ -352,6 +372,8 @@ class Engine:
                 "var fp32 var fp16 var bf16")
             out(f"option name Overlap type check default {str(self.overlap).lower()}")
             out(f"option name Compile type check default {str(self.compile).lower()}")
+            out(f"option name NNCacheSize type spin default {self.cache_size} "
+                "min 0 max 100000000")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
@@ -419,6 +441,8 @@ class Engine:
             self.overlap = value.lower() in ("true", "1", "on", "yes")
         elif name == "Compile":
             self.compile = value.lower() in ("true", "1", "on", "yes")
+        elif name == "NNCacheSize":
+            self.cache_size = max(0, int(value))
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -637,6 +661,8 @@ class Engine:
         """
         started = self.now()
         self.searches_done += 1
+        cache = self.eval_cache()
+        hits = cache.stats()[1] if cache is not None else 0
         search = cc.ChessSearch(
             [self.pos],
             sims=sims,
@@ -651,6 +677,7 @@ class Engine:
             cpuct=self.cpuct,
             fpu_reduction=self.fpu_reduction,
             policy_temperature=self.policy_temperature,
+            cache=cache,
         )
         fwd = self.forward()
         # With `overlap`, `flying` is the call on the card while the tree is
@@ -661,11 +688,15 @@ class Engine:
         flying = None
         batches, worst, cut, quitting = 0, 0.0, None, False
         rows, in_net = 0, 0.0
+        rested = False  # the cache has given the root without a call
         last_info = started
         while True:
-            if deadline is not None and batches:
+            if deadline is not None and (batches or rested):
                 t = self.now()
-                if t + (t - started) / batches > deadline:
+                # The next call is taken to cost what the calls so far did on
+                # average. Before the first one, in cached ground, nothing.
+                ahead = (t - started) / batches if batches else 0.0
+                if t + ahead > deadline:
                     cut = "clock"
                     break
                 stop, quitting = self.poll()
@@ -686,6 +717,9 @@ class Engine:
                 ticket = None if batch is None else fwd.launch(*batch)
                 if flying is None:
                     if ticket is None:
+                        if search.resting():
+                            rested = True  # all of it was in the cache: ask again
+                            continue
                         break
                     flying = ticket
                     in_net += self.now() - t0
@@ -693,6 +727,9 @@ class Engine:
                 result = fwd.collect(flying)
                 flying = ticket
             elif batch is None:
+                if search.resting():
+                    rested = True  # all of it was in the cache: ask again
+                    continue
                 break
             else:
                 result = self.evaluate(batch) if fwd is None else fwd(*batch)
@@ -724,7 +761,8 @@ class Engine:
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
-                         worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net)
+                         worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net,
+                         cached=cache.stats()[1] - hits if cache is not None else 0)
         return (
             search.moves()[0],
             search.root_detail(),

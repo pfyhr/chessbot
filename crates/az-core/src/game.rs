@@ -107,6 +107,14 @@ pub trait Game: Clone + Send + Sync + 'static {
         self.expand(&mut scratch)
     }
 
+    /// A key under which this position's evaluation may be kept and used
+    /// again ([`crate::mcts::EvalCache`]), or `None` if evaluations of this
+    /// game are not to be kept. Two positions with the same key must have the
+    /// same legal moves in the same order.
+    fn eval_key(&self) -> Option<u64> {
+        None
+    }
+
     /// Index of `mv` in the flat policy vector. Must be injective over the legal
     /// moves of any single position, and must round-trip with [`Game::move_from_policy_index`].
     fn policy_index(&self, mv: Self::Move) -> usize;
