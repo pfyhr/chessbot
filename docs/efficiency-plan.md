@@ -58,8 +58,8 @@ The gap to Lc0, taken apart. Fixed nodes, 100 games a match, Lc0's `11258-96x8-s
 
 | part of the gap | measured | status |
 |---|---|---|
-| The search, node for node, same net | Lc0's net inside our engine against Lc0 itself: our Gumbel search **-168 ± 56** at 800 nodes; PUCT **+42 ± 51** at 800 and +13 ± 39 at 3200 (84 games so far) | **closed by PUCT** (branch `puct-play`, no PR yet) |
-| How the search scales | The Gumbel search stops gaining above 1600 nodes even with Lc0's net (3200 against 1600: -3 ± 58; with ours -16 ± 43). PUCT with our net, 3200 against 800: +234 ± 65 (89 games so far). Lc0 gains +133 to +166 a doubling from 128 to 4096 | closed by PUCT |
+| The search, node for node, same net | Lc0's net inside our engine against Lc0 itself: our Gumbel search **-168 ± 56** at 800 nodes; PUCT **+42 ± 51** at 800 and **+31 ± 35** at 3200 | **closed by PUCT** (branch `puct-play`, no PR yet) |
+| How the search scales | The Gumbel search stops gaining above 1600 nodes even with Lc0's net (3200 against 1600: -3 ± 58; with ours -16 ± 43). PUCT with our net, 3200 against 800: +230 ± 60. Lc0 gains +133 to +166 a doubling from 128 to 4096 | closed by PUCT |
 | What PUCT is worth with our net | **+263 ± 67** at 800 nodes and **+392 ± 105** at 3200, against the Gumbel search at the same nodes | |
 | The network | At one node (the raw policy) warm-A2 scores 16 % against Lc0's net of the same size, -283 ± 39. With PUCT on both sides: running | **open, Phase 2** |
 | Nodes per second | mercury: level (PUCT 5.2k, Lc0 3.9-5.1k). Rented 5090: 20k at 32 leaves a call, 52k at 256, against Lc0's 0.64-1.12M | **open, E3** |
