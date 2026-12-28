@@ -1,7 +1,8 @@
 #!/bin/zsh
-# Rent one single-GPU Vast box, run the measurements asked for, destroy it.
+# Rent one Vast box, run the measurements asked for, destroy it.
 #
 #   bench/rent_bench.sh "RTX 4090"            # cheapest reliable offer of that card
+#   GPUS=4 PARTS="train-all" bench/rent_bench.sh "RTX 3090"   # a box of four
 #   bench/rent_bench.sh "A100 SXM4" 'gpu_ram>=79'
 #   PARTS="train tf" bench/rent_bench.sh "RTX 3090"
 #   PARTS="tf selfplay-fast engine lc0 data" ENGINE=~/repos/chessbot-clock \
@@ -21,6 +22,11 @@
 # PARTS (default "train head selfplay"), run in the order given:
 #   train          supervised_throughput.py for 6x96, 10x128, 15x192
 #   tf             the same for transformers t256x10, t512x15, t1024x15
+#   train-all      for a box of several cards (GPUS=n): three nets on card 0 alone,
+#                  then on every card at once, one process a card, sampler included.
+#                  Says what a card loses when its neighbours work. Our trainer
+#                  uses one card, so such a box runs one arm a card, not one
+#                  faster run. Every other part uses card 0 only
 #   head           head_cost.py on CUDA
 #   selfplay       one self-play generation profile, the plain path
 #   selfplay-fast  streaming self-play, packed bridge, CUDA graphs, compiled,
@@ -41,9 +47,9 @@ set -u
 CARD=$1; EXTRA=${2:-}; MAXMIN=${MAXMIN:-90}
 PARTS=${PARTS:-train head selfplay}; MINTREE=${MINTREE:-200000}; MINEGRESS=${MINEGRESS:-5}
 ATTACH=${ATTACH:-}
-ENGINE=${ENGINE:-}; RUN=${RUN:-}; LC0NET=${LC0NET:-}
+ENGINE=${ENGINE:-}; RUN=${RUN:-}; LC0NET=${LC0NET:-}; GPUS=${GPUS:-1}
 R=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$R/runs/rentbench/${CARD// /_}${TAG:+-$TAG}; mkdir -p $OUT
+OUT=$R/runs/rentbench/${CARD// /_}$([ $GPUS -gt 1 ] && print x$GPUS)${TAG:+-$TAG}; mkdir -p $OUT
 LOG=$OUT/log.txt; [ -z "$ATTACH" ] && : > $LOG
 say () { print "== $(date +%T) $*" | tee -a $LOG; }
 has () { [[ " $PARTS " == *" $1 "* ]] }
@@ -55,7 +61,7 @@ if has engine; then
 fi
 if has lc0; then [ -s "$LC0NET" ] || { print "lc0 needs LC0NET (a .pb.gz)"; exit 1; }; fi
 
-Q="gpu_name=\"$CARD\" num_gpus=1 rentable=true verified=true reliability>0.98 cuda_max_good>=12.8 inet_up>=100 inet_down>=200 disk_space>=40 cpu_cores_effective>=8 geolocation notin [CN] $EXTRA"
+Q="gpu_name=\"$CARD\" num_gpus=$GPUS rentable=true verified=true reliability>0.98 cuda_max_good>=12.8 inet_up>=100 inet_down>=200 disk_space>=40 cpu_cores_effective>=8 geolocation notin [CN] $EXTRA"
 ID=""; WD=""; BAD=""
 destroy () {
   [ -n "$WD" ] && kill $WD 2>/dev/null; WD=""
@@ -76,7 +82,7 @@ try_box () {
 import sys,json
 o=json.load(sys.stdin); skip=set(sys.argv[1].split())
 o=[x for x in o if str(x['machine_id']) not in skip]
-x=o[0]; print(x['id'], x['machine_id'], round(x['dph_total'],3), x['gpu_name'].replace(' ','_'), round(x['gpu_ram']/1024), x['geolocation'].replace(' ',''), round(x['inet_up']), x['cpu_cores_effective'], x.get('cpu_name'))" "$BAD")
+x=o[0]; print(x['id'], x['machine_id'], round(x['dph_total'],3), str(x['num_gpus'])+'x'+x['gpu_name'].replace(' ','_'), round(x['gpu_ram']/1024), x['geolocation'].replace(' ',''), round(x['inet_up']), x['cpu_cores_effective'], x.get('cpu_name'))" "$BAD")
   [ -z "$OFFER" ] && { say "no offer matches: $Q"; return 2; }
   say "offer: $OFFER  (id machine \$/h card GiB location up-Mbps cores cpu)"
   print "$OFFER" > $OUT/offer.txt
@@ -107,7 +113,7 @@ print(d.get('actual_status'), d.get('public_ipaddr') if p else d.get('ssh_host')
   [ $(( sz*8/el/1000000 )) -ge $MINEGRESS ] || { say "egress below $MINEGRESS Mbps"; return 1; }
 
   say "up: $HOST:$PORT"
-  $SSH[@] 'nvidia-smi --query-gpu=name,memory.total,driver_version,power.limit,power.default_limit --format=csv,noheader; lscpu | grep -E "Model name" | sed "s/  */ /g"; echo "$(nproc) threads, $(free -g | awk "/Mem:/{print \$2}") GB RAM"' 2>&1 | tee -a $LOG
+  $SSH[@] 'nvidia-smi --query-gpu=name,memory.total,driver_version,power.limit,power.default_limit --format=csv,noheader; lscpu | grep -E "Model name" | sed "s/  */ /g"; echo "$(nproc) threads on the host, cpu quota $(cat /sys/fs/cgroup/cpu.max 2>/dev/null), $(free -g | awk "/Mem:/{print \$2}") GB RAM"' 2>&1 | tee -a $LOG
 
   say "shipping source and one shard"
   # tar over ssh: macOS now ships openrsync, which exits 0 here having copied nothing.
@@ -182,6 +188,20 @@ tf)
   say "supervised throughput, transformers"
   $SSH[@] 'cd ~/chessbot && .venv/bin/python bench/supervised_throughput.py --data runs/shard --device cuda --skip-sampler --sizes t256x10,t512x15,t1024x15 --batches 256,1024,4096 --modes bf16,compile+bf16' > $OUT/throughput_tf.jsonl 2>$OUT/throughput_tf.err
   grep -c pos_per_s $OUT/throughput_tf.jsonl | sed 's/^/rows: /' | tee -a $LOG ;;
+train-all)
+  say "supervised throughput, card 0 alone and then every card at once"
+  $SSH[@] 'bash -s' > $OUT/throughput_all.txt 2>$OUT/throughput_all.err <<'REMOTE'
+cd ~/chessbot
+N=$(nvidia-smi -L | wc -l)
+ARGS="--data runs/shard --device cuda --sizes 6x96,15x192,t512x15 --batches 1024 --modes compile+bf16"
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python bench/supervised_throughput.py $ARGS | sed "s/^/ALONE card 0: /"
+for i in $(seq 0 $((N - 1))); do
+  CUDA_VISIBLE_DEVICES=$i .venv/bin/python bench/supervised_throughput.py $ARGS > /tmp/all_$i.jsonl &
+done
+wait
+for i in $(seq 0 $((N - 1))); do sed "s/^/TOGETHER card $i of $N: /" /tmp/all_$i.jsonl; done
+REMOTE
+  grep -cE '^TOGETHER.*pos_per_s' $OUT/throughput_all.txt | sed 's/^/rows with every card busy: /' | tee -a $LOG ;;
 head)
   say "head cost"
   $SSH[@] 'cd ~/chessbot && .venv/bin/python bench/head_cost.py --device cuda --out runs/head_cost.jsonl' > $OUT/head_cost.txt 2>&1

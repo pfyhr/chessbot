@@ -25,7 +25,7 @@ path, and how fast Lc0's data arrives and converts. Single runs throughout.
 |---|---|---|
 | where | Quebec | South Korea |
 | listed, charged with a 40 GB disk | $0.193/h, $0.239/h | $0.401/h, $0.407/h |
-| CPU | Xeon E5-2683 v4, 2.1 GHz (2016), 32 threads | Ryzen 7 7800X3D, 16 threads |
+| CPU | Xeon E5-2683 v4, 2.1 GHz (2016), 16 threads of the host's 32 | Ryzen 7 7800X3D, 16 threads |
 | RAM | 62 GB | 30 GB |
 | card power limit (standard) | 260 W (350 W) | 500 W (600 W) |
 | sent back to Sweden | 30 Mbps | 10 Mbps |
