@@ -79,13 +79,28 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
     searches in about half the time. Matches of cache on against off (800 nodes, then
     10+0.1) were queued behind the call-width stream; log in the session scratchpad
     `cache/matches.log`. Owed: their rows, a results file, the PR.
+- **The gate** (changed 2026-12-28, see the plan): our engine with Lc0's 96x8 net must
+  score 33 % against Lc0 at a clock on a 5090. First reading that night: **23 %**
+  (`gate-match`, `bench/results/2026-12-28-clock-gate/`; the branch is `puct-default`
+  with `gauntlet`, `lc0-fast-path` and `eval-cache` merged, and is the tree to ship to a
+  box). The cache is worth +108 ± 37 at 5+0.05 and nothing at equal nodes (PR #14).
+  A priced training run may now go ahead before the gate once a free test shows a
+  gain; state its price and target and ask first. Vast spend that day: $1.50 + $0.92
+  of a $3 allowance for engine measurements; the next rental is a new ask.
+- Open PRs, to merge in number order: #7 to #11 as before, #12 `lc0-fast-path`, #13
+  `net-diagnosis` (on #12), #14 `eval-cache` (on #11). Still to open: `gauntlet` (when
+  the pool is committed) and then `gate-match`.
 - Stockfish at fixed nodes is far above our net: warm-A2 under PUCT at 800 nodes scored
   10 % against Stockfish 19 at 4,000 nodes, 5 % at 16,000 and 2.5 % at 64,000 (20 games
   each), and beat it 4-0 at 1,000.
-- Next engine steps, not started: TensorRT as the CUDA default and its wrapper trimmed;
-  TensorRT for an Lc0 net (its translation split around the engine); the tree off one
-  thread. All three need a card. Then the clock match of our engine with Lc0's net
-  against Lc0, which is what PR #12 is for.
+- Next engine steps, not started, all needing a card: TensorRT for an Lc0 net (its
+  translation split around the engine; its call is 0.86 ms at 128 leaves where our
+  net's is 0.55); TensorRT as the CUDA default and its wrapper trimmed; the tree off
+  the thread that waits for the card; `MAX_TIMED_SIMS` (500,000) raised, since a 3 s
+  move reaches it with the cache on. Then the gate match again
+  (`bench/results/2026-12-28-clock-gate/box/` has the scripts; `rent_bench.sh` with
+  `PARTS="engine lc0 hold" ENGINE=~/repos/chessbot-gate`, and `MINEGRESS=1` when only
+  logs come back).
 - **Why our net loses to Lc0's of the same size** (`net-diagnosis`, stacked on
   `lc0-fast-path`; `bench/results/2026-12-28-value-off-the-game-line.md`): on held-out
   Lc0 positions ours is the better net (policy cross-entropy 2.073 against 2.168, value
@@ -169,6 +184,16 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   `test_encoding_vs_python_chess.py`), and for the eight end-to-end tests in
   `test_uci.py` a launcher at `.venv/bin/chess-uci` and a checkpoint under `runs/`.
   Without them those tests error or skip, which reads like a pass.
+- `bench/search_profile.py` searches the same positions at every width. With the cache
+  on, each line was handed the one before's answers and read 1.07M nodes/s where the
+  search does 165k. It now starts each line with an empty cache (`--cache`, off by
+  default) and prints the cached share.
+- A CUDA test that counts rows sent to the network must add the cached ones
+  (`last["rows"] + last["cached"]`), and a tolerance on logits must be relative to
+  their size: a random test network's reach 25.
+- Vast, evening of 2026-12-28: every machine of the cheapest 5090 host (South Korea,
+  7800X3D) sent 1-3 Mbps back to Sweden, five in a row; in the afternoon one in three
+  passed at 27. `rent_bench.sh` gives up after five offers. Uploads to the box were fast.
 - A wide network call makes a repeated search differ from the first: with the cache
   warm, leaves that were chosen blind the first time are chosen with answers in hand.
   Tests that need "the same search again" use one leaf a call.
