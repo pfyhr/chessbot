@@ -292,17 +292,11 @@ class Engine:
     def forward_kind(self) -> str | None:
         """ "graphs" or "tensorrt" where the network is called through
         `play_forward`, None where it is called eagerly: off CUDA and on
-        request.
-
-        An Lc0 net takes the graphs whichever of the two is asked for. Its
-        translation of planes and policy would have to be split around a
-        TensorRT engine, and that is not built.
+        request. An Lc0 net takes the same paths as ours.
         """
         if self.inference == "eager" or not self.device.startswith("cuda"):
             return None
-        if self.inference == "tensorrt" and self.lc0_net is None:
-            return "tensorrt"
-        return "graphs"
+        return "tensorrt" if self.inference == "tensorrt" else "graphs"
 
     def module(self) -> torch.nn.Module:
         """The network as `play_forward` takes it: our planes in, our policy

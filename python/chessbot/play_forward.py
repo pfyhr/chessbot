@@ -227,6 +227,57 @@ def cache_dir() -> Path:
     return Path(os.environ.get("CHESSBOT_CACHE", "~/.cache/chessbot")).expanduser()
 
 
+class Cut:
+    """A network cut in three for `TrtForward`.
+
+    `core` is the part TensorRT runs: planes in, two outputs. `before` makes
+    its input from our planes, and with it whatever `after` has to know of
+    the position; `after` turns the two outputs into our policy logits and
+    win/draw/loss logits. For our own net the core is all of it and the other
+    two do nothing. For an Lc0 net they are its translation
+    (`lc0_net.Lc0Module`): Lc0's planes going in, its policy at our indices
+    coming out.
+    """
+
+    def __init__(self, net: nn.Module):
+        from .lc0_net import LC0_PLANES, Lc0Core, Lc0Module
+
+        self.lc0 = isinstance(net, Lc0Module)
+        if self.lc0:
+            self.net = copy.deepcopy(net).eval()
+            self.core: nn.Module = Lc0Core(self.net)
+            self.planes = LC0_PLANES
+        else:
+            self.net = fold_batchnorm(net)
+            self.core = self.net
+            self.planes = cc.OBS_SHAPE[0]
+
+    def before(self, obs: torch.Tensor):
+        if self.lc0:
+            return self.net.planes(obs), self.net.marks(obs)
+        return obs, None
+
+    def after(self, first: torch.Tensor, second: torch.Tensor, marks):
+        if self.lc0:
+            return self.net.finish(first, second, marks)
+        return first, second
+
+
+def onnx_of(core: nn.Module, example: torch.Tensor) -> bytes:
+    """`core` as an ONNX file with any number of rows: `planes` in, `policy`
+    and `value` out, in the type of `example`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "net.onnx"
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            torch.onnx.export(
+                core, example, str(path), input_names=["planes"],
+                output_names=["policy", "value"], opset_version=17, dynamo=False,
+                dynamic_axes={"planes": {0: "n"}, "policy": {0: "n"}, "value": {0: "n"}},
+            )
+        return path.read_bytes()
+
+
 class TrtForward(PlayForward):
     """`PlayForward` with the network itself run by TensorRT.
 
@@ -235,7 +286,8 @@ class TrtForward(PlayForward):
     about 50 layers: 0.17 ms for 32 positions against 0.41, 0.34 ms for 256
     against 0.83 (`bench/trt_trial.py`, RTX 5090). Unpacking the planes and
     gathering the legal logits stay in PyTorch, as two small CUDA graphs
-    either side of the TensorRT call, all queued on one stream.
+    either side of the TensorRT call, all queued on one stream. An Lc0 net's
+    translation goes into the same two graphs (`Cut`).
 
     One engine is built per batch size, in a couple of seconds each, and kept
     under `cache_dir()` keyed by the weights, the size, the TensorRT version
@@ -251,9 +303,10 @@ class TrtForward(PlayForward):
 
         c, h, w = cc.OBS_SHAPE
         self.device, self.precision = device, "fp16"
+        cut = Cut(net)
         # Kept for the same reason as in `PlayForward`: nothing below holds a
-        # reference to memory, only addresses.
-        self.net = fold_batchnorm(net).half()
+        # reference to memory, only addresses. The core shares its weights.
+        self.net = cut.net.half()
         self.sizes = sorted(set(sizes))
         self.cap = cap = self.sizes[-1]
         self.host = [
@@ -266,17 +319,10 @@ class TrtForward(PlayForward):
         self.busy = [False, False]
         self.turn = 0
 
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "net.onnx"
-            example = torch.zeros(2, c, h, w, device=device, dtype=torch.float16)
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                torch.onnx.export(
-                    self.net, example, str(path), input_names=["planes"],
-                    output_names=["logits", "wdl"], opset_version=17, dynamo=False,
-                    dynamic_axes={"planes": {0: "n"}, "logits": {0: "n"}, "wdl": {0: "n"}},
-                )
-            onnx_bytes = path.read_bytes()
+        example = torch.zeros(2, cut.planes, h, w, device=device, dtype=torch.float16)
+        with torch.no_grad():
+            widths = [t.shape[1] for t in cut.core(example)]
+        onnx_bytes = onnx_of(cut.core, example)
         tag = hashlib.sha256(onnx_bytes).hexdigest()[:16]
         card = re.sub(r"[^A-Za-z0-9]+", "-", torch.cuda.get_device_name(torch.device(device)))
         plans = cache_dir() / "trt"
@@ -297,7 +343,8 @@ class TrtForward(PlayForward):
                                              for i in range(parser.num_errors)))
             config = builder.create_builder_config()
             profile = builder.create_optimization_profile()
-            profile.set_shape("planes", (b, c, h, w), (b, c, h, w), (b, c, h, w))
+            shape = (b, cut.planes, h, w)
+            profile.set_shape("planes", shape, shape, shape)
             config.add_optimization_profile(profile)
             plan = builder.build_serialized_network(network, config)
             if plan is None:
@@ -308,10 +355,14 @@ class TrtForward(PlayForward):
             part.replace(file)  # whole or absent: two engines may start at once
             return plan
 
-        def unpack(bits, scale, x):
-            x.copy_(unpack_obs(bits, scale, cc.OBS_SHAPE))
+        def unpack(bits, scale, x, marks):
+            planes, known = cut.before(unpack_obs(bits, scale, cc.OBS_SHAPE))
+            x.copy_(planes)
+            if marks is not None:
+                marks.copy_(known)
 
-        def gather(logits, wdl, legal):
+        def gather(first, second, legal, marks):
+            logits, wdl = cut.after(first, second, marks)
             compact = logits.gather(1, legal.long()).float()
             return torch.cat([compact, wdl_to_scalar(wdl.float()).unsqueeze(1)], 1)
 
@@ -338,14 +389,16 @@ class TrtForward(PlayForward):
                 bits = torch.zeros(b, c, dtype=torch.int64, device=device)
                 scale = torch.zeros(b, c, dtype=torch.float32, device=device)
                 legal = torch.zeros(b, WIDTH, dtype=torch.int32, device=device)
-                x = torch.zeros(b, c, h, w, dtype=torch.float16, device=device)
-                logits = torch.zeros(b, cc.POLICY_LEN, dtype=torch.float16, device=device)
-                wdl = torch.zeros(b, 3, dtype=torch.float16, device=device)
-                ctx.set_input_shape("planes", (b, c, h, w))
-                for name, t in (("planes", x), ("logits", logits), ("wdl", wdl)):
+                x = torch.zeros(b, cut.planes, h, w, dtype=torch.float16, device=device)
+                first = torch.zeros(b, widths[0], dtype=torch.float16, device=device)
+                second = torch.zeros(b, widths[1], dtype=torch.float16, device=device)
+                # What an Lc0 net's translation carries past the engine.
+                marks = torch.zeros(b, 9, dtype=torch.bool, device=device) if cut.lc0 else None
+                ctx.set_input_shape("planes", (b, cut.planes, h, w))
+                for name, t in (("planes", x), ("policy", first), ("value", second)):
                     ctx.set_tensor_address(name, t.data_ptr())
-                before, _ = captured(unpack, bits, scale, x)
-                after, out = captured(gather, logits, wdl, legal)
+                before, _ = captured(unpack, bits, scale, x, marks)
+                after, out = captured(gather, first, second, legal, marks)
 
                 def run(before=before, ctx=ctx, after=after):
                     before.replay()
@@ -353,7 +406,7 @@ class TrtForward(PlayForward):
                     after.replay()
 
                 self.graphs[b] = (run, bits, scale, legal, out)
-                self.keep.append((engine, ctx, x, logits, wdl, before, after))
+                self.keep.append((engine, ctx, x, first, second, marks, before, after))
             torch.cuda.synchronize()
 
     def on_stream(self):
