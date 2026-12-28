@@ -200,8 +200,11 @@ Options the GUI will show:
 |---|---|---|
 | `Generation` | latest | which checkpoint to play — set it low to handicap it |
 | `Sims` | 128 | simulations per move when no clock is given |
-| `RootActions` | 32 | root actions considered; 16 was the training default and is worth ~160 Elo less |
-| `RootNoise` | true | root Gumbel noise. Off, the engine plays the move its search ranks best: **+299 ± 48 Elo** for warm-A2 at 128 nodes. Self-play needs it on |
+| `Search` | puct | the rule that decides where the search looks. `puct` is the one that plays: with the same net it beat `gumbel` by **263 ± 67 Elo** at 800 nodes and **392 ± 105** at 3200, and it keeps gaining where `gumbel` stops ([report](bench/results/2026-12-28-gap-to-lc0/README.md)). `gumbel` is sequential halving, which self-play uses |
+| `Leaves` | 0 | positions in one network call. 0 picks 32, or on a CUDA card 128 (64 through TensorRT). Wider is faster and worse per node |
+| `Inference` | auto | how the network is called. On CUDA `auto` runs it as CUDA graphs in half precision, **+223 ± 67 Elo** at 5+0.05 over plain PyTorch on a 5090 ([report](bench/results/2026-12-28-play-on-cuda/README.md)); `tensorrt` is faster still where TensorRT is installed; `eager` is plain PyTorch. Other devices are always eager |
+| `RootActions` | 32 | `gumbel` only. Root actions considered; 16 was the training default and is worth ~160 Elo less |
+| `RootNoise` | true | `gumbel` only. Root Gumbel noise. Off, the engine plays the move its search ranks best: **+299 ± 48 Elo** for warm-A2 at 128 nodes. Self-play needs it on |
 | `Device` | mps | `cpu` to leave the GPU to a training run |
 
 It accepts clocks (`wtime`/`btime`), fixed times (`movetime`) and node limits
@@ -329,6 +332,10 @@ entirely. Batch size is simply the live game count.
 completed-Q improved policy as the training target. It keeps learning at very low simulation
 budgets, so we run 32 sims instead of 800 — roughly a 25x throughput multiplier, and the
 difference between this working on one machine and not.
+
+That is self-play. For playing a game the engine uses PUCT (since 2026-12-28): the
+halving search stops gaining above about 1600 nodes whatever the network, and with the
+same net PUCT is level with Lc0 node for node where the halving search lost 168 Elo.
 
 The sigma transform has two details that are easy to miss and fatal to skip: completed-Q
 values are **min-max rescaled to [0, 1]** and scaled by **0.1**, not 1.0. With raw Q in
