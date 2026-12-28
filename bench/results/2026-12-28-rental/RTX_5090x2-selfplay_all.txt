@@ -1,0 +1,7 @@
+ALONE card 0, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 305,807 evals per wall second
+TOGETHER card 0 of 2, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 323,091 evals per wall second
+TOGETHER card 1 of 2, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 317,645 evals per wall second
+ALONE card 0, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 92,594 evals per wall second
+TOGETHER card 0 of 2, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 93,051 evals per wall second
+TOGETHER card 1 of 2, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 93,572 evals per wall second
+RAM GB used, total: 20, 314

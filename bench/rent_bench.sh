@@ -15,6 +15,11 @@
 # destroyed and the next cheapest offer tried. The CPU under a rented card is
 # whatever its owner had, and it feeds the card.
 #
+# MINPOWER=<watts> asks for cards whose host has not capped them below that. Vast
+# lists the limit (gpu_max_power) and it is what nvidia-smi shows on the box. A
+# 3090 ships at 350 W and a 5090 at 575 or 600 W; hosts set them as low as 160 W
+# and 400 W, and a 3090 at 160 W trains at half the rate of one at 260 W.
+#
 # ATTACH=<instance id> runs the parts on a box an earlier run of this script
 # set up and left (it was killed, say), instead of renting one. The box is
 # still destroyed at the end.
@@ -26,7 +31,10 @@
 #                  then on every card at once, one process a card, sampler included.
 #                  Says what a card loses when its neighbours work. Our trainer
 #                  uses one card, so such a box runs one arm a card, not one
-#                  faster run. Every other part uses card 0 only
+#                  faster run. Every other part but selfplay-all uses card 0 only
+#   selfplay-all   the fast self-play path on card 0 alone and then on every card
+#                  at once: 6x96 with 4 pools a card, 15x192 with 2. Says whether
+#                  the box has the CPU for all its cards
 #   head           head_cost.py on CUDA
 #   selfplay       one self-play generation profile, the plain path
 #   selfplay-fast  streaming self-play, packed bridge, CUDA graphs, compiled,
@@ -47,7 +55,7 @@ set -u
 CARD=$1; EXTRA=${2:-}; MAXMIN=${MAXMIN:-90}
 PARTS=${PARTS:-train head selfplay}; MINTREE=${MINTREE:-200000}; MINEGRESS=${MINEGRESS:-5}
 ATTACH=${ATTACH:-}
-ENGINE=${ENGINE:-}; RUN=${RUN:-}; LC0NET=${LC0NET:-}; GPUS=${GPUS:-1}
+ENGINE=${ENGINE:-}; RUN=${RUN:-}; LC0NET=${LC0NET:-}; GPUS=${GPUS:-1}; MINPOWER=${MINPOWER:-0}
 R=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$R/runs/rentbench/${CARD// /_}$([ $GPUS -gt 1 ] && print x$GPUS)${TAG:+-$TAG}; mkdir -p $OUT
 LOG=$OUT/log.txt; [ -z "$ATTACH" ] && : > $LOG
@@ -62,6 +70,7 @@ fi
 if has lc0; then [ -s "$LC0NET" ] || { print "lc0 needs LC0NET (a .pb.gz)"; exit 1; }; fi
 
 Q="gpu_name=\"$CARD\" num_gpus=$GPUS rentable=true verified=true reliability>0.98 cuda_max_good>=12.8 inet_up>=100 inet_down>=200 disk_space>=40 cpu_cores_effective>=8 geolocation notin [CN] $EXTRA"
+[ $MINPOWER -gt 0 ] && Q="$Q gpu_max_power>=$MINPOWER"
 ID=""; WD=""; BAD=""
 destroy () {
   [ -n "$WD" ] && kill $WD 2>/dev/null; WD=""
@@ -82,9 +91,9 @@ try_box () {
 import sys,json
 o=json.load(sys.stdin); skip=set(sys.argv[1].split())
 o=[x for x in o if str(x['machine_id']) not in skip]
-x=o[0]; print(x['id'], x['machine_id'], round(x['dph_total'],3), str(x['num_gpus'])+'x'+x['gpu_name'].replace(' ','_'), round(x['gpu_ram']/1024), x['geolocation'].replace(' ',''), round(x['inet_up']), x['cpu_cores_effective'], x.get('cpu_name'))" "$BAD")
+x=o[0]; print(x['id'], x['machine_id'], round(x['dph_total'],3), str(x['num_gpus'])+'x'+x['gpu_name'].replace(' ','_'), round(x['gpu_ram']/1024), x['geolocation'].replace(' ',''), round(x['inet_up']), x['cpu_cores_effective'], str(round(x.get('gpu_max_power') or 0))+'W', x.get('cpu_name'))" "$BAD")
   [ -z "$OFFER" ] && { say "no offer matches: $Q"; return 2; }
-  say "offer: $OFFER  (id machine \$/h card GiB location up-Mbps cores cpu)"
+  say "offer: $OFFER  (id machine \$/h card GiB location up-Mbps cores card-power-limit cpu)"
   print "$OFFER" > $OUT/offer.txt
   OID=${OFFER%% *}; MID=${${OFFER#* }%% *}; BAD="$BAD $MID"
   ID=$(vastai create instance $OID --template_hash $TEMPLATE --disk 40 --ssh --direct --raw 2>&1 | python3 -c "import sys,json; print(json.load(sys.stdin)['new_contract'])" 2>/dev/null)
@@ -202,6 +211,31 @@ wait
 for i in $(seq 0 $((N - 1))); do sed "s/^/TOGETHER card $i of $N: /" /tmp/all_$i.jsonl; done
 REMOTE
   grep -cE '^TOGETHER.*pos_per_s' $OUT/throughput_all.txt | sed 's/^/rows with every card busy: /' | tee -a $LOG ;;
+selfplay-all)
+  say "self-play, card 0 alone and then every card at once"
+  $SSH[@] 'bash -s' > $OUT/selfplay_all.txt 2>&1 <<'REMOTE'
+cd ~/chessbot
+N=$(nvidia-smi -L | wc -l)
+run () {  # card net pools
+  CUDA_VISIBLE_DEVICES=$1 timeout 900 .venv/bin/python bench/generation_profile.py --device cuda --stream --bridge packed --graphs --compile \
+    --channels-last --precision bf16 --blocks ${2%x*} --channels ${2#*x} --pools $3 --concurrency $((1024 * $3)) \
+    --games 512 --sims 32 --considered 32 --steps 20 > /tmp/spall_$1.txt 2>&1
+}
+for spec in 6x96:4 15x192:2; do
+  size=${spec%%:*}; p=${spec#*:}
+  run 0 $size $p
+  echo "ALONE card 0, $size, $p pools: $(grep 'steady state' /tmp/spall_0.txt | tail -1)"
+  grep -q 'steady state' /tmp/spall_0.txt || tail -5 /tmp/spall_0.txt
+  for i in $(seq 0 $((N - 1))); do run $i $size $p & done
+  wait
+  for i in $(seq 0 $((N - 1))); do
+    echo "TOGETHER card $i of $N, $size, $p pools: $(grep 'steady state' /tmp/spall_$i.txt | tail -1)"
+    grep -q 'steady state' /tmp/spall_$i.txt || tail -5 /tmp/spall_$i.txt
+  done
+done
+free -g | awk '/Mem:/{print "RAM GB used, total: "$3", "$2}'
+REMOTE
+  grep -E '^ALONE|^TOGETHER' $OUT/selfplay_all.txt | cut -c1-200 | tee -a $LOG ;;
 head)
   say "head cost"
   $SSH[@] 'cd ~/chessbot && .venv/bin/python bench/head_cost.py --device cuda --out runs/head_cost.jsonl' > $OUT/head_cost.txt 2>&1

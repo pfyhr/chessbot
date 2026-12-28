@@ -1,0 +1,26 @@
+== 09:05:45 offer: 61290088 48249 1.23 2xRTX_5090 32 Estonia,EE 872 25.6 AMD EPYC 7452 32-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 09:05:46 instance 68495897
+== 09:07:39 egress
+egress: 47 Mbps (40 MB in 7s)
+== 09:07:47 up: HOST:PORT
+NVIDIA GeForce RTX 5090, 32607 MiB, 620.70.06, 575.00 W, 575.00 W
+NVIDIA GeForce RTX 5090, 32607 MiB, 620.70.06, 575.00 W, 575.00 W
+Model name: AMD EPYC 7452 32-Core Processor
+64 threads on the host, cpu quota 2457600 100000, 314 GB RAM
+== 09:07:49 shipping source and one shard
+432M	/root/chessbot/runs/shard
+== 09:09:48 building
+torch 2.14.1+cu132 cuda 13.2 NVIDIA GeForce RTX 5090 policy 4672
+== 09:10:30 tree speed (CPU, one thread)
+{"cpu": "AMD EPYC 7452 32-Core Processor", "threads": 64, "selfplay_evals_per_s": 370389, "search_evals_per_s": 253313}
+== 09:10:55 supervised throughput, card 0 alone and then every card at once
+rows with every card busy: 8
+== 09:13:59 self-play, card 0 alone and then every card at once
+ALONE card 0, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 305,807 evals per wall second
+TOGETHER card 0 of 2, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 323,091 evals per wall second
+TOGETHER card 1 of 2, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 317,645 evals per wall second
+ALONE card 0, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 92,594 evals per wall second
+TOGETHER card 0 of 2, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 93,051 evals per wall second
+TOGETHER card 1 of 2, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 93,572 evals per wall second
+== 09:22:45 done
+== 09:22:52 destroyed instance 68495897

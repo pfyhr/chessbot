@@ -1,0 +1,20 @@
+ALONE card 0: {"kind": "sampler", "batch": 1024, "pos_per_s": 131472}
+ALONE card 0: {"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 30876, "peak_gib": 0.62, "params_m": 11.0}
+ALONE card 0: {"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 5537, "peak_gib": 1.94, "params_m": 20.4}
+ALONE card 0: {"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 1345, "peak_gib": 13.18, "params_m": 28.0}
+TOGETHER card 0 of 4: {"kind": "sampler", "batch": 1024, "pos_per_s": 118669}
+TOGETHER card 0 of 4: {"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 30446, "peak_gib": 0.62, "params_m": 11.0}
+TOGETHER card 0 of 4: {"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 5415, "peak_gib": 1.94, "params_m": 20.4}
+TOGETHER card 0 of 4: {"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 1319, "peak_gib": 13.18, "params_m": 28.0}
+TOGETHER card 1 of 4: {"kind": "sampler", "batch": 1024, "pos_per_s": 118440}
+TOGETHER card 1 of 4: {"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 33098, "peak_gib": 0.62, "params_m": 11.0}
+TOGETHER card 1 of 4: {"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 5953, "peak_gib": 1.94, "params_m": 20.4}
+TOGETHER card 1 of 4: {"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 1437, "peak_gib": 13.18, "params_m": 28.0}
+TOGETHER card 2 of 4: {"kind": "sampler", "batch": 1024, "pos_per_s": 120273}
+TOGETHER card 2 of 4: {"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 33755, "peak_gib": 0.62, "params_m": 11.0}
+TOGETHER card 2 of 4: {"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 5946, "peak_gib": 1.94, "params_m": 20.4}
+TOGETHER card 2 of 4: {"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 1449, "peak_gib": 13.18, "params_m": 28.0}
+TOGETHER card 3 of 4: {"kind": "sampler", "batch": 1024, "pos_per_s": 120273}
+TOGETHER card 3 of 4: {"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 31205, "peak_gib": 0.62, "params_m": 11.0}
+TOGETHER card 3 of 4: {"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 5608, "peak_gib": 1.94, "params_m": 20.4}
+TOGETHER card 3 of 4: {"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 1350, "peak_gib": 13.18, "params_m": 28.0}

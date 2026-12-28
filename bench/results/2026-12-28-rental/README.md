@@ -16,6 +16,12 @@ path, and how fast Lc0's data arrives and converts. Single runs throughout.
   3090's storage fee added 24 % to its listed price, and four of the first seven offers
   could not send 5 Mbps back to Sweden. The script now turns away a box on network or CPU
   speed and records the power cap.
+- **Ask for the card's full power.** Vast lists each host's power limit, and it decides
+  the speed: a 3090 held to 160 W trained at half the rate of one held to 260 W. The
+  script takes `MINPOWER`.
+- **A box of several cards is several single cards, at a higher price each.** The cards
+  do not slow each other, but they are not cheaper together, and our trainer uses one
+  card, so such a box runs one arm per card. See "Boxes of several cards".
 - **The CPU matters for play and for small nets in self-play, and not for training.** A
   tree on the card is not worth building: see "Self-play".
 
@@ -168,6 +174,69 @@ From `storage.lczero.org` to the 5090 box, test80 tars from 2025:
 - One host and one morning. A host elsewhere may see a different rate per stream. The
   storage is a volunteer project's; a long pull should stay at a few streams.
 
+## Boxes of several cards (`train-all`, `selfplay-all`)
+
+Each measurement on card 0 alone, then on every card at once, one process a card.
+
+| | 2 x RTX 5090 | 4 x RTX 3090 |
+|---|---|---|
+| where | Estonia | Argentina |
+| listed, charged, per card | $1.23/h, $1.26/h, $0.63/h | $0.865/h, $0.875/h, $0.22/h |
+| CPU | EPYC 7452, 24.6 cores of the host's 64 threads | Threadripper 1900X, 8 cores, 16 threads |
+| card power limit (standard) | 575 W (575 W) | **160 W** (350 W) |
+| CPU check, self-play evaluations/s | 370k | 353k |
+
+Training, batch 1024, compile + bf16, positions/s per card:
+
+| net | 2 x 5090, alone | both busy | 4 x 3090, alone | all four busy |
+|---|---:|---:|---:|---:|
+| sampler, one core | 130k | 128k, 130k | 131k | 118-120k |
+| 6x96 | 59.8k | 64.6k, 64.2k | 30.9k | 30.4-33.8k |
+| 15x192 | 31.0k | 27.1k, 26.9k | 5.5k | 5.4-6.0k |
+| t512x15 | 9.2k | 9.2k, 9.2k | 1.35k | 1.32-1.45k |
+
+Self-play, the fast path, evaluations/s per card:
+
+| net, pools a card | 2 x 5090, alone | both busy | 4 x 3090, alone | all four busy |
+|---|---:|---:|---:|---:|
+| 6x96, 4 pools | 306k | 323k, 318k | 93k | 90-99k |
+| 15x192, 2 pools | 92.6k | 93.1k, 93.6k | 17.3k | 16.5-17.7k |
+
+- **Cards on one box do not slow each other.** Every row is within 8 % of the card
+  alone, but one: 15x192 training on the two 5090s lost 13 % with both busy. The
+  transformer that ran straight after it lost nothing, so the cause is not known, and it
+  is one run.
+- **They are not cheaper together.** The cheapest two-5090 box cost $0.63 per card-hour
+  against $0.41 for a single card, which makes it a third worse per dollar. The cheapest
+  usable four-3090 box cost $0.22 per card-hour, about a single 3090's price, and it was
+  cheap because its cards are held to 160 W.
+- **A small net at a small batch is held back by a slow CPU even in training**: 6x96 at
+  batch 1024 ran at 60k positions/s on this 5090 and 126k on the 7800X3D box. 15x192 and
+  the transformer do not care.
+- Eight cores fed four cards: self-play with sixteen pool threads lost nothing, because
+  cards at 160 W ask for little.
+
+## Power caps
+
+Vast lists the power limit a host has set on its cards (`gpu_max_power`, searchable). On
+three boxes it was exactly what `nvidia-smi` reported there: 160, 260 and 575 W.
+
+| RTX 3090 held to | 6x96 pos/s | 15x192 | t512x15 | self-play 15x192, evaluations/s |
+|---|---:|---:|---:|---:|
+| 160 W (the box of four) | 30.9k | 5.5k | 1.35k | 17k |
+| 260 W (the single card) | 60.4k | 10.8k | 3.1k | not run |
+
+Batch 1024, compile + bf16. The borrowed 3090 at its standard 350 W did 101k at 6x96
+(batch 4096, an older torch, 2026-11-15), where the 260 W card does 68k.
+
+- **100 W less halved the card.** A 3090 at 160 W is a sixth of a 5090 in self-play at
+  15x192 (17k against 109k evaluations/s), at half a 5090's price per card.
+- That morning 42 of 76 listed 3090 offers were below 350 W (down to 200 W) and 64 of
+  139 5090 offers below 575 W (down to 400 W). Among single 3090s passing the script's
+  filters, the cheapest at full power was $0.174/h listed, against $0.153/h for any.
+- `rent_bench.sh` takes `MINPOWER=<watts>` and shows the limit beside each offer.
+  `vast_prices.py` records it from 2026-12-28 10:00.
+
 ## What went wrong, and what the script does now
 
 - Three 3090 offers and two 5090 offers failed the network test; one 5090 never left
@@ -182,7 +251,8 @@ From `storage.lczero.org` to the 5090 box, test80 tars from 2025:
 
 ## Not measured
 
-- A second 3090 host, or one without a power cap. The borrowed card says about 1.5x.
+- A rented 3090 at its full 350 W. The borrowed card says about 1.5 times the 260 W one,
+  which at $0.17-0.20/h would be level with a 5090 per dollar, at half the speed.
 - Self-play on a 5090 under a slow CPU, and on a 3090 with the corrected settings.
 - Interruptible instances: the lowest bids were $0.10/h for both cards that morning.
 - The engine with the inference path fixed, which is what a node-rate comparison with
@@ -192,4 +262,5 @@ Listed prices that morning, single-card offers passing the script's filters:
 3090 $0.13-0.49/h (median 0.28), 5090 $0.40-1.34/h (median 0.79). `bench/vast_prices.py`
 is recording every offer hourly for a week (on saturn, until 2027-01-04).
 
-Spent: $0.82 (Vast credit 19.05 -> 18.23).
+Spent: $1.81 in all (Vast credit 19.05 -> 17.24): $0.82 on the two single-card boxes,
+$0.99 on the two boxes of several cards.

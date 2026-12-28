@@ -1,0 +1,39 @@
+== 09:05:25 offer: 59349671 156221 0.856 4xRTX_3090 24 Japan,JP 1182 96.0 AMD EPYC 7K62 48-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 09:05:26 instance 68495855
+== 09:06:06 egress
+egress: 0 Mbps (3 MB in 90s)
+== 09:07:43 egress below 2 Mbps
+== 09:07:43 turning this box away and trying another offer
+== 09:07:50 destroyed instance 68495855
+== 09:07:51 offer: 67365958 39086 0.865 4xRTX_3090 24 Argentina,AR 675 16.0 AMD Ryzen Threadripper 1900X 8-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 09:07:53 instance 68496189
+== 09:08:46 egress
+egress: 33 Mbps (40 MB in 10s)
+== 09:09:00 up: HOST:PORT
+NVIDIA GeForce RTX 3090, 24576 MiB, 580.196.07, 160.00 W, 350.00 W
+NVIDIA GeForce RTX 3090, 24576 MiB, 580.196.07, 160.00 W, 350.00 W
+NVIDIA GeForce RTX 3090, 24576 MiB, 580.196.07, 160.00 W, 350.00 W
+NVIDIA GeForce RTX 3090, 24576 MiB, 580.196.07, 160.00 W, 350.00 W
+Model name: AMD Ryzen Threadripper 1900X 8-Core Processor
+16 threads on the host, cpu quota , 125 GB RAM
+== 09:09:04 shipping source and one shard
+432M	/root/chessbot/runs/shard
+== 09:14:07 building
+torch 2.14.1+cu130 cuda 13.0 NVIDIA GeForce RTX 3090 policy 4672
+== 09:14:52 tree speed (CPU, one thread)
+{"cpu": "AMD Ryzen Threadripper 1900X 8-Core Processor", "threads": 16, "selfplay_evals_per_s": 353308, "search_evals_per_s": 250903}
+== 09:15:20 supervised throughput, card 0 alone and then every card at once
+rows with every card busy: 16
+== 09:19:28 self-play, card 0 alone and then every card at once
+ALONE card 0, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 93,170 evals per wall second
+TOGETHER card 0 of 4, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 89,762 evals per wall second
+TOGETHER card 1 of 4, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 99,263 evals per wall second
+TOGETHER card 2 of 4, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 98,297 evals per wall second
+TOGETHER card 3 of 4, 6x96, 4 pools: steady state: mean batch 1,024 per pool call, 95,146 evals per wall second
+ALONE card 0, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 17,268 evals per wall second
+TOGETHER card 0 of 4, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 17,101 evals per wall second
+TOGETHER card 1 of 4, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 17,731 evals per wall second
+TOGETHER card 2 of 4, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 17,014 evals per wall second
+TOGETHER card 3 of 4, 15x192, 2 pools: steady state: mean batch 1,024 per pool call, 16,515 evals per wall second
+== 09:42:21 done
+== 09:42:29 destroyed instance 68496189
