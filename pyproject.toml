@@ -14,6 +14,8 @@ dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9.0", "chess>=1.11"]
+# Reading an Lc0 network exported to ONNX: `chess-uci --lc0-net`, see `chessbot.lc0_net`.
+lc0 = ["onnx>=1.16"]
 
 [project.scripts]
 c4-play = "chessbot.play_connect4:main"
