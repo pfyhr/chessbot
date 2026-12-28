@@ -43,8 +43,16 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   also mean the search stops scaling (plan, E5).
 - SWA result: if it helps, it is a free improvement for the page net.
 - Rental: the 5090 is the training card (`bench/results/2026-12-27-rental/README.md`).
-  The A100 host was faulty; re-test only if it matters. Self-play on CUDA was measured
-  without CUDA graphs and the packed bridge; re-measure with them before a self-play run.
+  The A100 host was faulty; re-test only if it matters. 2026-12-28
+  (`2026-12-28-rental/README.md`): a rented 3090, transformer shapes, self-play on the
+  fast path, the play engine's node rate against Lc0's, and Lc0 data download and
+  conversion, all measured; rent a 5090 under a desktop CPU.
+- 2026-12-28: PUCT (`Search=puct`, branch `puct-play`) closes the search gap to Lc0 at
+  equal nodes; the plan's "Where we stand" has the numbers and the new order of work.
+  Branches without a PR: `search-params`, `lc0-net-probe`, `puct-play` (stacked),
+  `head-bench`, `efficiency-plan`.
+- Hourly Vast price snapshots run on saturn until 2027-01-04
+  (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
 - Next: Phase 0 of the plan (ceiling check on a rented 5090, engine gap against Lc0,
   larger book, gauntlet), then the engine items E1-E3. The scaling study comes after.
@@ -60,3 +68,15 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
 - In a zsh script that is already running, appended lines never run; chain by PID
   (`while kill -0 PID`), and never `pgrep -f` a pattern that matches your own waiter.
 - `maturin build` may pick the wrong Python: pass `-i .venv/bin/python`.
+- Two worktrees must not share a cargo target directory: cargo names their crates alike
+  and linked one tree's `az-py` against the other's `az-core`.
+- `generation_profile.py --stream`: `--concurrency` and `--games` are totals split
+  across the pools, and a generation's positions are held in RAM (about 5 GB per 1000
+  games). Scale `--concurrency` with the pools and leave `--games` alone.
+- Vast: the three cheapest 3090 offers (California) sent nothing back to Sweden; a host's
+  storage fee can add a quarter to the listed price; both rented cards were power-capped
+  (`nvidia-smi --query-gpu=power.limit,power.default_limit`).
+- To keep a box when a rental script must be replaced, `kill -9` the script (its exit
+  trap destroys the box) and attach the new one with `ATTACH=<instance>`.
+- `pkill -f PATTERN` over ssh kills the remote shell too when its own command line
+  contains the pattern; write the pattern with a bracket (`[s]upervised`).
