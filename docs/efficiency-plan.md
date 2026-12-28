@@ -237,6 +237,13 @@ alpha-beta, Stockfish's own design) stays the long shot after S3.
 - **Check the box, not the listing.** Hosts cap card power, storage added 24 % to the
   3090's listed price, and four of seven offers could not send 5 Mbps back to Sweden.
   `rent_bench.sh` turns a box away on network or CPU speed and records the cap.
+- **Ask for the card's full power** (`MINPOWER`). Vast lists the limit each host has set
+  (`gpu_max_power`), and it decides the speed: a 3090 held to 160 W trained at half the
+  rate of one held to 260 W. Most of the cheapest offers are capped.
+- **A box of several cards runs one arm per card**, since our trainer uses one card. The
+  cards do not slow each other (two 5090s, four 3090s, training and self-play), but a
+  card costs more there than alone: $0.63 per card-hour on the cheapest two-5090 box
+  against $0.41.
 - **Waiting for cheap offers** (Pontus, 2026-12-28): listed single-card prices that
   morning ran $0.13-0.49/h for a 3090 and $0.40-1.34/h for a 5090, interruptible bids
   from $0.10/h for both. `bench/vast_prices.py` records every offer hourly until
