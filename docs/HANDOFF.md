@@ -80,3 +80,28 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   trap destroys the box) and attach the new one with `ATTACH=<instance>`.
 - `pkill -f PATTERN` over ssh kills the remote shell too when its own command line
   contains the pattern; write the pattern with a bracket (`[s]upervised`).
+- **A CUDA graph holds addresses, not references.** Capture one from a temporary copy
+  of a network and the copy's memory is free for reuse: the graph keeps working until
+  something allocates, then returns garbage or dies with an illegal memory access. An
+  eager call after the capture is enough, since cuDNN's algorithm timing empties the
+  cache. `PlayForward` keeps the folded network on the object for this.
+- **Several engines on one card take turns unless MPS is running.** Six games at once
+  were no faster than one. `nvidia-cuda-mps-control -d` with `CUDA_MPS_PIPE_DIRECTORY`
+  set (and exported to the engines) works inside a Vast container without root tricks
+  and tripled the rate of fixed-node matches. Clock matches still run one game at a time.
+- To time something on a box that is playing fixed-node matches, stop them with
+  `kill -STOP` (engines and fastchess), measure, `kill -CONT`. Never do this to a clock
+  match.
+- `torch.compile` stops compiling after 8 recompilations of one function and runs the
+  rest uncompiled, with only a warning. One batch size is one recompilation: raise
+  `torch._dynamo.config.recompile_limit` (older name `cache_size_limit`).
+- `ssh host 'nohup job > log 2>&1 &'` followed by more commands keeps the ssh open
+  until the job ends if the job is part of a list (`cd x && nohup ... &`): the
+  backgrounded list holds the channel. Write `(nohup job > log 2>&1 < /dev/null &)`.
+- macOS `tar`: `--exclude` goes before the paths; after them it is read as a path.
+- On macOS a plain `cargo build -p az-py` fails at the link (Python's symbols are
+  resolved at load). Use maturin, or `RUSTFLAGS="-C link-arg=-undefined -C
+  link-arg=dynamic_lookup"` with a target directory of its own, and copy
+  `libchessbot_core.dylib` to `python/chessbot_core/_core.cpython-312-darwin.so`.
+- `rent_bench.sh`'s `hold` part keeps a box for work by hand until
+  `<results>/release` exists; the watchdog still destroys it after `MAXMIN` minutes.

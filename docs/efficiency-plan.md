@@ -10,6 +10,11 @@ Lc0 at equal nodes, and PUCT closes it (E5). On a rented 5090 the engine runs 12
 slower than Lc0 at the same net size (E3). The order is now: PUCT for play, the inference
 path, then the network. See "Where we stand"._
 
+_2026-12-28, evening: the inference path is three to four times faster on the 5090 and
+worth +223 Elo at a clock (E3). Against Lc0 on that box at that clock we still score
+5 %. Wide network calls turned out to cost strength at any budget tried, so the speed
+that is left has to come from a cheaper call and a cheaper tree, not a wider one._
+
 ## The goal, and what counts
 
 **Our engine on one rented consumer GPU box (RTX 5090 class, about $0.5-0.7 per hour)
@@ -58,22 +63,29 @@ The gap to Lc0, taken apart. Fixed nodes, 100 games a match, Lc0's `11258-96x8-s
 
 | part of the gap | measured | status |
 |---|---|---|
-| The search, node for node, same net | Lc0's net inside our engine against Lc0 itself: our Gumbel search **-168 ± 56** at 800 nodes; PUCT **+42 ± 51** at 800 and **+31 ± 35** at 3200 | **closed by PUCT** (branch `puct-play`, no PR yet) |
-| How the search scales | The Gumbel search stops gaining above 1600 nodes even with Lc0's net (3200 against 1600: -3 ± 58; with ours -16 ± 43). PUCT with our net, 3200 against 800: +230 ± 60. Lc0 gains +133 to +166 a doubling from 128 to 4096 | closed by PUCT |
+| The search, node for node, same net | Lc0's net inside our engine against Lc0 itself: our Gumbel search **-168 ± 56** at 800 nodes; PUCT **+42 ± 51** at 800 and **+31 ± 35** at 3200 | **closed by PUCT** (PR #9) |
+| How the search scales | The Gumbel search stops gaining above 1600 nodes even with Lc0's net. PUCT with our net: +230 ± 60 for 800 to 3200, +139 ± 52 for 3200 to 6400, +269 ± 54 for 3200 to 12,800 (on the 5090). Lc0 gains +133 to +166 a doubling from 128 to 4096 | closed by PUCT |
 | What PUCT is worth with our net | **+263 ± 67** at 800 nodes and **+392 ± 105** at 3200, against the Gumbel search at the same nodes | |
-| The network | At one node (the raw policy) warm-A2 scores 16 % against Lc0's net of the same size, -283 ± 39. With PUCT on both sides: running | **open, Phase 2** |
-| Nodes per second | mercury: level (PUCT 5.2k, Lc0 3.9-5.1k). Rented 5090: 20k at 32 leaves a call, 52k at 256, against Lc0's 0.64-1.12M | **open, E3** |
+| The network | Under PUCT, against Lc0's net of the same size: **-177 ± 65** at 800 nodes each, +85 ± 66 against Lc0 at 200, +67 ± 53 at 3200 against Lc0 at 800, **-160 ± 48** at 12,800 each. About three times Lc0's nodes for the same strength | **open, Phase 2** |
+| Nodes per second | mercury: level (PUCT 5.2k, Lc0 3.9-5.1k). Rented 5090, at the call width that plays best (128 leaves): 48k in the morning, **165k** through CUDA graphs, **228k** through TensorRT, against Lc0's 0.65-1.14M | **open: 3-7x behind** |
+| Width of a network call | Leaves for one call are chosen blind to each other's results. 256 leaves against 32 at equal nodes: -156 ± 55 at 3,200 nodes, -92 ± 43 at 25,600. A doubling of the leaves in flight costs 30-50 Elo; a doubling of nodes is worth 115-140 | a cost, not a gap: it caps what wide calls can buy |
+| At a clock, same box | 5+0.05 on the 5090: the new path against the old **+223 ± 67**; against Lc0 with its 96x8 net **5 %** (no wins, four draws in 40 games) | the sum of the two open rows |
+
+Sources added that evening: `bench/results/2026-12-28-play-on-cuda/` on `play-inference`.
 
 Order of work from here:
 
-1. **PUCT is the search for play.** Make it the engine's default; the Gumbel search stays
-   for self-play, where it was built to give policy targets from few simulations. Open:
-   how wide a network call PUCT tolerates at equal nodes (running), and a forced win
-   behind a move with almost no prior, which PUCT does not look at for a long time.
-2. **The inference path on CUDA (E3).** On the hardware the goal names we deliver a few
-   percent of the nodes Lc0 does. Nothing else is worth as much there.
-3. **The network (Phase 2).** Unchanged in content; what it costs is now measured,
-   transformers included.
+1. **PUCT is the search for play.** Make it the engine's default, with 128 leaves a
+   call on CUDA; the Gumbel search stays for self-play. Open: a forced win behind a move
+   with almost no prior, which PUCT does not look at for a long time.
+2. **The rest of the engine (E3, E4, E6).** Lc0 searches three to seven times our nodes
+   on the 5090 and wide calls are not the way there. In order of cost: TensorRT as the
+   default on CUDA and its wrapper trimmed (0.1 ms a call); keep the tree between moves
+   and cache evaluations, both of which Lc0 has; then the tree off one Python-driven
+   thread. To judge any of it, run an Lc0 net through the fast path, so that a clock
+   match against Lc0 measures the engine alone.
+3. **The network (Phase 2).** It is about a third of the gap at the clock. Unchanged in
+   content; what it costs is measured, transformers included.
 
 ## What the source says (measured 2026-12-27 unless dated)
 
@@ -142,10 +154,10 @@ costs at equal nodes.
 |---|---|---|---|
 | E1 | **Done** (PR #4, `bench/results/2026-12-27-clock-search.md`). One search per move, sized from the measured speed, cut at the deadline | The move was chosen by a third of the nodes the clock paid for | **+392 ± 77 Elo** new against old at 10+0.1 (200 games); `go movetime 2000` went from 95-166 nodes to 562-565. Less at longer clocks, not measured |
 | E2 | Many leaves per network call from one tree. **Step 1 done** (PR #5, `bench/results/2026-12-27-batched-leaves.md`): one leaf per root contender in each call, the same search to the last bit. **Step 2 done** (PR #6, `bench/results/2026-12-27-wide-leaves.md`): up to 16 leaves waiting per root move, a wider search. **Open:** calls larger than 32. The Gumbel search cannot fill them (22 positions a call when asked for 128 or 256); PUCT can (98 of 128, 143 of 256), and what that costs per node is being measured | Batch 1 was the reason for 287 nodes/s | Step 1: about 290 to 1,200-1,300 nodes/s on mercury, **+308 ± 62 Elo** against one leaf at 10+0.1. Step 2: 3,200-4,300 nodes/s, **+78 ± 41 Elo** against step 1 at 10+0.1 (200 games each). Lc0 ran a 96x8 net at 3.9-5.1k nodes/s on this machine, so the speed gap is closed to within the gate. At equal nodes (800) the wide search loses nothing 200 games can see: -12 ± 43 at 16 leaves per move, +17 ± 41 at 4 |
-| E3 | **Now first.** Inference path for play: fold BatchNorm, fp16, compiled graph, packed inputs; then a native UCI binary (Rust, with `az-metal` on Apple and ONNX Runtime or TensorRT on CUDA) so no Python sits in the loop | The play path uses none of the speed work done for self-play. On a rented 5090 (2026-12-28, `search_profile.py`) a call costs 1.25-1.9 ms whatever it carries: PUCT reaches 20k nodes/s at 32 leaves and 52k at 256, where Lc0 does 0.64-1.12M with a net the same size, and our own self-play path gets 241k evaluations/s from one thread on the same card | 1.3x measured for native Metal alone; on CUDA the self-play path says 5-10x is there before the tree is the limit |
+| E3 | **First part done on CUDA** (branch `play-inference`, `bench/results/2026-12-28-play-on-cuda/`): BatchNorm folded, fp16, one CUDA graph per batch size, packed planes up and legal logits down; `Inference=tensorrt` as an option; `Overlap` and `Compile` as options. **Open:** TensorRT as the default and its wrapper trimmed; an Lc0 net through the same path; a native UCI binary (Rust, with `az-metal` on Apple) so no Python sits in the loop | The play path used none of the speed work done for self-play: a call cost 1.1-2.1 ms whatever it carried. It is now 0.34-0.85 ms through the graphs and 0.22-0.45 ms through TensorRT | **+223 ± 67 Elo** new against old at 5+0.05 on a 5090, both at 128 leaves. Nodes/s at 32 / 128 / 256 leaves: 20k / 48k / 52k before, 63k / 165k / 208k graphs, 92k / 228k / 293k TensorRT. TensorRT against the graphs: -3 ± 59 at equal nodes, and at the clock +35 ± 55 at the same width, +61 ± 81 at half the width. Overlap loses at this clock (the leaves in flight double) and Compile was not played |
 | E4 | Keep the subtree after each move; search on the opponent's time; honour `stop`; evaluation cache keyed on position and history | Free nodes | Measure the cache hit rate before building it |
 | E5 | **Done, and it was the search** (branch `puct-play`, 2026-12-28). PUCT with Lc0's constants as `Search=puct`; the Gumbel rule kept | Separates "the value head is the limit" from "the search stops scaling"; Lc0's curve from P0b is the yardstick | With our net **+263 ± 67** at 800 nodes and **+392 ± 105** at 3200 over the Gumbel search; with Lc0's net level with Lc0 itself. Narrowing the Gumbel root from 32 to 8 moves did nothing (+28 ± 54); the `c_visit`/`c_scale` sweep on saturn is still running and no longer decides anything for play |
-| E6 | Tree cost on the CPU: no allocation per selection step (each one builds several vectors and two softmaxes today), then search threads | After E2 the single-threaded tree becomes the ceiling, as it did in self-play | **Not yet:** after E2 the tree is 5 % of search time on mercury and the network call 95 % (about 4 ms a call, whatever it carries). E3 comes first. On the 5090 (2026-12-28) the tree is 4-6 µs a node, 8-30 % of a search; once E3 lands it is the ceiling at about 200k nodes/s a thread, and Lc0's rate on that box needs search threads |
+| E6 | Tree cost on the CPU, then search threads. **Cheap part done** for PUCT (`play-inference`): priors kept on the edges, selection scans only as far as the first untried move, legal logits applied in move order, a table for move indices, fewer allocations | After E3 the single-threaded tree is a third to a half of a search on the 5090 | On the 5090 the tree went from 4-6 µs a node to 1.3-1.6. With TensorRT it is 34-48 % of a search at 128-512 leaves; on mercury it is still a few percent. Threads, or the leaf work of one call spread over cores, are what is left |
 
 Gate to leave Phase 1: within 2x of Lc0's nodes per second at equal net size, on mercury
 and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
@@ -153,6 +165,14 @@ and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
 _2026-12-28: mercury meets the speed half (level with Lc0); the 5090 does not (12-55x
 behind). The scaling half is met by PUCT as far as it has been read: with Lc0's net it is
 level with Lc0 at 800 and at 3200 nodes. Above 3200 is not measured._
+
+_2026-12-28, evening: the 5090 is 3-7x behind at the width that plays best, 1.5-2.6x at
+the widest setting, which plays worse. Counting nodes per second no longer fits what the
+gate is for: a wide call buys nodes and loses strength. The measure that does fit is a
+clock match against Lc0 with the same net in both engines, which needs an Lc0 net
+through the fast path. Scaling with our net is about 135 Elo a doubling from 3200 to 12,800 nodes (+269 ± 54 for
+the two), against Lc0's 133-166 with its net: that half of the gate holds as far as it
+has been read._
 
 ## Phase 2: the network (rented 5090; small tests on mercury)
 
@@ -175,7 +195,9 @@ What self-play costs on a 5090 is now measured (2026-12-28, the fast path, 32
 simulations a move): 469k evaluations/s at 6x96, 281k at 10x128, 109k at 15x192, which is
 $1.2, $1.9 and $5.0 per million games, and 9-14 times what training on a stored position
 costs at the same net. What it buys per Elo is not known and is measured before any of
-it is bought.
+it is bought. That path runs the network in bf16, which on 2,048 positions moves the
+most likely move on 3.9 % of them and a value by up to 0.04; fp16 moves 0.7 % and 0.006
+(`bench/forward_check.py` on `play-inference`). Try fp16 there before buying games.
 
 **The tree stays on the CPU (decided 2026-12-28).** With a desktop CPU the card is full
 in self-play at every net size (two threads at 15x192, eight at 6x96), so a tree on the
@@ -235,8 +257,12 @@ alpha-beta, Stockfish's own design) stays the long shot after S3.
   cap) and the wall clock does not matter. The 5090 was 2.9-3.2 times the rented 3090 at
   every net, transformers included, so the choice of card does not depend on the family.
 - **Check the box, not the listing.** Hosts cap card power, storage added 24 % to the
-  3090's listed price, and four of seven offers could not send 5 Mbps back to Sweden.
+  3090's listed price, and six of ten offers could not send 5 Mbps back to Sweden.
   `rent_bench.sh` turns a box away on network or CPU speed and records the cap.
+- **Matches on a rented card need MPS.** Several engines on one card take turns unless
+  NVIDIA's MPS daemon runs; with it six fixed-node games at once went three times as
+  fast. A 5090 at $0.41/h then plays 100 games at 12,800 nodes against 3,200 in under
+  ten minutes, which would take mercury about seven hours. Clock matches run one game at a time.
 - **Ask for the card's full power** (`MINPOWER`). Vast lists the limit each host has set
   (`gpu_max_power`), and it decides the speed: a 3090 held to 160 W trained at half the
   rate of one held to 260 W. Most of the cheapest offers are capped.
