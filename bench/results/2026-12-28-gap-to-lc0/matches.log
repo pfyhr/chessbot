@@ -1,0 +1,12 @@
+2026-12-27 20:20:14 A2_800_vs_lc0_16: Elo: 308.24 +/- 84.25, nElo: 421.94 +/- 68.10 | Games: 100, Wins: 79, Losses: 8, Draws: 13, Points: 85.5 (85.50 %) | on time: 0
+2026-12-27 20:42:00 A2_800_vs_lc0_32: Elo: 147.19 +/- 63.84, nElo: 179.41 +/- 68.10 | Games: 100, Wins: 57, Losses: 17, Draws: 26, Points: 70.0 (70.00 %) | on time: 0
+2026-12-27 20:42:20 lc0_256_vs_128: Elo: 166.23 +/- 40.98, nElo: 228.22 +/- 48.15 | Games: 200, Wins: 116, Losses: 27, Draws: 57, Points: 144.5 (72.25 %) | on time: 0
+2026-12-27 21:02:44 A2_800_vs_lc0_64: Elo: -10.43 +/- 61.92, nElo: -11.59 +/- 68.10 | Games: 100, Wins: 39, Losses: 42, Draws: 19, Points: 48.5 (48.50 %) | on time: 0
+2026-12-27 21:26:12 A2_800_vs_lc0_128: Elo: -92.46 +/- 55.45, nElo: -120.20 +/- 68.10 | Games: 100, Wins: 22, Losses: 48, Draws: 30, Points: 37.0 (37.00 %) | on time: 0
+2026-12-27 21:34:31 A2_1600_vs_800: Elo: 56.07 +/- 43.86, nElo: 62.99 +/- 48.15 | Games: 200, Wins: 99, Losses: 67, Draws: 34, Points: 116.0 (58.00 %) | on time: 0
+2026-12-27 22:00:08 lc0_512_vs_256: Elo: 159.78 +/- 41.24, nElo: 215.59 +/- 48.15 | Games: 200, Wins: 113, Losses: 27, Draws: 60, Points: 143.0 (71.50 %) | on time: 0
+2026-12-27 22:53:53 A2_3200_vs_lc0_64: Elo: 126.97 +/- 66.24, nElo: 144.83 +/- 68.10 | Games: 100, Wins: 60, Losses: 25, Draws: 15, Points: 67.5 (67.50 %) | on time: 0
+2026-12-27 23:51:43 lc0_1024_vs_512: Elo: 132.94 +/- 33.41, nElo: 211.78 +/- 48.15 | Games: 200, Wins: 100, Losses: 27, Draws: 73, Points: 136.5 (68.25 %) | on time: 0
+2026-12-28 00:14:40 A2_3200_vs_lc0_128: Elo: 17.39 +/- 52.62, nElo: 22.71 +/- 68.10 | Games: 100, Wins: 41, Losses: 36, Draws: 23, Points: 52.5 (52.50 %) | on time: 0
+2026-12-28 00:53:06 A2_3200_vs_1600: Elo: -15.65 +/- 43.41, nElo: -17.47 +/- 48.15 | Games: 200, Wins: 82, Losses: 91, Draws: 27, Points: 95.5 (47.75 %) | on time: 0
+2026-12-28 01:03:12 lc0_2048_vs_1024: Elo: 147.19 +/- 46.26, nElo: 245.67 +/- 68.10 | Games: 100, Wins: 52, Losses: 12, Draws: 36, Points: 70.0 (70.00 %) | on time: 0
