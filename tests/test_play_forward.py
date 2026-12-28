@@ -192,7 +192,8 @@ def test_the_engine_plays_through_the_graphs(tmp_path):
     assert eng.forward() is not None
     move, _, _, done, _ = eng.run_search(200)
     assert done == 200 and move in cc.Position().legal_moves()
-    assert eng.last["rows"] >= 200
+    # Every simulation got an answer: from the network, or kept from before.
+    assert eng.last["rows"] + eng.last["cached"] >= 200
     eng.leaves = 64  # wider calls than the graphs cover: they are captured again
     assert eng.run_search(200)[3] == 200
     assert eng.forward().cap == 64
@@ -284,7 +285,7 @@ def test_the_engine_overlaps_its_calls(tmp_path):
     eng.root_noise, eng.search, eng.leaves, eng.overlap = False, "puct", 16, True
     move, _, _, done, _ = eng.run_search(1000)
     assert done == 1000 and move in cc.Position().legal_moves()
-    assert eng.last["rows"] >= 1000
+    assert eng.last["rows"] + eng.last["cached"] >= 1000
     # A deadline that has passed cuts the search with a call on the card.
     eng.now = lambda t=iter(range(10**6)): next(t) * 1.0
     eng.pending_input = lambda: []
