@@ -360,6 +360,16 @@ impl Game for ChessPos {
         None
     }
 
+    /// The board, the side to move, castling and en-passant rights, and
+    /// whether the position has occurred before. What the network also sees
+    /// and the key leaves out: the seven boards before this one and the
+    /// halfmove clock. The same position reached another way gets the
+    /// evaluation of the first way, as in Lc0 with its default cache.
+    fn eval_key(&self) -> Option<u64> {
+        let hash = self.hist.as_ref()?.hash.0;
+        Some(if self.repetition_count() > 1 { hash ^ 0x9E37_79B9_7F4A_7C15 } else { hash })
+    }
+
     fn play(&mut self, mv: Self::Move) {
         self.pos.play_unchecked(mv);
         let node = HistNode {
