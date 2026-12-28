@@ -583,18 +583,14 @@ pub struct PyChessSearch {
     /// Batches handed out by `next_batch_packed` and not yet answered,
     /// oldest first. Under PUCT a batch may go out while others are.
     out: VecDeque<PackedMeta>,
-    /// Full policy rows for `apply`; only the legal entries are ever written
-    /// or read, so it is never cleared.
-    dense: Vec<f32>,
 }
 
 /// What `submit_packed` needs to know about a batch that is out.
 struct PackedMeta {
     /// `(search, leaves)` for each search with rows in the batch.
     idx: Vec<(usize, usize)>,
-    /// Each row's legal policy indices, `width` to a row, of which the first
-    /// `lens[row]` are real.
-    legal: Vec<i32>,
+    /// The batch's rows are `width` wide, of which the first `lens[row]`
+    /// are that position's legal moves.
     lens: Vec<u16>,
     width: usize,
 }
@@ -683,7 +679,6 @@ impl PyChessSearch {
             scale: Vec::new(),
             flat: Vec::new(),
             out: VecDeque::new(),
-            dense: Vec::new(),
         }
     }
 
@@ -821,9 +816,9 @@ impl PyChessSearch {
         let arrays = (
             Array2::from_shape_vec((n, planes), self.bits.clone()).map_err(err)?.into_pyarray(py),
             Array2::from_shape_vec((n, planes), self.scale.clone()).map_err(err)?.into_pyarray(py),
-            Array2::from_shape_vec((n, width), legal.clone()).map_err(err)?.into_pyarray(py),
+            Array2::from_shape_vec((n, width), legal).map_err(err)?.into_pyarray(py),
         );
-        self.out.push_back(PackedMeta { idx, legal, lens, width });
+        self.out.push_back(PackedMeta { idx, lens, width });
         Ok(Some(arrays))
     }
 
@@ -854,17 +849,18 @@ impl PyChessSearch {
             )));
         }
         let meta = self.out.pop_front().expect("checked above");
-        if self.dense.len() < rows * 4672 {
-            self.dense.resize(rows * 4672, 0.0);
-        }
-        for r in 0..rows {
-            for j in 0..meta.lens[r] as usize {
-                self.dense[r * 4672 + meta.legal[r * width + j] as usize] = compact[r * width + j];
+        // The rows are already each position's logits in its own move order,
+        // which is all the search reads.
+        let mut row = 0;
+        for &(i, k) in &meta.idx {
+            let (l, v) = (&compact[row * width..(row + k) * width], &values[row..row + k]);
+            if self.leaves == 1 {
+                self.searches[i].apply_legal(&l[..meta.lens[row] as usize], v[0]);
+            } else {
+                self.searches[i].apply_batch_legal(l, width, v);
             }
+            row += k;
         }
-        let dense = std::mem::take(&mut self.dense);
-        self.apply_rows(&meta.idx, &dense[..rows * 4672], values);
-        self.dense = dense;
         Ok(())
     }
 

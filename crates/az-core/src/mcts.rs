@@ -232,6 +232,13 @@ struct Node<G: Game> {
     /// A result the rules guarantee for this node's mover, once enough of the
     /// subtree below it has been solved.
     proven: Option<Outcome>,
+    /// Under PUCT: every edge a simulation has ever taken lies before this
+    /// index. See [`Search::select_puct`].
+    taken: u32,
+    /// Under PUCT: this many edges at the front are in order of falling
+    /// prior, and no edge after them has a higher prior than the last of
+    /// them. Always at least `taken + 1`, or all of them.
+    ordered: u32,
 }
 
 pub struct Search<G: Game> {
@@ -270,6 +277,11 @@ pub struct Search<G: Game> {
     /// one whose results have not come back, oldest first, each with its
     /// flights and its phantoms. See [`Search::prepare_batch`].
     waiting: VecDeque<(Vec<Flight>, Vec<Vec<(u32, usize)>>)>,
+    /// Scratch for `expand_node` under PUCT: a prior and the raw logit, one
+    /// per legal move.
+    keys: Vec<(f32, f32)>,
+    /// Path buffers that waiting simulations have finished with.
+    spare_paths: Vec<Vec<(u32, usize)>>,
     /// Batched driving only: visits each contender still has to start in the
     /// current phase, in `contenders` order.
     left: Vec<u32>,
@@ -285,6 +297,16 @@ enum Descent {
     Settled,
     /// At a leaf another simulation is already waiting on.
     Collision(u32),
+}
+
+/// The network's policy for one position, as handed to `expand_node`.
+#[derive(Clone, Copy)]
+enum Logits<'a> {
+    /// All `POLICY_LEN` of them; each move's is looked up by its index.
+    Full(&'a [f32]),
+    /// Only the legal moves', in the order `policy_indices_of` lists them,
+    /// which is the node's own move order.
+    Legal(&'a [f32]),
 }
 
 /// A simulation waiting for its leaf to be evaluated.
@@ -309,6 +331,8 @@ impl<G: Game> Search<G> {
                 edges: Vec::new(),
                 moves: root_moves,
                 proven: terminal_root,
+                taken: 0,
+                ordered: 0,
             }],
             gumbel_seed: 0,
             contenders: Vec::new(),
@@ -323,6 +347,8 @@ impl<G: Game> Search<G> {
             flights: Vec::new(),
             phantoms: Vec::new(),
             waiting: VecDeque::new(),
+            keys: Vec::new(),
+            spare_paths: Vec::new(),
             left: Vec::new(),
             left_ready: false,
         };
@@ -454,6 +480,10 @@ impl<G: Game> Search<G> {
         let mut edge = root_edge;
         loop {
             self.path.push((node, edge));
+            if edge as u32 >= self.nodes[node as usize].taken {
+                self.nodes[node as usize].taken = edge as u32 + 1;
+                self.order_edges(node);
+            }
             let child = self.nodes[node as usize].edges[edge].child;
 
             if child == NO_CHILD {
@@ -600,10 +630,8 @@ impl<G: Game> Search<G> {
                                 for &(n, e) in &self.path {
                                     self.nodes[n as usize].edges[e].inflight += 1;
                                 }
-                                self.flights.push(Flight {
-                                    node,
-                                    path: std::mem::take(&mut self.path),
-                                });
+                                let path = self.keep_path();
+                                self.flights.push(Flight { node, path });
                                 break;
                             }
                             Descent::Settled => {}
@@ -658,10 +686,8 @@ impl<G: Game> Search<G> {
                     for &(n, e) in &self.path {
                         self.nodes[n as usize].edges[e].inflight += 1;
                     }
-                    self.flights.push(Flight {
-                        node,
-                        path: std::mem::take(&mut self.path),
-                    });
+                    let path = self.keep_path();
+                    self.flights.push(Flight { node, path });
                 }
                 Descent::Settled => {}
                 Descent::Collision(_) => {
@@ -672,7 +698,8 @@ impl<G: Game> Search<G> {
                     for &(n, e) in &self.path {
                         self.nodes[n as usize].edges[e].inflight += 1;
                     }
-                    self.phantoms.push(std::mem::take(&mut self.path));
+                    let path = self.keep_path();
+                    self.phantoms.push(path);
                 }
             }
         }
@@ -687,9 +714,10 @@ impl<G: Game> Search<G> {
                 // the budget is spent. No batch goes out to carry these
                 // paths, so they are taken back now.
                 for path in std::mem::take(&mut self.phantoms) {
-                    for (n, e) in path {
+                    for &(n, e) in &path {
                         self.nodes[n as usize].edges[e].inflight -= 1;
                     }
+                    self.spare_paths.push(path);
                 }
             }
         }
@@ -728,15 +756,27 @@ impl<G: Game> Search<G> {
     /// from that position's mover perspective. With several batches out,
     /// these are the results of the oldest.
     pub fn apply_batch(&mut self, logits: &[f32], values: &[f32]) {
+        debug_assert_eq!(logits.len(), values.len() * G::POLICY_LEN);
+        self.apply_batch_rows(values, |k| Logits::Full(&logits[k * G::POLICY_LEN..(k + 1) * G::POLICY_LEN]));
+    }
+
+    /// [`Search::apply_batch`] given only what it reads: row k of `legal`,
+    /// `width` to a row, holds position k's logits at the indices
+    /// [`Search::batch_policy_indices`] listed for it, in that order. The
+    /// rest of a row is padding.
+    pub fn apply_batch_legal(&mut self, legal: &[f32], width: usize, values: &[f32]) {
+        debug_assert_eq!(legal.len(), values.len() * width);
+        self.apply_batch_rows(values, |k| Logits::Legal(&legal[k * width..(k + 1) * width]));
+    }
+
+    fn apply_batch_rows<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a>) {
         let (flights, phantoms) = match self.waiting.pop_front() {
             Some(batch) => batch,
             None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
         };
         debug_assert_eq!(values.len(), flights.len());
-        debug_assert_eq!(logits.len(), flights.len() * G::POLICY_LEN);
         for (k, flight) in flights.into_iter().enumerate() {
-            let row = &logits[k * G::POLICY_LEN..(k + 1) * G::POLICY_LEN];
-            self.expand_node(flight.node, row, values[k]);
+            self.expand_node(flight.node, row(k), values[k]);
             if flight.node == 0 {
                 // As in `apply`: the root evaluation is not a simulation.
                 self.start_root_phases();
@@ -747,14 +787,26 @@ impl<G: Game> Search<G> {
             for &(n, e) in &flight.path {
                 self.nodes[n as usize].edges[e].inflight -= 1;
             }
-            self.path = flight.path;
+            let mut path = flight.path;
+            std::mem::swap(&mut self.path, &mut path);
             self.backup(flight.node, values[k]);
+            self.spare_paths.push(path);
         }
         for path in phantoms {
-            for (n, e) in path {
+            for &(n, e) in &path {
                 self.nodes[n as usize].edges[e].inflight -= 1;
             }
+            self.spare_paths.push(path);
         }
+    }
+
+    /// A copy of the path just walked, for a simulation that has to wait. The
+    /// buffer comes from the ones earlier simulations have finished with.
+    fn keep_path(&mut self) -> Vec<(u32, usize)> {
+        let mut path = self.spare_paths.pop().unwrap_or_default();
+        path.clear();
+        path.extend_from_slice(&self.path);
+        path
     }
 
     /// How many batches are out: handed out and not yet applied.
@@ -768,6 +820,16 @@ impl<G: Game> Search<G> {
     /// `value` is from the pending position's mover perspective, in [-1, 1].
     pub fn apply(&mut self, logits: &[f32], value: f32) {
         debug_assert_eq!(logits.len(), G::POLICY_LEN);
+        self.apply_logits(Logits::Full(logits), value);
+    }
+
+    /// [`Search::apply`] given only the logits at the indices
+    /// [`Search::pending_policy_indices`] listed, in that order.
+    pub fn apply_legal(&mut self, legal: &[f32], value: f32) {
+        self.apply_logits(Logits::Legal(legal), value);
+    }
+
+    fn apply_logits(&mut self, logits: Logits<'_>, value: f32) {
         let idx = self.pending;
         prof_time!("ns_expand_node", self.expand_node(idx, logits, value));
 
@@ -781,7 +843,7 @@ impl<G: Game> Search<G> {
         prof_time!("ns_backup", self.backup(idx, value));
     }
 
-    fn expand_node(&mut self, idx: u32, logits: &[f32], value: f32) {
+    fn expand_node(&mut self, idx: u32, logits: Logits<'_>, value: f32) {
         let node = &mut self.nodes[idx as usize];
         node.value = value;
         node.expanded = true;
@@ -797,32 +859,92 @@ impl<G: Game> Search<G> {
             self.nodes[idx as usize].pos.expand(&mut moves);
         }
         let node = &self.nodes[idx as usize];
-        let edges: Vec<Edge<G>> = moves
-            .iter()
-            .map(|&mv| Edge {
-                mv,
-                logit: logits[node.pos.policy_index(mv)],
-                prior: 0.0,
-                child: NO_CHILD,
-                visits: 0,
-                inflight: 0,
-                value_sum: 0.0,
-                proven: None,
-            })
-            .collect();
-        self.nodes[idx as usize].edges = edges;
-        if let Some(p) = self.cfg.puct {
-            let priors = self.tempered_priors(idx, p.policy_temperature);
-            for (e, prior) in self.nodes[idx as usize].edges.iter_mut().zip(priors) {
-                e.prior = prior;
+        let logit_of = |i: usize, mv: G::Move| match logits {
+            Logits::Full(row) => row[node.pos.policy_index(mv)],
+            Logits::Legal(row) => row[i],
+        };
+        let edge = |mv: G::Move, logit: f32, prior: f32| Edge {
+            mv,
+            logit,
+            prior,
+            child: NO_CHILD,
+            visits: 0,
+            inflight: 0,
+            value_sum: 0.0,
+            proven: None,
+        };
+        let edges: Vec<Edge<G>> = match self.cfg.puct {
+            None => moves
+                .iter()
+                .enumerate()
+                .map(|(i, &mv)| edge(mv, logit_of(i, mv), 0.0))
+                .collect(),
+            Some(p) => {
+                // `softmax(logits / temperature)` over the legal moves. The
+                // buffer is kept from node to node.
+                let mut keys = std::mem::take(&mut self.keys);
+                keys.clear();
+                keys.extend(moves.iter().enumerate().map(|(i, &mv)| {
+                    let raw = logit_of(i, mv);
+                    (raw / p.policy_temperature, raw)
+                }));
+                let max = keys.iter().map(|k| k.0).fold(f32::NEG_INFINITY, f32::max);
+                if max.is_finite() {
+                    let mut sum = 0.0f32;
+                    for k in keys.iter_mut() {
+                        k.0 = (k.0 - max).exp();
+                        sum += k.0;
+                    }
+                    if sum > 0.0 {
+                        for k in keys.iter_mut() {
+                            k.0 /= sum;
+                        }
+                    }
+                } else {
+                    let even = 1.0 / keys.len() as f32;
+                    keys.iter_mut().for_each(|k| k.0 = even);
+                }
+                let edges = moves
+                    .iter()
+                    .zip(&keys)
+                    .map(|(&mv, &(prior, raw))| edge(mv, raw, prior))
+                    .collect();
+                self.keys = keys;
+                edges
             }
+        };
+        self.nodes[idx as usize].edges = edges;
+        self.order_edges(idx);
+    }
+
+    /// Under PUCT, keep the front of a node's edges in order of falling
+    /// prior, one edge further than simulations have taken them: that is as
+    /// far as [`Search::select_puct`] reads. Each step brings the likeliest
+    /// of the rest forward. Only edges no simulation has taken are moved, so
+    /// no path or flight holds an index that changes.
+    fn order_edges(&mut self, node: u32) {
+        if self.cfg.puct.is_none() {
+            return;
+        }
+        let n = &mut self.nodes[node as usize];
+        let want = (n.taken as usize + 1).min(n.edges.len());
+        while (n.ordered as usize) < want {
+            let from = n.ordered as usize;
+            let mut best = from;
+            for i in from + 1..n.edges.len() {
+                if n.edges[i].prior > n.edges[best].prior {
+                    best = i;
+                }
+            }
+            n.edges.swap(from, best);
+            n.ordered += 1;
         }
     }
 
     fn create_child(&mut self, node: u32, edge: usize) -> u32 {
         let mut pos = self.nodes[node as usize].pos.clone();
         pos.play(self.nodes[node as usize].edges[edge].mv);
-        let mut moves = Vec::new();
+        let mut moves = Vec::with_capacity(48); // one allocation for all but the fullest boards
         let terminal = pos.expand(&mut moves);
         let id = self.nodes.len() as u32;
         self.nodes.push(Node {
@@ -834,6 +956,8 @@ impl<G: Game> Search<G> {
             edges: Vec::new(),
             moves,
             proven: terminal,
+            taken: 0,
+            ordered: 0,
         });
         self.nodes[node as usize].edges[edge].child = id;
         // A terminal child settles this edge for good: the outcome is stated from
@@ -875,6 +999,13 @@ impl<G: Game> Search<G> {
                     // sees the opposite.
                     self.nodes[node as usize].edges[edge].proven = Some(p.flip());
                 }
+            }
+            // An edge's proof is only ever set on the path being backed up,
+            // here or in `create_child`, and the node is solved again at
+            // once. So if this edge is unproven, no edge of the node has
+            // changed since it was last solved, and nothing above has either.
+            if self.nodes[node as usize].edges[edge].proven.is_none() {
+                return;
             }
 
             let solved = self.solve(node);
@@ -1081,9 +1212,16 @@ impl<G: Game> Search<G> {
     fn select_puct(&self, node: u32) -> usize {
         let p = self.cfg.puct.expect("PUCT selection without its constants");
         let n = &self.nodes[node as usize];
+        // Every edge a simulation has taken lies before `taken`. The edge at
+        // `taken` has never been tried, neither has any after it, and none of
+        // those has a higher prior (`order_edges`): they all score the same
+        // value for an untried move plus a share of exploration that falls
+        // with the prior. So that one stands for all of them, and the scan
+        // ends there instead of at the last legal move.
+        let live = &n.edges[..(n.taken as usize + 1).min(n.edges.len())];
 
         let (mut visits, mut value_sum, mut tried) = (0u32, 0.0f32, 0.0f32);
-        for e in &n.edges {
+        for e in live {
             if e.visits > 0 {
                 visits += e.visits;
                 value_sum += e.value_sum;
@@ -1097,30 +1235,29 @@ impl<G: Game> Search<G> {
         let c = p.cpuct + p.cpuct_factor * ((n.visits as f32 + p.cpuct_base) / p.cpuct_base).ln();
         let explore = c * (visits.max(1) as f32).sqrt();
 
-        let mut best = 0;
-        let mut best_score = f32::NEG_INFINITY;
-        for (i, e) in n.edges.iter().enumerate() {
+        let score = |e: &Edge<G>| {
             let q = match e.proven {
                 Some(o) => o.value(),
                 None => e.q().unwrap_or(untried),
             };
-            let score = q + explore * e.prior / (1.0 + (e.visits + e.inflight) as f32);
-            if score > best_score {
-                best_score = score;
+            q + explore * e.prior / (1.0 + (e.visits + e.inflight) as f32)
+        };
+        let mut best = 0;
+        let mut best_score = f32::NEG_INFINITY;
+        for (i, e) in live.iter().enumerate() {
+            let s = score(e);
+            if s > best_score {
+                best_score = s;
                 best = i;
             }
         }
+        // In tests, hold the short scan to the full one at every step.
+        #[cfg(test)]
+        for (i, e) in n.edges.iter().enumerate().skip(live.len()) {
+            assert!(e.visits == 0 && e.inflight == 0 && e.proven.is_none(), "edge {i} was taken");
+            assert!(score(e) <= best_score, "edge {i} past the scan scores higher");
+        }
         best
-    }
-
-    /// `softmax(logits / temperature)` over the legal moves at `node`.
-    fn tempered_priors(&self, node: u32, temperature: f32) -> Vec<f32> {
-        let logits: Vec<f32> = self.nodes[node as usize]
-            .edges
-            .iter()
-            .map(|e| e.logit / temperature)
-            .collect();
-        softmax(&logits)
     }
 
     /// Each root move's share of the visits; the prior before any.
@@ -1602,6 +1739,31 @@ mod tests {
                 }
                 assert_eq!(at, idx.len());
                 s.apply_batch(&logits, &values);
+            }
+            assert_eq!(outcome_of(&s), dense);
+
+            // And handed over as nothing but those logits, in that order.
+            let mut rng = Rng::new(7);
+            let mut s = Search::new(ChessPos::new(), cfg, &mut rng);
+            loop {
+                let n = s.prepare_batch(32, 4);
+                if n == 0 {
+                    break;
+                }
+                let (mut idx, mut lens) = (Vec::new(), Vec::new());
+                s.batch_policy_indices(&mut idx, &mut lens);
+                let width = *lens.iter().max().unwrap() as usize + 3;
+                let (mut legal, mut values) = (vec![f32::NAN; n * width], Vec::new());
+                let mut at = 0;
+                for (k, (pos, &len)) in s.batch_positions().zip(&lens).enumerate() {
+                    let (full, v) = hashed_eval(pos);
+                    for j in 0..len as usize {
+                        legal[k * width + j] = full[idx[at + j] as usize];
+                    }
+                    at += len as usize;
+                    values.push(v);
+                }
+                s.apply_batch_legal(&legal, width, &values);
             }
             assert_eq!(outcome_of(&s), dense);
         }
