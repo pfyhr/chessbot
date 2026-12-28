@@ -5,6 +5,7 @@ use az_core::game::obs_len;
 use az_core::game::{Game, Outcome};
 use az_core::mcts::{Config, Puct, Rng, Search, Status};
 use az_core::selfplay::{PackedBatch, Pcr, SelfPlay};
+use std::collections::VecDeque;
 use ndarray::{Array1, Array2, Array3, Array4};
 use numpy::{
     IntoPyArray, PyArray1, PyArray2, PyArray3, PyArray4, PyReadonlyArray1, PyReadonlyArray2,
@@ -575,24 +576,34 @@ pub struct PyChessSearch {
     /// Leaves one root move may have waiting at once.
     per_move: usize,
     /// The compact bridge's buffers (`next_batch_packed`): one mask and one
-    /// scale per plane, then each row's legal policy indices, `width` to a
-    /// row, of which the first `lens[row]` are real.
+    /// scale per plane.
     bits: Vec<u64>,
     scale: Vec<f32>,
-    legal: Vec<i32>,
-    lens: Vec<u16>,
-    width: usize,
     flat: Vec<i32>,
+    /// Batches handed out by `next_batch_packed` and not yet answered,
+    /// oldest first. Under PUCT a batch may go out while others are.
+    out: VecDeque<PackedMeta>,
     /// Full policy rows for `apply`; only the legal entries are ever written
     /// or read, so it is never cleared.
     dense: Vec<f32>,
 }
 
+/// What `submit_packed` needs to know about a batch that is out.
+struct PackedMeta {
+    /// `(search, leaves)` for each search with rows in the batch.
+    idx: Vec<(usize, usize)>,
+    /// Each row's legal policy indices, `width` to a row, of which the first
+    /// `lens[row]` are real.
+    legal: Vec<i32>,
+    lens: Vec<u16>,
+    width: usize,
+}
+
 impl PyChessSearch {
-    /// Hand the rows of the current batch to the searches they came from.
-    fn apply_rows(&mut self, logits: &[f32], values: &[f32]) {
+    /// Hand the rows of a batch to the searches they came from.
+    fn apply_rows(&mut self, idx: &[(usize, usize)], logits: &[f32], values: &[f32]) {
         let mut row = 0;
-        for &(i, k) in &self.batch_idx {
+        for &(i, k) in idx {
             let (l, v) = (&logits[row * 4672..(row + k) * 4672], &values[row..row + k]);
             if self.leaves == 1 {
                 self.searches[i].apply(l, v[0]);
@@ -601,7 +612,6 @@ impl PyChessSearch {
             }
             row += k;
         }
-        self.batch_idx.clear();
     }
 }
 
@@ -671,10 +681,8 @@ impl PyChessSearch {
             per_move: per_move.max(1),
             bits: Vec::new(),
             scale: Vec::new(),
-            legal: Vec::new(),
-            lens: Vec::new(),
-            width: 0,
             flat: Vec::new(),
+            out: VecDeque::new(),
             dense: Vec::new(),
         }
     }
@@ -729,7 +737,8 @@ impl PyChessSearch {
                 logits.len()
             )));
         }
-        self.apply_rows(logits, values);
+        let idx = std::mem::take(&mut self.batch_idx);
+        self.apply_rows(&idx, logits, values);
         Ok(())
     }
 
@@ -739,6 +748,13 @@ impl PyChessSearch {
     /// i, and `legal` is `(N, W)` int32, each row's legal policy indices
     /// padded with 0. Send back the logits gathered at those indices with
     /// `submit_packed`. The search is the same one `next_batch` drives.
+    ///
+    /// A PUCT search with `leaves` above 1 may be asked for a batch while
+    /// earlier ones are out: the tree is then walked while the network
+    /// works, counting every leaf that is out as a visit in flight.
+    /// `submit_packed` answers the oldest batch. `None` then means only that
+    /// nothing can start before a result comes back; the searches are done
+    /// when `None` comes back with nothing out (`batches_out`).
     #[allow(clippy::type_complexity)]
     fn next_batch_packed<'py>(
         &mut self,
@@ -751,11 +767,15 @@ impl PyChessSearch {
         )>,
     > {
         let planes = ChessPos::OBS_SHAPE.0;
+        // One leaf at a time has one place to wait in: no second batch.
+        if self.leaves == 1 && !self.out.is_empty() {
+            return Ok(None);
+        }
         self.bits.clear();
         self.scale.clear();
         self.flat.clear();
-        self.lens.clear();
-        self.batch_idx.clear();
+        let mut idx = Vec::new();
+        let mut lens: Vec<u16> = Vec::new();
 
         for i in 0..self.searches.len() {
             let s = &mut self.searches[i];
@@ -774,43 +794,47 @@ impl PyChessSearch {
                 s.pending().encode_packed(&mut self.bits[start..], &mut self.scale[start..]);
                 let before = self.flat.len();
                 s.pending_policy_indices(&mut self.flat);
-                self.lens.push((self.flat.len() - before) as u16);
+                lens.push((self.flat.len() - before) as u16);
             } else {
                 for (j, pos) in s.batch_positions().enumerate() {
                     let r = start + j * planes..start + (j + 1) * planes;
                     pos.encode_packed(&mut self.bits[r.clone()], &mut self.scale[r]);
                 }
-                s.batch_policy_indices(&mut self.flat, &mut self.lens);
+                s.batch_policy_indices(&mut self.flat, &mut lens);
             }
-            self.batch_idx.push((i, k));
+            idx.push((i, k));
         }
 
-        let n = self.lens.len();
+        let n = lens.len();
         if n == 0 {
             return Ok(None);
         }
-        self.width = self.lens.iter().copied().max().unwrap_or(0).max(1) as usize;
-        self.legal.clear();
-        self.legal.resize(n * self.width, 0);
+        let width = lens.iter().copied().max().unwrap_or(0).max(1) as usize;
+        let mut legal = vec![0i32; n * width];
         let mut src = 0;
-        for (r, &len) in self.lens.iter().enumerate() {
+        for (r, &len) in lens.iter().enumerate() {
             let len = len as usize;
-            self.legal[r * self.width..r * self.width + len]
-                .copy_from_slice(&self.flat[src..src + len]);
+            legal[r * width..r * width + len].copy_from_slice(&self.flat[src..src + len]);
             src += len;
         }
         let err = |e: ndarray::ShapeError| PyValueError::new_err(e.to_string());
-        Ok(Some((
+        let arrays = (
             Array2::from_shape_vec((n, planes), self.bits.clone()).map_err(err)?.into_pyarray(py),
             Array2::from_shape_vec((n, planes), self.scale.clone()).map_err(err)?.into_pyarray(py),
-            Array2::from_shape_vec((n, self.width), self.legal.clone())
-                .map_err(err)?
-                .into_pyarray(py),
-        )))
+            Array2::from_shape_vec((n, width), legal.clone()).map_err(err)?.into_pyarray(py),
+        );
+        self.out.push_back(PackedMeta { idx, legal, lens, width });
+        Ok(Some(arrays))
     }
 
-    /// Feed back a forward for a `next_batch_packed` batch: `compact` is
-    /// `(N, W)`, the logits gathered at that batch's `legal`; `values` is `(N,)`.
+    /// Batches handed out by `next_batch_packed` and not yet answered.
+    fn batches_out(&self) -> usize {
+        self.out.len()
+    }
+
+    /// Feed back a forward for the oldest `next_batch_packed` batch still
+    /// out: `compact` is `(N, W)`, the logits gathered at that batch's
+    /// `legal`; `values` is `(N,)`.
     fn submit_packed(
         &mut self,
         compact: PyReadonlyArray2<f32>,
@@ -818,7 +842,10 @@ impl PyChessSearch {
     ) -> PyResult<()> {
         let compact = compact.as_slice()?;
         let values = values.as_slice()?;
-        let (rows, width) = (self.lens.len(), self.width);
+        let Some(meta) = self.out.front() else {
+            return Err(PyValueError::new_err("no batch is out"));
+        };
+        let (rows, width) = (meta.lens.len(), meta.width);
         if values.len() != rows || compact.len() != rows * width {
             return Err(PyValueError::new_err(format!(
                 "expected {rows} rows of width {width}, got {} values and {} logits",
@@ -826,18 +853,18 @@ impl PyChessSearch {
                 compact.len()
             )));
         }
+        let meta = self.out.pop_front().expect("checked above");
         if self.dense.len() < rows * 4672 {
             self.dense.resize(rows * 4672, 0.0);
         }
         for r in 0..rows {
-            for j in 0..self.lens[r] as usize {
-                self.dense[r * 4672 + self.legal[r * width + j] as usize] = compact[r * width + j];
+            for j in 0..meta.lens[r] as usize {
+                self.dense[r * 4672 + meta.legal[r * width + j] as usize] = compact[r * width + j];
             }
         }
         let dense = std::mem::take(&mut self.dense);
-        self.apply_rows(&dense[..rows * 4672], values);
+        self.apply_rows(&meta.idx, &dense[..rows * 4672], values);
         self.dense = dense;
-        self.lens.clear();
         Ok(())
     }
 

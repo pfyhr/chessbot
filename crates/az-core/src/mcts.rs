@@ -80,6 +80,8 @@
 //! looked at for a long time, a forced win included. The Gumbel search looks
 //! at every root move it was allowed to consider.
 
+use std::collections::VecDeque;
+
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
 
@@ -185,6 +187,10 @@ pub enum Status {
 struct Edge<G: Game> {
     mv: G::Move,
     logit: f32,
+    /// Under PUCT, this move's share of `softmax(logits / temperature)` over
+    /// its node's legal moves; set once when the node is expanded, since
+    /// every step down the tree reads it. Zero and unread otherwise.
+    prior: f32,
     child: u32,
     visits: u32,
     /// Simulations that passed through this edge and are waiting for the
@@ -260,6 +266,10 @@ pub struct Search<G: Game> {
     /// leaf already waiting. They stay counted in flight until the batch
     /// comes back, so the simulations after them go elsewhere.
     phantoms: Vec<Vec<(u32, usize)>>,
+    /// Batched driving under PUCT only: batches handed out before the newest
+    /// one whose results have not come back, oldest first, each with its
+    /// flights and its phantoms. See [`Search::prepare_batch`].
+    waiting: VecDeque<(Vec<Flight>, Vec<Vec<(u32, usize)>>)>,
     /// Batched driving only: visits each contender still has to start in the
     /// current phase, in `contenders` order.
     left: Vec<u32>,
@@ -312,6 +322,7 @@ impl<G: Game> Search<G> {
             finished: false,
             flights: Vec::new(),
             phantoms: Vec::new(),
+            waiting: VecDeque::new(),
             left: Vec::new(),
             left_ready: false,
         };
@@ -518,10 +529,31 @@ impl<G: Game> Search<G> {
     ///
     /// Use either this with [`Search::apply_batch`], or [`Search::prepare`]
     /// with [`Search::apply`], for the whole of one search -- not both.
+    ///
+    /// Under PUCT a batch may be asked for while earlier ones are still out,
+    /// so the tree can be walked while the network works. The new batch
+    /// counts every leaf still out as a visit in flight, as it does its own.
+    /// [`Search::batch_positions`] is then the newest batch and
+    /// [`Search::apply_batch`] takes results oldest batch first. Zero then
+    /// means only that nothing can start before a result comes back; the
+    /// search is done when zero comes back with nothing out
+    /// ([`Search::is_complete`]). The halving search hands out one batch at a
+    /// time: its phases wait on results.
     pub fn prepare_batch(&mut self, max: usize, per_contender: usize) -> usize {
-        debug_assert!(self.flights.is_empty(), "apply_batch the last batch first");
         if self.finished || max == 0 {
             return 0;
+        }
+        if !self.flights.is_empty() || !self.waiting.is_empty() {
+            debug_assert!(self.cfg.puct.is_some(), "apply_batch the last batch first");
+            // The root's own evaluation has to be in before anything starts.
+            if self.cfg.puct.is_none() || !self.nodes[0].expanded {
+                return 0;
+            }
+            if !self.flights.is_empty() {
+                let batch = (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms));
+                self.waiting.push_back(batch);
+            }
+            return self.prepare_batch_puct(max);
         }
         if !self.nodes[0].expanded {
             if self.nodes[0].terminal.is_some() {
@@ -645,10 +677,21 @@ impl<G: Game> Search<G> {
             }
         }
         if self.flights.is_empty() {
-            // Out of budget, or the root is settled. A collision needs a
-            // leaf in flight, so there is nothing to take back.
-            debug_assert!(self.phantoms.is_empty());
-            self.finished = true;
+            if self.waiting.is_empty() {
+                // Out of budget, or the root is settled. A collision needs a
+                // leaf in flight, so there is nothing to take back.
+                debug_assert!(self.phantoms.is_empty());
+                self.finished = true;
+            } else {
+                // Every simulation ran into a leaf of a batch still out, or
+                // the budget is spent. No batch goes out to carry these
+                // paths, so they are taken back now.
+                for path in std::mem::take(&mut self.phantoms) {
+                    for (n, e) in path {
+                        self.nodes[n as usize].edges[e].inflight -= 1;
+                    }
+                }
+            }
         }
         self.flights.len()
     }
@@ -682,11 +725,15 @@ impl<G: Game> Search<G> {
 
     /// Feed back the evaluations for [`Search::batch_positions`]: `logits`
     /// holds one full policy vector per position, `values` one value each,
-    /// from that position's mover perspective.
+    /// from that position's mover perspective. With several batches out,
+    /// these are the results of the oldest.
     pub fn apply_batch(&mut self, logits: &[f32], values: &[f32]) {
-        debug_assert_eq!(values.len(), self.flights.len());
-        debug_assert_eq!(logits.len(), self.flights.len() * G::POLICY_LEN);
-        let flights = std::mem::take(&mut self.flights);
+        let (flights, phantoms) = match self.waiting.pop_front() {
+            Some(batch) => batch,
+            None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
+        };
+        debug_assert_eq!(values.len(), flights.len());
+        debug_assert_eq!(logits.len(), flights.len() * G::POLICY_LEN);
         for (k, flight) in flights.into_iter().enumerate() {
             let row = &logits[k * G::POLICY_LEN..(k + 1) * G::POLICY_LEN];
             self.expand_node(flight.node, row, values[k]);
@@ -703,11 +750,16 @@ impl<G: Game> Search<G> {
             self.path = flight.path;
             self.backup(flight.node, values[k]);
         }
-        for path in std::mem::take(&mut self.phantoms) {
+        for path in phantoms {
             for (n, e) in path {
                 self.nodes[n as usize].edges[e].inflight -= 1;
             }
         }
+    }
+
+    /// How many batches are out: handed out and not yet applied.
+    pub fn batches_out(&self) -> usize {
+        self.waiting.len() + usize::from(!self.flights.is_empty())
     }
 
     /// Feed back an evaluation for [`Search::pending`].
@@ -750,6 +802,7 @@ impl<G: Game> Search<G> {
             .map(|&mv| Edge {
                 mv,
                 logit: logits[node.pos.policy_index(mv)],
+                prior: 0.0,
                 child: NO_CHILD,
                 visits: 0,
                 inflight: 0,
@@ -758,6 +811,12 @@ impl<G: Game> Search<G> {
             })
             .collect();
         self.nodes[idx as usize].edges = edges;
+        if let Some(p) = self.cfg.puct {
+            let priors = self.tempered_priors(idx, p.policy_temperature);
+            for (e, prior) in self.nodes[idx as usize].edges.iter_mut().zip(priors) {
+                e.prior = prior;
+            }
+        }
     }
 
     fn create_child(&mut self, node: u32, edge: usize) -> u32 {
@@ -1022,14 +1081,13 @@ impl<G: Game> Search<G> {
     fn select_puct(&self, node: u32) -> usize {
         let p = self.cfg.puct.expect("PUCT selection without its constants");
         let n = &self.nodes[node as usize];
-        let priors = self.tempered_priors(node, p.policy_temperature);
 
         let (mut visits, mut value_sum, mut tried) = (0u32, 0.0f32, 0.0f32);
-        for (e, &prior) in n.edges.iter().zip(&priors) {
+        for e in &n.edges {
             if e.visits > 0 {
                 visits += e.visits;
                 value_sum += e.value_sum;
-                tried += prior;
+                tried += e.prior;
             }
         }
         // This node's value for its mover: its own evaluation and every
@@ -1041,12 +1099,12 @@ impl<G: Game> Search<G> {
 
         let mut best = 0;
         let mut best_score = f32::NEG_INFINITY;
-        for (i, (e, &prior)) in n.edges.iter().zip(&priors).enumerate() {
+        for (i, e) in n.edges.iter().enumerate() {
             let q = match e.proven {
                 Some(o) => o.value(),
                 None => e.q().unwrap_or(untried),
             };
-            let score = q + explore * prior / (1.0 + (e.visits + e.inflight) as f32);
+            let score = q + explore * e.prior / (1.0 + (e.visits + e.inflight) as f32);
             if score > best_score {
                 best_score = score;
                 best = i;
@@ -2105,6 +2163,127 @@ mod tests {
                 break;
             }
             pos.play(moves[rng.below(moves.len())]);
+        }
+    }
+
+    /// Drive a PUCT search with up to `depth` batches out at once: a batch
+    /// is asked for before the oldest one's results are fed back, as an
+    /// engine does that walks the tree while the network works. Returns the
+    /// search and the size of every batch.
+    fn run_overlapped<G: Game>(
+        root: G,
+        cfg: Config,
+        max: usize,
+        depth: usize,
+        eval: impl Fn(&G) -> (Vec<f32>, f32),
+    ) -> (Search<G>, Vec<usize>) {
+        let mut rng = Rng::new(0);
+        let mut s = Search::new(root, cfg, &mut rng);
+        let mut out: VecDeque<(Vec<f32>, Vec<f32>)> = VecDeque::new();
+        let mut sizes = Vec::new();
+        loop {
+            let n = if out.len() < depth { s.prepare_batch(max, 1) } else { 0 };
+            if n > 0 {
+                sizes.push(n);
+                let (mut logits, mut values) = (Vec::new(), Vec::new());
+                for pos in s.batch_positions() {
+                    let (l, v) = eval(pos);
+                    logits.extend(l);
+                    values.push(v);
+                }
+                assert_eq!(values.len(), n);
+                out.push_back((logits, values));
+                assert_eq!(s.batches_out(), out.len());
+                if out.len() < depth {
+                    continue;
+                }
+            }
+            let Some((logits, values)) = out.pop_front() else {
+                break;
+            };
+            s.apply_batch(&logits, &values);
+        }
+        assert!(s.is_complete());
+        (s, sizes)
+    }
+
+    /// Asking for a batch while others are out must keep every count right:
+    /// the whole budget spent, nothing left marked as waiting, and the root's
+    /// visits adding up.
+    #[test]
+    fn overlapped_puct_batches_keep_the_books() {
+        use crate::chess::ChessPos;
+        let mut rng = Rng::new(5);
+        let mut pos = ChessPos::new();
+        let mut moves = Vec::new();
+        for ply in 0..24 {
+            if ply % 6 == 0 {
+                for (sims, max, depth) in [(64u32, 8usize, 2usize), (800, 32, 2), (800, 128, 2), (800, 16, 4)] {
+                    let (s, sizes) = run_overlapped(pos.clone(), puct(sims), max, depth, hashed_eval);
+                    assert_eq!(s.simulations(), sims, "sims {sims} max {max} depth {depth}");
+                    assert!(sizes.iter().all(|&n| n <= max));
+                    assert!(
+                        s.nodes.iter().all(|n| n.edges.iter().all(|e| e.inflight == 0)),
+                        "a simulation is still marked as waiting"
+                    );
+                    assert!(s.phantoms.is_empty() && s.flights.is_empty() && s.waiting.is_empty());
+                    let visits: u32 = s.nodes[0].edges.iter().map(|e| e.visits).sum();
+                    assert_eq!(visits, sims);
+                }
+            }
+            if pos.expand(&mut moves).is_some() {
+                break;
+            }
+            pos.play(moves[rng.below(moves.len())]);
+        }
+    }
+
+    /// One batch out at a time through the overlapping driver is the plain
+    /// batched search, to the last bit.
+    #[test]
+    fn overlap_of_one_is_the_batched_search() {
+        use crate::chess::ChessPos;
+        for max in [1usize, 8, 64] {
+            let plain = run_batched(ChessPos::new(), puct(500), 0, max, hashed_eval).0;
+            let (s, _) = run_overlapped(ChessPos::new(), puct(500), max, 1, hashed_eval);
+            assert_eq!(outcome_of(&s), outcome_of(&plain), "max {max}");
+        }
+    }
+
+    /// Nothing starts before the root's own evaluation is in, and the halving
+    /// search never has two batches out.
+    #[test]
+    fn a_second_batch_waits_for_the_root() {
+        use crate::chess::ChessPos;
+        let mut rng = Rng::new(0);
+        let mut s = Search::new(ChessPos::new(), puct(100), &mut rng);
+        assert_eq!(s.prepare_batch(8, 1), 1);
+        assert_eq!(s.prepare_batch(8, 1), 0);
+        assert!(!s.is_complete());
+        assert_eq!(s.batches_out(), 1);
+        let (logits, value) = flat_eval(&ChessPos::new());
+        s.apply_batch(&logits, &[value]);
+        // Twenty moves at the root: eight leaves go out, and eight more can.
+        assert_eq!(s.prepare_batch(8, 1), 8);
+        assert_eq!(s.prepare_batch(8, 1), 8, "a second batch may start under PUCT");
+        assert_eq!(s.batches_out(), 2);
+        // Four moves are left; the third batch takes them and no more, since
+        // everything else it reaches is a leaf already out.
+        assert_eq!(s.prepare_batch(8, 1), 4);
+        assert_eq!(s.prepare_batch(8, 1), 0);
+        assert!(!s.is_complete());
+        assert!(s.phantoms.is_empty(), "paths with no batch to carry them were not taken back");
+    }
+
+    /// Overlapped batches still find a forced win and still refuse to be
+    /// talked out of it.
+    #[test]
+    fn overlapped_puct_takes_a_win() {
+        let pos = Connect4::from_moves(&[3, 0, 3, 1, 3, 2]).unwrap();
+        for (max, depth) in [(8usize, 2usize), (32, 2), (8, 4)] {
+            let (s, _) = run_overlapped(pos, puct(400), max, depth, flat_eval);
+            assert_eq!(s.result().0, 3, "max {max} depth {depth} missed the winning move");
+            assert_eq!(s.proven(), Some(Outcome::Win));
         }
     }
 

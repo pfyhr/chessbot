@@ -95,11 +95,15 @@ def main():
     ap.add_argument("--leaves", default="8,32,128,256")
     ap.add_argument("--inference", default="auto", choices=["auto", "eager", "graphs"])
     ap.add_argument("--precision", default="fp16", choices=["fp32", "fp16", "bf16"])
+    ap.add_argument("--overlap", action="store_true",
+                    help="walk the tree for the next call while the card works on this one")
+    ap.add_argument("--compile", action="store_true", help="torch.compile the graphed network")
     a = ap.parse_args()
 
     engine = Engine(a.run, a.blocks, a.channels, a.device, lc0_net=a.lc0_net)
     engine.root_noise = False
-    engine.inference, engine.precision = a.inference, a.precision
+    engine.inference, engine.precision, engine.overlap = a.inference, a.precision, a.overlap
+    engine.compile = a.compile
     widths = [int(x) for x in a.leaves.split(",")]
     engine.leaves = max(widths)
     planes, h, w = cc.OBS_SHAPE
@@ -110,7 +114,7 @@ def main():
         for b in sorted({padded_size(x) for x in range(1, max(widths) + 1)}):
             engine.evaluate(np.zeros((b, planes, h, w), np.float32))
     print(json.dumps(dict(device=a.device, nodes=a.nodes, positions=len(POSITIONS),
-                          inference=path)), flush=True)
+                          inference=path, overlap=a.overlap, compile=a.compile)), flush=True)
     for search in a.searches.split(","):
         for leaves in widths:
             print(json.dumps(profile(engine, search, leaves, a.nodes)), flush=True)

@@ -14,7 +14,9 @@ This is the self-play fast path (`pipeline.GraphForward`) shaped for one tree:
   is one replay and not a launch per layer from Python;
 - bit-packed planes going up and only the legal moves' logits coming down
   (`ChessSearch.next_batch_packed`), through pinned buffers, with one wait
-  per call.
+  per call;
+- `launch` and `collect`, so the engine can walk the tree for the next call
+  while the card works on this one.
 
 The legal-move gather sits inside the graph. A graph needs fixed shapes, so
 every row is gathered `WIDTH` wide and the caller reads the columns it asked
@@ -27,6 +29,7 @@ from __future__ import annotations
 import bisect
 import contextlib
 import copy
+import importlib
 
 import numpy as np
 import torch
@@ -75,7 +78,7 @@ class PlayForward:
     """
 
     def __init__(self, net: nn.Module, device: str, sizes, precision: str = "fp16",
-                 channels_last: bool = True, fold: bool = True):
+                 channels_last: bool = True, fold: bool = True, compile_: bool = False):
         if not device.startswith("cuda"):
             raise ValueError(f"CUDA graphs need a CUDA device, not {device!r}")
         c, h, w = cc.OBS_SHAPE
@@ -91,6 +94,15 @@ class PlayForward:
         # algorithms frees it.
         self.net = net
         self.sizes = sorted(set(sizes))
+        if compile_:
+            # Fuses runs of small element-wise layers into one kernel each.
+            # Every batch size is compiled separately, in the warm-up below,
+            # and past its limit of recompilations (8) the compiler quietly
+            # runs the rest uncompiled: make room for every size.
+            cfg = importlib.import_module("torch._dynamo.config")
+            name = "recompile_limit" if hasattr(cfg, "recompile_limit") else "cache_size_limit"
+            setattr(cfg, name, max(getattr(cfg, name), len(self.sizes) + 4))
+            net = torch.compile(net, dynamic=False)
         self.cap = cap = self.sizes[-1]
         # Fixed shapes from here on, so let cuDNN time its algorithms once.
         torch.backends.cudnn.benchmark = True
@@ -106,12 +118,18 @@ class PlayForward:
             compact = logits.gather(1, legal.long()).float()
             return torch.cat([compact, wdl_to_scalar(wdl.float()).unsqueeze(1)], 1)
 
-        # Pinned host buffers: a copy from one can be queued without waiting,
-        # and the copy back is then the only wait in a call.
-        self.h_bits = torch.zeros(cap, c, dtype=torch.int64).pin_memory()
-        self.h_scale = torch.zeros(cap, c, dtype=torch.float32).pin_memory()
-        self.h_legal = torch.zeros(cap, WIDTH, dtype=torch.int32).pin_memory()
-        self.h_out = torch.zeros(cap, WIDTH + 1, dtype=torch.float32).pin_memory()
+        # Pinned host buffers: a copy to or from one can be queued without
+        # waiting. Two sets, taken in turn, so that a second call can be
+        # launched while the first is still on the card (`launch`, `collect`).
+        self.host = [
+            (torch.zeros(cap, c, dtype=torch.int64).pin_memory(),
+             torch.zeros(cap, c, dtype=torch.float32).pin_memory(),
+             torch.zeros(cap, WIDTH, dtype=torch.int32).pin_memory(),
+             torch.zeros(cap, WIDTH + 1, dtype=torch.float32).pin_memory())
+            for _ in range(2)
+        ]
+        self.busy = [False, False]
+        self.turn = 0
 
         self.graphs = {}
         with torch.cuda.device(torch.device(device)):
@@ -135,20 +153,45 @@ class PlayForward:
     def size_for(self, n: int) -> int:
         return self.sizes[bisect.bisect_left(self.sizes, n)]
 
-    def __call__(self, bits: np.ndarray, scale: np.ndarray, legal: np.ndarray):
+    def launch(self, bits: np.ndarray, scale: np.ndarray, legal: np.ndarray):
+        """Queue a call on the card and return at once with a ticket for
+        `collect`.
+
+        Everything is queued on one stream, so calls run in the order they
+        were launched and a graph's buffers are never written while it runs.
+        At most two calls may be out: each holds one set of host buffers
+        until it is collected.
+        """
         n, width = legal.shape
+        k = self.turn
+        if self.busy[k]:
+            raise RuntimeError("two calls are out already; collect the older one first")
+        self.busy[k], self.turn = True, 1 - k
+        h_bits, h_scale, h_legal, h_out = self.host[k]
         graph, d_bits, d_scale, d_legal, d_out = self.graphs[self.size_for(n)]
-        self.h_bits[:n].copy_(torch.from_numpy(bits.view(np.int64)))
-        self.h_scale[:n].copy_(torch.from_numpy(scale))
-        self.h_legal[:n, :width].copy_(torch.from_numpy(legal))
-        d_bits[:n].copy_(self.h_bits[:n], non_blocking=True)
-        d_scale[:n].copy_(self.h_scale[:n], non_blocking=True)
-        d_legal[:n].copy_(self.h_legal[:n], non_blocking=True)
+        h_bits[:n].copy_(torch.from_numpy(bits.view(np.int64)))
+        h_scale[:n].copy_(torch.from_numpy(scale))
+        h_legal[:n, :width].copy_(torch.from_numpy(legal))
+        d_bits[:n].copy_(h_bits[:n], non_blocking=True)
+        d_scale[:n].copy_(h_scale[:n], non_blocking=True)
+        d_legal[:n].copy_(h_legal[:n], non_blocking=True)
         graph.replay()
-        self.h_out[:n].copy_(d_out[:n])  # waits for the graph
-        out = self.h_out[:n].numpy()
-        # Copies: the pinned buffer is overwritten by the next call.
+        h_out[:n].copy_(d_out[:n], non_blocking=True)
+        done = torch.cuda.Event()
+        done.record()
+        return k, n, width, done
+
+    def collect(self, ticket):
+        """Wait for a launched call: the legal logits and the values."""
+        k, n, width, done = ticket
+        done.synchronize()
+        self.busy[k] = False
+        out = self.host[k][3][:n].numpy()
+        # Copies: the pinned buffer is overwritten by a later call.
         return out[:, :width].copy(), out[:, WIDTH].copy()
+
+    def __call__(self, bits: np.ndarray, scale: np.ndarray, legal: np.ndarray):
+        return self.collect(self.launch(bits, scale, legal))
 
     def dense(self, obs: np.ndarray, legal: np.ndarray):
         """The same call from float planes, for checking against the eager net.

@@ -199,3 +199,97 @@ def test_the_engine_plays_through_the_graphs(tmp_path):
     eng.inference = "eager"
     assert eng.forward() is None
     assert eng.run_search(200)[3] == 200
+
+
+def drive_overlapped(s, net):
+    """Answer a packed search with one batch always out before the next is
+    asked for, as the engine does with `Overlap` on. Returns the batch count."""
+    out, batches = [], 0
+    while True:
+        batch = s.next_batch_packed()
+        if batch is not None:
+            bits, scale, legal = batch
+            planes = unpack_obs(
+                torch.from_numpy(bits.view(np.int64)), torch.from_numpy(scale), cc.OBS_SHAPE
+            )
+            with torch.no_grad():
+                logits, wdl = net(planes)
+            compact = logits.gather(1, torch.from_numpy(legal).long())
+            out.append((np.ascontiguousarray(compact.numpy()),
+                        wdl_to_scalar(wdl).numpy().astype(np.float32)))
+            batches += 1
+            assert s.batches_out() == len(out)
+        if not out:
+            return batches
+        if batch is None or len(out) == 2:
+            s.submit_packed(*out.pop(0))
+
+
+def test_a_batch_can_go_out_while_another_is(tmp_path):
+    net = small_net()
+    for fen in FENS:
+        s = search(fen, 16, True)
+        batches = drive_overlapped(s, net)
+        assert s.simulations() == [200]
+        assert s.batches_out() == 0
+        assert s.moves()[0] in cc.Position.from_fen(fen).legal_moves()
+        assert batches < 100
+
+
+def test_only_puct_with_several_leaves_overlaps():
+    for leaves, puct in [(1, True), (16, False)]:
+        s = search(FENS[0], leaves, puct)
+        assert s.next_batch_packed() is not None  # the root
+        assert s.next_batch_packed() is None      # and nothing more until it is answered
+        assert s.batches_out() == 1
+
+
+def test_submit_packed_needs_a_batch_out():
+    s = search(FENS[0], 16, True)
+    with pytest.raises(ValueError):
+        s.submit_packed(np.zeros((1, 20), np.float32), np.zeros(1, np.float32))
+
+
+@cuda
+def test_two_calls_can_be_on_the_card():
+    net = small_net().to("cuda")
+    fwd = PlayForward(net, "cuda", [4, 16], precision="fp32")
+    obs, legal, _ = real_batch(16)
+    want_a, want_b = fwd.dense(obs[:3], legal[:3]), fwd.dense(obs[3:], legal[3:])
+    for _ in range(50):  # the two sets of host buffers take turns
+        a = fwd.launch(*packed_of(obs[:3], legal[:3]))
+        b = fwd.launch(*packed_of(obs[3:], legal[3:]))
+        with pytest.raises(RuntimeError):
+            fwd.launch(*packed_of(obs[:3], legal[:3]))
+        got_a, got_b = fwd.collect(a), fwd.collect(b)
+        assert np.array_equal(got_a[0], want_a[0]) and np.array_equal(got_a[1], want_a[1])
+        assert np.array_equal(got_b[0], want_b[0]) and np.array_equal(got_b[1], want_b[1])
+
+
+def packed_of(obs, legal):
+    n, c = obs.shape[:2]
+    flat = obs.reshape(n, c, -1)
+    weights = np.uint64(1) << np.arange(flat.shape[2], dtype=np.uint64)
+    bits = ((flat != 0).astype(np.uint64) * weights).sum(axis=2, dtype=np.uint64)
+    return bits, flat.max(axis=2).astype(np.float32), legal
+
+
+@cuda
+def test_the_engine_overlaps_its_calls(tmp_path):
+    from chessbot import uci
+    from chessbot.net import save_checkpoint
+
+    save_checkpoint(tmp_path / "gen1.pt", small_net())
+    eng = uci.Engine(tmp_path, 2, 16, "cuda")
+    eng.root_noise, eng.search, eng.leaves, eng.overlap = False, "puct", 16, True
+    move, _, _, done, _ = eng.run_search(1000)
+    assert done == 1000 and move in cc.Position().legal_moves()
+    assert eng.last["rows"] >= 1000
+    # A deadline that has passed cuts the search with a call on the card.
+    eng.now = lambda t=iter(range(10**6)): next(t) * 1.0
+    eng.pending_input = lambda: []
+    move, _, _, done, _ = eng.run_search(100000, deadline=50.0)
+    assert eng.last["cut"] == "clock" and 0 < done < 100000
+    assert move in cc.Position().legal_moves()
+    eng.now = __import__("time").perf_counter
+    assert eng.run_search(500)[3] == 500  # and the next search starts clean
