@@ -103,7 +103,8 @@ to an absolute 0.002. No fault in the engine was found.
 
 ## What this does not show
 
-- **One box, one session, 100 games.** The gate reading is 23 % ± 6 or so.
+- **One box, one session, 100 games.** The gate reading is 23 %, and by its error
+  somewhere between 18 and 28 %.
 - **Lc0 at its defaults.** Its thread count and batch size were not tuned for the box
   either way.
 - **One clock.** 5+0.05 only.
