@@ -1,0 +1,5 @@
+DATA convert again, one tar, one worker, replay checked, box otherwise idle: [1/1] {'games': 49926, 'skipped': 2076, 'positions': 5479209} 68s | 68.4 s wall
+DATA download, 8 streams for 60 s: 714045302 bytes in 60.0 s from 8 streams
+DATA download, 16 streams for 60 s: 1295642349 bytes in 60.0 s from 16 streams
+power limit, default: 500.00 W, 600.00 W
+overlay          40G   11G   30G  26% /

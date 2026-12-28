@@ -1,0 +1,13 @@
+FAST 6x96 pools=2 (1024 games in flight a pool, 1024 games a generation): steady state: mean batch 1,024 per pool call, 259,772 evals per wall second | GPU busy, median 61 %
+RAM used GB: 2 of 30
+FAST 6x96 pools=4 (1024 games in flight a pool, 1024 games a generation): steady state: mean batch 1,024 per pool call, 355,797 evals per wall second | GPU busy, median 83 %
+RAM used GB: 2 of 30
+FAST 6x96 pools=8 (1024 games in flight a pool, 1024 games a generation): steady state: mean batch 1,024 per pool call, 468,841 evals per wall second | GPU busy, median 91 %
+RAM used GB: 2 of 30
+tar on disk: 1169571840 runs/dl/training-run1-test80-20250219-2017.tar
+tar on disk: 610398208 runs/dl/training-run1-test80-20250321-0417.tar
+tar on disk: 624291840 runs/dl/training-run1-test80-20250416-1917.tar
+tar on disk: 609677312 runs/dl/training-run1-test80-20250725-0517.tar
+FAST 6x96 pools=12 (1024 games in flight a pool, 1020 games a generation): steady state: mean batch 1,024 per pool call, 494,637 evals per wall second | GPU busy, median 92 %
+FAST 10x128 pools=2 (1024 games in flight a pool, 1020 games a generation): steady state: mean batch 1,024 per pool call, 195,965 evals per wall second | GPU busy, median 0 %
+FAST 10x128 pools=6 (1024 games in flight a pool, 1020 games a generation): steady state: mean batch 1,024 per pool call, 280,734 evals per wall second | GPU busy, median 96 %

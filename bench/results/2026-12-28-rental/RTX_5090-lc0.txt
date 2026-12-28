@@ -1,0 +1,27 @@
+debconf: delaying package configuration, since apt-utils is not installed
+Note: switching to 'fd71a2d921b689c5f479d3227c3806c8e272d9c5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[261/263] Generating cuda fp32 code with a custom command
+[262/263] Generating cuda fp16 code with a custom command
+[263/263] Linking target lc0
+LC0 default: 2219497 nodes, 759321 nodes/s
+LC0 default: 1661578 nodes, 637841 nodes/s
+LC0 default: 2282485 nodes, 1118317 nodes/s
+LC0 threads 4, minibatch 512: 2206991 nodes, 750421 nodes/s
+LC0 threads 4, minibatch 512: 2043219 nodes, 811123 nodes/s
+LC0 threads 4, minibatch 512: 2249294 nodes, 1103135 nodes/s

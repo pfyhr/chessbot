@@ -1,0 +1,4 @@
+FAST 6x96 pools=1: steady state: mean batch 1,024 per pool call, 89,761 evals per wall second | GPU busy, median 51 %
+FAST 6x96 pools=2: steady state: mean batch 512 per pool call, 78,749 evals per wall second | GPU busy, median 65 %
+FAST 6x96 pools=4: steady state: mean batch 256 per pool call, 108,580 evals per wall second | GPU busy, median 80 %
+FAST 6x96 pools=6: steady state: mean batch 171 per pool call, 86,360 evals per wall second | GPU busy, median 90 %

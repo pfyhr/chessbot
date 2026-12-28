@@ -1,0 +1,21 @@
+FAST 6x96 pools=1: steady state: mean batch 1,024 per pool call, 241,249 evals per wall second | GPU busy, median 44 %
+FAST 6x96 pools=2:  | GPU busy, median 61 %
+bash: line 4:  4423 Killed                  timeout 1200 .venv/bin/python bench/generation_profile.py --device cuda --stream --bridge packed --graphs --compile --channels-last --precision bf16 --blocks ${size%x*} --channels ${size#*x} --pools $p --concurrency $((1024 * p)) --games $((games * p)) --sims 32 --considered 32 --steps 20 > /tmp/sp.txt 2>&1
+--- no result, last lines:
+torch 2.14.1+cu130  device=cuda  net=6x96 (10.99M params)  compile=True
+precision: bf16  ->  matmul.allow_tf32=True cudnn.allow_tf32=True  autocast=torch.bfloat16
+gpu: NVIDIA GeForce RTX 5090  sm_120  31 GiB
+bash: line 4:  4523 Killed                  timeout 1200 .venv/bin/python bench/generation_profile.py --device cuda --stream --bridge packed --graphs --compile --channels-last --precision bf16 --blocks ${size%x*} --channels ${size#*x} --pools $p --concurrency $((1024 * p)) --games $((games * p)) --sims 32 --considered 32 --steps 20 > /tmp/sp.txt 2>&1
+FAST 6x96 pools=4:  | GPU busy, median 82 %
+--- no result, last lines:
+torch 2.14.1+cu130  device=cuda  net=6x96 (10.99M params)  compile=True
+precision: bf16  ->  matmul.allow_tf32=True cudnn.allow_tf32=True  autocast=torch.bfloat16
+gpu: NVIDIA GeForce RTX 5090  sm_120  31 GiB
+bash: line 4:  4623 Killed                  timeout 1200 .venv/bin/python bench/generation_profile.py --device cuda --stream --bridge packed --graphs --compile --channels-last --precision bf16 --blocks ${size%x*} --channels ${size#*x} --pools $p --concurrency $((1024 * p)) --games $((games * p)) --sims 32 --considered 32 --steps 20 > /tmp/sp.txt 2>&1
+FAST 6x96 pools=8:  | GPU busy, median 90 %
+--- no result, last lines:
+torch 2.14.1+cu130  device=cuda  net=6x96 (10.99M params)  compile=True
+precision: bf16  ->  matmul.allow_tf32=True cudnn.allow_tf32=True  autocast=torch.bfloat16
+gpu: NVIDIA GeForce RTX 5090  sm_120  31 GiB
+FAST 15x192 pools=2: steady state: mean batch 1,024 per pool call, 109,273 evals per wall second | GPU busy, median 0 %
+FAST 15x192 pools=6: steady state: mean batch 1,024 per pool call, 109,132 evals per wall second | GPU busy, median 98 %

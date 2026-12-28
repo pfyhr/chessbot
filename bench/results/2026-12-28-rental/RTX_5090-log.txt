@@ -1,0 +1,65 @@
+== 07:12:17 offer: 50134982 142841 0.401 RTX_5090 32 SouthKorea,KR 551 16.0 AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 07:12:18 instance 68480705
+== 07:13:12 egress
+egress: 3 Mbps (39 MB in 90s)
+== 07:14:46 egress below 5 Mbps
+== 07:14:46 turning this box away and trying another offer
+== 07:14:53 destroyed instance 68480705
+== 07:14:54 offer: 56982002 143999 0.401 RTX_5090 32 SouthKorea,KR 558 16.0 AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 07:14:55 instance 68481091
+== 07:30:58 instance 68481091 did not come up
+== 07:30:58 turning this box away and trying another offer
+== 07:31:05 destroyed instance 68481091
+== 07:31:06 offer: 45668985 144951 0.401 RTX_5090 32 SouthKorea,KR 439 16.0 AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 07:31:07 instance 68483078
+== 07:33:05 egress
+egress: 4 Mbps (40 MB in 80s)
+== 07:34:30 egress below 5 Mbps
+== 07:34:30 turning this box away and trying another offer
+== 07:34:37 destroyed instance 68483078
+== 07:34:38 offer: 44173659 143328 0.401 RTX_5090 32 SouthKorea,KR 398 16.0 AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores cpu)
+== 07:34:39 instance 68483561
+== 07:37:57 egress
+egress: 10 Mbps (40 MB in 32s)
+== 07:38:34 up: HOST:PORT
+NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04
+Model name: AMD Ryzen 7 7800X3D 8-Core Processor
+16 threads, 30 GB RAM
+== 07:38:39 shipping source and one shard
+432M	/root/chessbot/runs/shard
+== 07:48:22 building
+torch 2.14.1+cu130 cuda 13.0 NVIDIA GeForce RTX 5090 policy 4672
+== 07:48:50 tree speed (CPU, one thread)
+{"cpu": "AMD Ryzen 7 7800X3D 8-Core Processor", "threads": 16, "selfplay_evals_per_s": 665971, "search_evals_per_s": 453887}
+== 07:49:19 supervised throughput, residual nets
+rows: 19
+== 07:52:40 supervised throughput, transformers
+rows: 14
+== 07:56:31 self-play, the fast path
+== 07:56:35 first run stopped; the fixed script takes over
+== 07:56:40 attached to instance 68483561 at HOST:PORT
+processes on the card: 0
+== 07:56:56 self-play, the fast path
+FAST 6x96 pools=1: steady state: mean batch 1,024 per pool call, 241,249 evals per wall second | GPU busy, median 44 %
+FAST 6x96 pools=2:  | GPU busy, median 61 %
+--- no result, last lines:
+FAST 6x96 pools=4:  | GPU busy, median 82 %
+--- no result, last lines:
+FAST 6x96 pools=8:  | GPU busy, median 90 %
+--- no result, last lines:
+FAST 15x192 pools=2: steady state: mean batch 1,024 per pool call, 109,273 evals per wall second | GPU busy, median 0 %
+FAST 15x192 pools=6: steady state: mean batch 1,024 per pool call, 109,132 evals per wall second | GPU busy, median 98 %
+== 08:09:23 play engine: shipping ~/repos/chessbot-clock and ~/repos/chessbot/runs/mA/A2
+  Caused by: Cargo build finished with "exit status: 101": `env -u CARGO -u MATURIN_PEP517_METADATA_DIR -u MATURIN_PEP517_RESULT_FILE PYO3_BUILD_EXTENSION_MODULE="1" PYO3_ENVIRONMENT_SIGNATURE="cpython-3.12-64bit" PYO3_PYTHON="/root/engine/.venv/bin/python" PYTHON_SYS_EXECUTABLE="/root/engine/.venv/bin/python" "cargo" "rustc" "--profile" "release" "--features" "extension-module" "--message-format" "json-render-diagnostics" "--manifest-path" "/root/engine/crates/az-py/Cargo.toml" "--lib" "--crate-type" "cdylib"`
+Traceback (most recent call last):
+  File "/root/engine/bench/search_profile.py", line 24, in <module>
+    import chessbot_core as cc
+ModuleNotFoundError: No module named 'chessbot_core'
+== 08:12:43 Lc0 on the box
+LC0 default: 2219497 nodes, 759321 nodes/s
+LC0 default: 1661578 nodes, 637841 nodes/s
+LC0 default: 2282485 nodes, 1118317 nodes/s
+LC0 threads 4, minibatch 512: 2206991 nodes, 750421 nodes/s
+LC0 threads 4, minibatch 512: 2043219 nodes, 811123 nodes/s
+LC0 threads 4, minibatch 512: 2249294 nodes, 1103135 nodes/s
+== 08:15:14 Lc0 data: download and conversion

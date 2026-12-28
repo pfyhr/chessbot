@@ -1,0 +1,19 @@
+{"kind": "sampler", "batch": 1024, "pos_per_s": 120461}
+{"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "eager", "pos_per_s": 24667, "peak_gib": 1.08, "params_m": 11.0}
+{"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "bf16", "pos_per_s": 43256, "peak_gib": 0.68, "params_m": 11.0}
+{"kind": "gpu", "net": "6x96", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 60389, "peak_gib": 0.62, "params_m": 11.0}
+{"kind": "gpu", "net": "6x96", "batch": 4096, "mode": "eager", "pos_per_s": 21866, "peak_gib": 5.17, "params_m": 11.0}
+{"kind": "gpu", "net": "6x96", "batch": 4096, "mode": "bf16", "pos_per_s": 48658, "peak_gib": 2.16, "params_m": 11.0}
+{"kind": "gpu", "net": "6x96", "batch": 4096, "mode": "compile+bf16", "pos_per_s": 68157, "peak_gib": 1.9, "params_m": 11.0}
+{"kind": "gpu", "net": "10x128", "batch": 1024, "mode": "eager", "pos_per_s": 11709, "peak_gib": 1.99, "params_m": 13.1}
+{"kind": "gpu", "net": "10x128", "batch": 1024, "mode": "bf16", "pos_per_s": 21894, "peak_gib": 1.16, "params_m": 13.1}
+{"kind": "gpu", "net": "10x128", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 30878, "peak_gib": 1.01, "params_m": 13.1}
+{"kind": "gpu", "net": "10x128", "batch": 4096, "mode": "eager", "pos_per_s": 13217, "peak_gib": 7.29, "params_m": 13.1}
+{"kind": "gpu", "net": "10x128", "batch": 4096, "mode": "bf16", "pos_per_s": 24229, "peak_gib": 3.95, "params_m": 13.1}
+{"kind": "gpu", "net": "10x128", "batch": 4096, "mode": "compile+bf16", "pos_per_s": 34659, "peak_gib": 3.35, "params_m": 13.1}
+{"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "eager", "pos_per_s": 4137, "peak_gib": 4.09, "params_m": 20.4}
+{"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "bf16", "pos_per_s": 7319, "peak_gib": 2.29, "params_m": 20.4}
+{"kind": "gpu", "net": "15x192", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 10839, "peak_gib": 1.94, "params_m": 20.4}
+{"kind": "gpu", "net": "15x192", "batch": 4096, "mode": "eager", "pos_per_s": 4229, "peak_gib": 15.51, "params_m": 20.4}
+{"kind": "gpu", "net": "15x192", "batch": 4096, "mode": "bf16", "pos_per_s": 7670, "peak_gib": 8.09, "params_m": 20.4}
+{"kind": "gpu", "net": "15x192", "batch": 4096, "mode": "compile+bf16", "pos_per_s": 9574, "peak_gib": 6.76, "params_m": 20.4}

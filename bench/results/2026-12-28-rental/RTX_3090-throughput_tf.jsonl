@@ -1,0 +1,18 @@
+{"kind": "gpu", "net": "t256x10", "batch": 256, "mode": "bf16", "pos_per_s": 8309, "peak_gib": 1.18, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 256, "mode": "compile+bf16", "pos_per_s": 10663, "peak_gib": 1.16, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 1024, "mode": "bf16", "pos_per_s": 9424, "peak_gib": 4.45, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 12325, "peak_gib": 4.38, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 4096, "mode": "bf16", "pos_per_s": 9975, "peak_gib": 17.54, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 4096, "mode": "compile+bf16", "pos_per_s": 12687, "peak_gib": 17.28, "params_m": 5.0}
+{"kind": "gpu", "net": "t512x15", "batch": 256, "mode": "bf16", "pos_per_s": 2377, "peak_gib": 3.68, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 256, "mode": "compile+bf16", "pos_per_s": 2844, "peak_gib": 3.68, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "bf16", "pos_per_s": 2577, "peak_gib": 13.2, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 3100, "peak_gib": 13.18, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 4096, "mode": "bf16", "oom": true}
+{"kind": "gpu", "net": "t512x15", "batch": 4096, "mode": "compile+bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 256, "mode": "bf16", "pos_per_s": 866, "peak_gib": 8.22, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 256, "mode": "compile+bf16", "pos_per_s": 962, "peak_gib": 8.21, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 1024, "mode": "bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 1024, "mode": "compile+bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 4096, "mode": "bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 4096, "mode": "compile+bf16", "oom": true}

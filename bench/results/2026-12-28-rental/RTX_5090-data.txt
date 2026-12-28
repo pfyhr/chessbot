@@ -1,0 +1,6 @@
+DATA listing: 3187 tars from 2025
+DATA download, one stream: 1169571840 bytes in 575.646850 s
+DATA download, three streams: 2457405440 bytes in 484.7 s
+DATA convert, one tar, one worker, replay checked: [1/1] {'games': 49926, 'skipped': 2076, 'positions': 5479209} 70s | 70.2 s wall | tar bytes 1169571840 | shard bytes 745167310
+DATA convert, one tar, one worker, unchecked: [1/1] {'games': 49926, 'skipped': 2076, 'positions': 5479209} 64s | 64.3 s wall | tar bytes 1169571840 | shard bytes 745167310
+DATA convert, four tars, four workers, replay checked: [4/4] {'games': 154303, 'skipped': 6299, 'positions': 17025991} 69s | 69.3 s wall | tar bytes 3626977280 | shard bytes 2310258596

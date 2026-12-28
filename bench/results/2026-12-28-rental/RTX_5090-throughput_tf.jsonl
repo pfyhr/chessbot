@@ -1,0 +1,18 @@
+{"kind": "gpu", "net": "t256x10", "batch": 256, "mode": "bf16", "pos_per_s": 25554, "peak_gib": 1.23, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 256, "mode": "compile+bf16", "pos_per_s": 35059, "peak_gib": 1.26, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 1024, "mode": "bf16", "pos_per_s": 26026, "peak_gib": 4.54, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 36240, "peak_gib": 4.47, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 4096, "mode": "bf16", "pos_per_s": 25138, "peak_gib": 17.59, "params_m": 5.0}
+{"kind": "gpu", "net": "t256x10", "batch": 4096, "mode": "compile+bf16", "pos_per_s": 33421, "peak_gib": 17.33, "params_m": 5.0}
+{"kind": "gpu", "net": "t512x15", "batch": 256, "mode": "bf16", "pos_per_s": 7539, "peak_gib": 3.73, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 256, "mode": "compile+bf16", "pos_per_s": 9058, "peak_gib": 3.73, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "bf16", "pos_per_s": 7127, "peak_gib": 13.25, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 9004, "peak_gib": 13.23, "params_m": 28.0}
+{"kind": "gpu", "net": "t512x15", "batch": 4096, "mode": "bf16", "oom": true}
+{"kind": "gpu", "net": "t512x15", "batch": 4096, "mode": "compile+bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 256, "mode": "bf16", "pos_per_s": 2619, "peak_gib": 8.26, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 256, "mode": "compile+bf16", "pos_per_s": 2954, "peak_gib": 8.26, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 1024, "mode": "bf16", "pos_per_s": 2631, "peak_gib": 27.25, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 1024, "mode": "compile+bf16", "pos_per_s": 3056, "peak_gib": 27.23, "params_m": 110.8}
+{"kind": "gpu", "net": "t1024x15", "batch": 4096, "mode": "bf16", "oom": true}
+{"kind": "gpu", "net": "t1024x15", "batch": 4096, "mode": "compile+bf16", "oom": true}
