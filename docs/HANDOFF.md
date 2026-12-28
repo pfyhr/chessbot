@@ -47,15 +47,25 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   (`2026-12-28-rental/README.md`): a rented 3090, transformer shapes, self-play on the
   fast path, the play engine's node rate against Lc0's, and Lc0 data download and
   conversion, all measured; rent a 5090 under a desktop CPU.
-- 2026-12-28: PUCT (`Search=puct`, branch `puct-play`) closes the search gap to Lc0 at
-  equal nodes; the plan's "Where we stand" has the numbers and the new order of work.
-  Branches without a PR: `search-params`, `lc0-net-probe`, `puct-play` (stacked),
-  `head-bench`, `efficiency-plan`.
+- 2026-12-28: PUCT (`Search=puct`) closes the search gap to Lc0 at equal nodes, and the
+  play engine on CUDA is three to four times faster (+223 ± 67 Elo at 5+0.05 on a
+  rented 5090). Against Lc0 on that box we still score 5 %. The plan's "Where we stand"
+  has the numbers and the order of work. Open PRs, stacked, to merge in order: #7
+  `search-params`, #8 `lc0-net-probe`, #9 `puct-play`, #10 `play-inference`, #11
+  `puct-default`. Branches without a PR: `head-bench`, `efficiency-plan`.
+- Still running when the session ended: on mercury, PUCT's exploration constant (2.5
+  against 1.745) and call widths at small budgets (32 against 8 leaves at 3200 nodes,
+  16 against 8 at 800), logged in the session's `curve.log`; their rows belong in
+  `bench/results/2026-12-28-gap-to-lc0/README.md` on `puct-play`, which says so. On
+  saturn, the sweep of the halving search's constants (defaults best so far).
+- Next engine steps, none started: TensorRT as the CUDA default and its wrapper trimmed;
+  an Lc0 net through the fast path, so a clock match against Lc0 measures the engine
+  alone; the tree kept between moves and an evaluation cache; the tree off one thread.
 - Hourly Vast price snapshots run on saturn until 2027-01-04
   (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
-- Next: Phase 0 of the plan (ceiling check on a rented 5090, engine gap against Lc0,
-  larger book, gauntlet), then the engine items E1-E3. The scaling study comes after.
+- Not started from Phase 0: the larger book and the gauntlet script (M1, M2). The
+  240-line book limits a noise-off match to about ±30 Elo.
 
 ## Gotchas learned the hard way
 
