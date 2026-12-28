@@ -88,19 +88,42 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   gain; state its price and target and ask first. Vast spend that day: $1.50 + $0.92
   of a $3 allowance for engine measurements; the next rental is a new ask.
 - Open PRs, to merge in number order: #7 to #11 as before, #12 `lc0-fast-path`, #13
-  `net-diagnosis` (on #12), #14 `eval-cache` (on #11). Still to open: `gauntlet` (when
-  the pool is committed) and then `gate-match`.
+  `net-diagnosis` (on #12), #14 `eval-cache` (on #11), #15 `gauntlet` (on #11), #16
+  `gate-match` (on #12, #14, #15).
+- **The pool is played and committed** (2026-12-29, `gauntlet`, `bench/gauntlet/`):
+  sf19@250 -670, lc0@50 -480, sf19@1000 -297, lc0@200 -247, lc0@800 0, lc0@3200 +207,
+  sf19@4000 +207, sf19@16000 +547. One number does not fit every pairing: a step in
+  nodes reads up to 100 Elo larger inside one engine than across engines
+  (`bench/gauntlet/README.md`), so compare nets by their rating against the whole pool.
+  warm-A2's ratings at 800, 200 and 3,200 nodes were playing that night (session
+  scratchpad `cache/rate.sh`, log `cache/rate.log`); their files land in
+  `bench/gauntlet/runs/` and `ratings.tsv` and are to be committed on `gauntlet`.
+- **`lc0-tensorrt`** (`~/repos/chessbot-gate`, on `gate-match`, pushed, no PR yet
+  because none of it has run on a card): an Lc0 net through TensorRT
+  (`play_forward.Cut`: the translation sits in the two small graphs either side of
+  the engine), the packed planes unpacked by bytes (`pipeline.unpack_obs`, exact,
+  1.4 to 1.8 times faster on MPS), and `bench/tree_cost.py` with
+  `bench/results/2026-12-29-tree-cost.md`. This is the tree to ship to the next box.
+- The tree itself has no cheap win: 1.4 to 1.5 µs a node on the 7800X3D with Python,
+  a third of it the walk down the tree, 6 % allocation. Per thread that is where Lc0
+  is; Lc0 runs two search threads.
+- On saturn the halving search's sweep read +89 ± 41 for 16 root actions against 32
+  at 400 nodes (warm-A2). That is the search self-play uses; 64 was still playing.
 - Stockfish at fixed nodes is far above our net: warm-A2 under PUCT at 800 nodes scored
   10 % against Stockfish 19 at 4,000 nodes, 5 % at 16,000 and 2.5 % at 64,000 (20 games
   each), and beat it 4-0 at 1,000.
-- Next engine steps, not started, all needing a card: TensorRT for an Lc0 net (its
-  translation split around the engine; its call is 0.86 ms at 128 leaves where our
-  net's is 0.55); TensorRT as the CUDA default and its wrapper trimmed; the tree off
-  the thread that waits for the card; `MAX_TIMED_SIMS` (500,000) raised, since a 3 s
-  move reaches it with the cache on. Then the gate match again
-  (`bench/results/2026-12-28-clock-gate/box/` has the scripts; `rent_bench.sh` with
-  `PARTS="engine lc0 hold" ENGINE=~/repos/chessbot-gate`, and `MINEGRESS=1` when only
-  logs come back).
+- **The next card session** (a new rental ask), in this order, with the tree on
+  `lc0-tensorrt`: install TensorRT and run `tests/test_play_forward.py` (four TensorRT
+  tests for an Lc0 net have never run); `bench/search_profile.py --lc0-net ...
+  --inference tensorrt --cache 1000000` against `--inference graphs` for the call's
+  cost with the byte unpack; then at 5+0.05 with Lc0's net: TensorRT at 128 leaves,
+  and TensorRT with `Overlap` at 64 (the same number in flight, fresher statistics;
+  it lost with the slower call); the better one plays the 100-game gate match. Still
+  open after that: less PyTorch around the engine (the two graphs added 0.08 to 0.12
+  ms a call for our net), and `MAX_TIMED_SIMS` (500,000), which a 3 s move reaches
+  with the cache on. Scripts: `bench/results/2026-12-28-clock-gate/box/`;
+  `rent_bench.sh` with `PARTS="engine lc0 hold" ENGINE=~/repos/chessbot-gate`, and
+  `MINEGRESS=1` when only logs come back.
 - **Why our net loses to Lc0's of the same size** (`net-diagnosis`, stacked on
   `lc0-fast-path`; `bench/results/2026-12-28-value-off-the-game-line.md`): on held-out
   Lc0 positions ours is the better net (policy cross-entropy 2.073 against 2.168, value
