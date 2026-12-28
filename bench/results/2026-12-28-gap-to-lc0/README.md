@@ -148,8 +148,14 @@ larger budgets and at a clock on a 5090 are with the engine work on `play-infere
 at 3200 nodes, 16 against 8 at 800.
 
 PUCT's constants are Lc0's, tuned for Lc0's nets. Two of them against the defaults with
-our net at 800 nodes are running (stream K): policy temperature 1.0, and an exploration
-constant of 2.5.
+our net at 800 nodes:
+
+| changed | score | Elo |
+|---|---:|---:|
+| policy temperature 1.0 (default 1.359) | 49.0 % | -7 ± 52 |
+| exploration constant 2.5 (default 1.745) | 44.5 % | -38 ± 61 |
+
+Both are within the error of level and neither reads above it, so the defaults stay.
 
 ## What PUCT is here
 
