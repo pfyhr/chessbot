@@ -32,3 +32,5 @@
 2026-12-28 14:03:26 A2_puct_3200_l256_vs_l32: Elo: -155.54 +/- 54.73, nElo: -223.26 +/- 68.10 | Games: 100, Wins: 15, Losses: 57, Draws: 28, Points: 29.0 (29.00 %) | on time: 0
 2026-12-28 16:02:54 A2_puct_800_ptemp1_vs_default: Elo: -6.95 +/- 52.24, nElo: -9.13 +/- 68.10 | Games: 100, Wins: 31, Losses: 33, Draws: 36, Points: 49.0 (49.00 %) | on time: 0
 2026-12-28 18:18:36 A2_puct_800_cpuct2.5_vs_default: Elo: -38.37 +/- 60.96, nElo: -43.67 +/- 68.10 | Games: 100, Wins: 28, Losses: 39, Draws: 33, Points: 44.5 (44.50 %) | on time: 0
+2026-12-28 20:20:35 A2_puct_3200_l32_vs_l8: Elo: -70.44 +/- 34.88, nElo: -141.84 +/- 68.10 | Games: 100, Wins: 19, Losses: 39, Draws: 42, Points: 40.0 (40.00 %) | on time: 0
+2026-12-28 21:34:48 A2_puct_800_l16_vs_l8: Elo: -13.90 +/- 46.37, nElo: -20.56 +/- 68.10 | Games: 100, Wins: 37, Losses: 41, Draws: 22, Points: 48.0 (48.00 %) | on time: 0

@@ -135,17 +135,21 @@ into one network call:
 
 | nodes | leaves a call | against | score | Elo |
 |---:|---:|---:|---:|---:|
+| 800 | 16 | 8 | 48.0 % | -14 ± 46 |
 | 800 | 32 | 8 | 42.5 % | -53 ± 47 |
+| 3200 | 32 | 8 | 40.0 % | -70 ± 35 |
 | 3200 | 128 | 32 | 37.0 % | -92 ± 44 |
 | 3200 | 256 | 32 | 29.0 % | -156 ± 55 |
 
 A call's leaves are chosen before any of their results is known, so a wide call spends
 part of the budget on lines an earlier result would have turned it away from. Four
 times the width cost 50 to 90 Elo here, and a doubling of nodes is worth 115 to 140, so
-a wider call pays only where it buys clearly more than its share of speed. Matches at
-larger budgets and at a clock on a 5090 are with the engine work on `play-inference`
-(`bench/results/2026-12-28-play-on-cuda/`). Running on mercury (stream L): 32 against 8
-at 3200 nodes, 16 against 8 at 800.
+a wider call pays only where it buys clearly more than its share of speed. The cost
+does not go away at narrow calls: 32 leaves against 8 at 3200 nodes is 1 % of the
+budget against a quarter of that and still costs 70 Elo. Twice the width at 800 nodes
+(16 against 8) is within the error of nothing. Matches at larger budgets and at a clock
+on a 5090 are with the engine work on `play-inference`
+(`bench/results/2026-12-28-play-on-cuda/`).
 
 PUCT's constants are Lc0's, tuned for Lc0's nets. Two of them against the defaults with
 our net at 800 nodes:
