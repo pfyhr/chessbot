@@ -1,0 +1,145 @@
+Indexing opening suite...
+Started game 1 of 60 (trt-l128 vs graphs-l128)
+Finished game 1 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 2 of 60 (graphs-l128 vs trt-l128)
+Finished game 2 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 3 of 60 (trt-l128 vs graphs-l128)
+Finished game 3 (trt-l128 vs graphs-l128): 0-1 {Black mates}
+Started game 4 of 60 (graphs-l128 vs trt-l128)
+Finished game 4 (graphs-l128 vs trt-l128): 0-1 {Black mates}
+Started game 5 of 60 (trt-l128 vs graphs-l128)
+Finished game 5 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 6 of 60 (graphs-l128 vs trt-l128)
+Finished game 6 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 7 of 60 (trt-l128 vs graphs-l128)
+Finished game 7 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 8 of 60 (graphs-l128 vs trt-l128)
+Finished game 8 (graphs-l128 vs trt-l128): 1-0 {White mates}
+Started game 9 of 60 (trt-l128 vs graphs-l128)
+Finished game 9 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 60 (graphs-l128 vs trt-l128)
+Finished game 10 (graphs-l128 vs trt-l128): 0-1 {Black mates}
+Started game 11 of 60 (trt-l128 vs graphs-l128)
+Finished game 11 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 60 (graphs-l128 vs trt-l128)
+Finished game 12 (graphs-l128 vs trt-l128): 0-1 {Black mates}
+Started game 13 of 60 (trt-l128 vs graphs-l128)
+Finished game 13 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 14 of 60 (graphs-l128 vs trt-l128)
+Finished game 14 (graphs-l128 vs trt-l128): 1-0 {White mates}
+Started game 15 of 60 (trt-l128 vs graphs-l128)
+Finished game 15 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 16 of 60 (graphs-l128 vs trt-l128)
+Finished game 16 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 60 (trt-l128 vs graphs-l128)
+Finished game 17 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 18 of 60 (graphs-l128 vs trt-l128)
+Finished game 18 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 60 (trt-l128 vs graphs-l128)
+Finished game 19 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 60 (graphs-l128 vs trt-l128)
+Finished game 20 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of trt-l128 vs graphs-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 70.44 +/- 75.72, nElo: 148.15 +/- 152.27
+LOS: 97.17 %, DrawRatio: 40.00 %, PairsRatio: 5.00
+Games: 20, Wins: 7, Losses: 3, Draws: 10, Points: 12.0 (60.00 %)
+Ptnml(0-2): [0, 1, 4, 5, 0], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 21 of 60 (trt-l128 vs graphs-l128)
+Finished game 21 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 22 of 60 (graphs-l128 vs trt-l128)
+Finished game 22 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 23 of 60 (trt-l128 vs graphs-l128)
+Finished game 23 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 24 of 60 (graphs-l128 vs trt-l128)
+Finished game 24 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 25 of 60 (trt-l128 vs graphs-l128)
+Finished game 25 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 26 of 60 (graphs-l128 vs trt-l128)
+Finished game 26 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 60 (trt-l128 vs graphs-l128)
+Finished game 27 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 28 of 60 (graphs-l128 vs trt-l128)
+Finished game 28 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 29 of 60 (trt-l128 vs graphs-l128)
+Finished game 29 (trt-l128 vs graphs-l128): 0-1 {Black mates}
+Started game 30 of 60 (graphs-l128 vs trt-l128)
+Finished game 30 (graphs-l128 vs trt-l128): 1-0 {White mates}
+Started game 31 of 60 (trt-l128 vs graphs-l128)
+Finished game 31 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 60 (graphs-l128 vs trt-l128)
+Finished game 32 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 60 (trt-l128 vs graphs-l128)
+Finished game 33 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 60 (graphs-l128 vs trt-l128)
+Finished game 34 (graphs-l128 vs trt-l128): 0-1 {Black mates}
+Started game 35 of 60 (trt-l128 vs graphs-l128)
+Finished game 35 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 60 (graphs-l128 vs trt-l128)
+Finished game 36 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 37 of 60 (trt-l128 vs graphs-l128)
+Finished game 37 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 60 (graphs-l128 vs trt-l128)
+Finished game 38 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 39 of 60 (trt-l128 vs graphs-l128)
+Finished game 39 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 40 of 60 (graphs-l128 vs trt-l128)
+Finished game 40 (graphs-l128 vs trt-l128): 1-0 {White mates}
+--------------------------------------------------
+Results of trt-l128 vs graphs-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 61.43 +/- 62.96, nElo: 108.55 +/- 107.67
+LOS: 97.59 %, DrawRatio: 40.00 %, PairsRatio: 5.00
+Games: 40, Wins: 13, Losses: 6, Draws: 21, Points: 23.5 (58.75 %)
+Ptnml(0-2): [1, 1, 8, 10, 0], WL/DD Ratio: 0.60
+--------------------------------------------------
+Started game 41 of 60 (trt-l128 vs graphs-l128)
+Finished game 41 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 42 of 60 (graphs-l128 vs trt-l128)
+Finished game 42 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 60 (trt-l128 vs graphs-l128)
+Finished game 43 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 44 of 60 (graphs-l128 vs trt-l128)
+Finished game 44 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 60 (trt-l128 vs graphs-l128)
+Finished game 45 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by stalemate}
+Started game 46 of 60 (graphs-l128 vs trt-l128)
+Finished game 46 (graphs-l128 vs trt-l128): 0-1 {Black mates}
+Started game 47 of 60 (trt-l128 vs graphs-l128)
+Finished game 47 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by fifty moves rule}
+Started game 48 of 60 (graphs-l128 vs trt-l128)
+Finished game 48 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 60 (trt-l128 vs graphs-l128)
+Finished game 49 (trt-l128 vs graphs-l128): 1-0 {White mates}
+Started game 50 of 60 (graphs-l128 vs trt-l128)
+Finished game 50 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 51 of 60 (trt-l128 vs graphs-l128)
+Finished game 51 (trt-l128 vs graphs-l128): 0-1 {Black mates}
+Started game 52 of 60 (graphs-l128 vs trt-l128)
+Finished game 52 (graphs-l128 vs trt-l128): 1-0 {White mates}
+Started game 53 of 60 (trt-l128 vs graphs-l128)
+Finished game 53 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 60 (graphs-l128 vs trt-l128)
+Finished game 54 (graphs-l128 vs trt-l128): 1-0 {White mates}
+Started game 55 of 60 (trt-l128 vs graphs-l128)
+Finished game 55 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 60 (graphs-l128 vs trt-l128)
+Finished game 56 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 57 of 60 (trt-l128 vs graphs-l128)
+Finished game 57 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 60 (graphs-l128 vs trt-l128)
+Finished game 58 (graphs-l128 vs trt-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 59 of 60 (trt-l128 vs graphs-l128)
+Finished game 59 (trt-l128 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 60 (graphs-l128 vs trt-l128)
+Finished game 60 (graphs-l128 vs trt-l128): 1-0 {White mates}
+--------------------------------------------------
+Results of trt-l128 vs graphs-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 34.86 +/- 55.21, nElo: 56.36 +/- 87.91
+LOS: 89.55 %, DrawRatio: 40.00 %, PairsRatio: 2.60
+Games: 60, Wins: 16, Losses: 10, Draws: 34, Points: 33.0 (55.00 %)
+Ptnml(0-2): [2, 3, 12, 13, 0], WL/DD Ratio: 0.33
+--------------------------------------------------
+Finished match
+Total Time: 00:14:47 (hours:minutes:seconds)
+

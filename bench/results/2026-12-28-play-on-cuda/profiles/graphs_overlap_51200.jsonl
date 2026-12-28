@@ -1,0 +1,12 @@
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "graphs fp16", "overlap": true, "compile": false}
+{"search": "puct", "leaves": 32, "nodes_per_s": 78502, "per_call": 31.4, "ms_per_call": 0.349, "net_share": 0.874, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 64, "nodes_per_s": 137373, "per_call": 61.3, "ms_per_call": 0.36, "net_share": 0.806, "tree_us_per_node": 1.4}
+{"search": "puct", "leaves": 128, "nodes_per_s": 220309, "per_call": 119.3, "ms_per_call": 0.382, "net_share": 0.705, "tree_us_per_node": 1.3}
+{"search": "puct", "leaves": 256, "nodes_per_s": 288770, "per_call": 216.3, "ms_per_call": 0.456, "net_share": 0.609, "tree_us_per_node": 1.4}
+{"search": "puct", "leaves": 384, "nodes_per_s": 315817, "per_call": 271.6, "ms_per_call": 0.488, "net_share": 0.568, "tree_us_per_node": 1.4}
+{"search": "puct", "leaves": 512, "nodes_per_s": 333059, "per_call": 275.3, "ms_per_call": 0.419, "net_share": 0.507, "tree_us_per_node": 1.5}
+{"network_alone": 1, "pos_per_s": 2915, "ms_per_call": 0.343}
+{"network_alone": 8, "pos_per_s": 23004, "ms_per_call": 0.348}
+{"network_alone": 32, "pos_per_s": 75313, "ms_per_call": 0.425}
+{"network_alone": 128, "pos_per_s": 221095, "ms_per_call": 0.579}
+{"network_alone": 256, "pos_per_s": 303057, "ms_per_call": 0.845}

@@ -1,0 +1,6 @@
+LC0 default: 2233414 nodes, 767760 nodes/s
+LC0 default: 1678834 nodes, 651468 nodes/s
+LC0 default: 2338459 nodes, 1144620 nodes/s
+LC0 threads 4, minibatch 512: 2185075 nodes, 742970 nodes/s
+LC0 threads 4, minibatch 512: 2009542 nodes, 808668 nodes/s
+LC0 threads 4, minibatch 512: 2094032 nodes, 1026486 nodes/s

@@ -1,0 +1,11 @@
+{"net": "gen1.pt", "arch": {"blocks": 6, "channels": 96, "policy_head": "fc", "trunk": "res", "policy_bottleneck": 32}, "tensorrt": "11.5.0.63", "torch": "2.14.1+cu130"}
+[12/28/2026-14:48:07] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+{"batch": 1, "tensorrt_ms": 0.1423, "graphs_ms": 0.3194, "build_s": 2.3, "layers": 51, "max_logit_diff": 3.8207, "max_wdl_diff": 4.288}
+[12/28/2026-14:48:10] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+{"batch": 8, "tensorrt_ms": 0.1645, "graphs_ms": 0.3341, "build_s": 2.4, "layers": 52, "max_logit_diff": 18.2253, "max_wdl_diff": 24.8467}
+[12/28/2026-14:48:12] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+{"batch": 32, "tensorrt_ms": 0.166, "graphs_ms": 0.4115, "build_s": 2.3, "layers": 52, "max_logit_diff": 29.3707, "max_wdl_diff": 34.4682}
+[12/28/2026-14:48:15] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+{"batch": 128, "tensorrt_ms": 0.2409, "graphs_ms": 0.5728, "build_s": 2.4, "layers": 52, "max_logit_diff": 31.3682, "max_wdl_diff": 151.9435}
+[12/28/2026-14:48:18] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+{"batch": 256, "tensorrt_ms": 0.3354, "graphs_ms": 0.8247, "build_s": 2.4, "layers": 56, "max_logit_diff": 32.698, "max_wdl_diff": 76.7087}

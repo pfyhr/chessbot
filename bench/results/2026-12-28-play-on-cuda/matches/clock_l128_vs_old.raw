@@ -1,0 +1,145 @@
+Indexing opening suite...
+Started game 1 of 60 (new-l128 vs old-eager-l128)
+Finished game 1 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 2 of 60 (old-eager-l128 vs new-l128)
+Finished game 2 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 3 of 60 (new-l128 vs old-eager-l128)
+Finished game 3 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 4 of 60 (old-eager-l128 vs new-l128)
+Finished game 4 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 5 of 60 (new-l128 vs old-eager-l128)
+Finished game 5 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 6 of 60 (old-eager-l128 vs new-l128)
+Finished game 6 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 7 of 60 (new-l128 vs old-eager-l128)
+Finished game 7 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 8 of 60 (old-eager-l128 vs new-l128)
+Finished game 8 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 9 of 60 (new-l128 vs old-eager-l128)
+Finished game 9 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 10 of 60 (old-eager-l128 vs new-l128)
+Finished game 10 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 11 of 60 (new-l128 vs old-eager-l128)
+Finished game 11 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 12 of 60 (old-eager-l128 vs new-l128)
+Finished game 12 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 60 (new-l128 vs old-eager-l128)
+Finished game 13 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 14 of 60 (old-eager-l128 vs new-l128)
+Finished game 14 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 15 of 60 (new-l128 vs old-eager-l128)
+Finished game 15 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 16 of 60 (old-eager-l128 vs new-l128)
+Finished game 16 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 17 of 60 (new-l128 vs old-eager-l128)
+Finished game 17 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 18 of 60 (old-eager-l128 vs new-l128)
+Finished game 18 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 19 of 60 (new-l128 vs old-eager-l128)
+Finished game 19 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 20 of 60 (old-eager-l128 vs new-l128)
+Finished game 20 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of new-l128 vs old-eager-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 338.04 +/- 141.31, nElo: 737.02 +/- 152.27
+LOS: 100.00 %, DrawRatio: 0.00 %, PairsRatio: inf
+Games: 20, Wins: 15, Losses: 0, Draws: 5, Points: 17.5 (87.50 %)
+Ptnml(0-2): [0, 0, 0, 5, 5], WL/DD Ratio: -nan
+--------------------------------------------------
+Started game 21 of 60 (new-l128 vs old-eager-l128)
+Finished game 21 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 22 of 60 (old-eager-l128 vs new-l128)
+Finished game 22 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 23 of 60 (new-l128 vs old-eager-l128)
+Finished game 23 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 24 of 60 (old-eager-l128 vs new-l128)
+Finished game 24 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 25 of 60 (new-l128 vs old-eager-l128)
+Finished game 25 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 60 (old-eager-l128 vs new-l128)
+Finished game 26 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 27 of 60 (new-l128 vs old-eager-l128)
+Finished game 27 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 28 of 60 (old-eager-l128 vs new-l128)
+Finished game 28 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by stalemate}
+Started game 29 of 60 (new-l128 vs old-eager-l128)
+Finished game 29 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 60 (old-eager-l128 vs new-l128)
+Finished game 30 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 60 (new-l128 vs old-eager-l128)
+Finished game 31 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 60 (old-eager-l128 vs new-l128)
+Finished game 32 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 33 of 60 (new-l128 vs old-eager-l128)
+Finished game 33 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 60 (old-eager-l128 vs new-l128)
+Finished game 34 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 35 of 60 (new-l128 vs old-eager-l128)
+Finished game 35 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 36 of 60 (old-eager-l128 vs new-l128)
+Finished game 36 (old-eager-l128 vs new-l128): 1-0 {White mates}
+Started game 37 of 60 (new-l128 vs old-eager-l128)
+Finished game 37 (new-l128 vs old-eager-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 60 (old-eager-l128 vs new-l128)
+Finished game 38 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 39 of 60 (new-l128 vs old-eager-l128)
+Finished game 39 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 40 of 60 (old-eager-l128 vs new-l128)
+Finished game 40 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+--------------------------------------------------
+Results of new-l128 vs old-eager-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 254.73 +/- 80.84, nElo: 493.33 +/- 107.67
+LOS: 100.00 %, DrawRatio: 10.00 %, PairsRatio: inf
+Games: 40, Wins: 26, Losses: 1, Draws: 13, Points: 32.5 (81.25 %)
+Ptnml(0-2): [0, 0, 2, 11, 7], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 41 of 60 (new-l128 vs old-eager-l128)
+Finished game 41 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 42 of 60 (old-eager-l128 vs new-l128)
+Finished game 42 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 43 of 60 (new-l128 vs old-eager-l128)
+Finished game 43 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 44 of 60 (old-eager-l128 vs new-l128)
+Finished game 44 (old-eager-l128 vs new-l128): 1-0 {White mates}
+Started game 45 of 60 (new-l128 vs old-eager-l128)
+Finished game 45 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 46 of 60 (old-eager-l128 vs new-l128)
+Finished game 46 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 60 (new-l128 vs old-eager-l128)
+Finished game 47 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 48 of 60 (old-eager-l128 vs new-l128)
+Finished game 48 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 60 (new-l128 vs old-eager-l128)
+Finished game 49 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 50 of 60 (old-eager-l128 vs new-l128)
+Finished game 50 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 51 of 60 (new-l128 vs old-eager-l128)
+Finished game 51 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 52 of 60 (old-eager-l128 vs new-l128)
+Finished game 52 (old-eager-l128 vs new-l128): 1-0 {White mates}
+Started game 53 of 60 (new-l128 vs old-eager-l128)
+Finished game 53 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 54 of 60 (old-eager-l128 vs new-l128)
+Finished game 54 (old-eager-l128 vs new-l128): 1-0 {White mates}
+Started game 55 of 60 (new-l128 vs old-eager-l128)
+Finished game 55 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 56 of 60 (old-eager-l128 vs new-l128)
+Finished game 56 (old-eager-l128 vs new-l128): 1-0 {White mates}
+Started game 57 of 60 (new-l128 vs old-eager-l128)
+Finished game 57 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 58 of 60 (old-eager-l128 vs new-l128)
+Finished game 58 (old-eager-l128 vs new-l128): 0-1 {Black mates}
+Started game 59 of 60 (new-l128 vs old-eager-l128)
+Finished game 59 (new-l128 vs old-eager-l128): 1-0 {White mates}
+Started game 60 of 60 (old-eager-l128 vs new-l128)
+Finished game 60 (old-eager-l128 vs new-l128): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of new-l128 vs old-eager-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 223.26 +/- 67.37, nElo: 387.77 +/- 87.91
+LOS: 100.00 %, DrawRatio: 20.00 %, PairsRatio: inf
+Games: 60, Wins: 39, Losses: 5, Draws: 16, Points: 47.0 (78.33 %)
+Ptnml(0-2): [0, 0, 6, 14, 10], WL/DD Ratio: 5.00
+--------------------------------------------------
+Finished match
+Total Time: 00:12:34 (hours:minutes:seconds)
+
