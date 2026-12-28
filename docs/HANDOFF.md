@@ -53,19 +53,48 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   has the numbers and the order of work. Open PRs, stacked, to merge in order: #7
   `search-params`, #8 `lc0-net-probe`, #9 `puct-play`, #10 `play-inference`, #11
   `puct-default`. Branches without a PR: `head-bench`, `efficiency-plan`.
-- Still running when the session ended: on mercury, PUCT's exploration constant (2.5
-  against 1.745) and call widths at small budgets (32 against 8 leaves at 3200 nodes,
-  16 against 8 at 800), logged in the session's `curve.log`; their rows belong in
+- PUCT's constants are settled for now: policy temperature 1.0 read -7 ± 52 and an
+  exploration constant of 2.5 read -38 ± 61 against Lc0's defaults (800 nodes, on
+  `puct-play`). Still running on the evening of 2026-12-28: call widths at small
+  budgets (32 against 8 leaves at 3200 nodes, 16 against 8 at 800), logged in the
+  session's `curve.log`; their rows belong in
   `bench/results/2026-12-28-gap-to-lc0/README.md` on `puct-play`, which says so. On
   saturn, the sweep of the halving search's constants (defaults best so far).
-- Next engine steps, none started: TensorRT as the CUDA default and its wrapper trimmed;
-  an Lc0 net through the fast path, so a clock match against Lc0 measures the engine
-  alone; the tree kept between moves and an evaluation cache; the tree off one thread.
+- Evening of 2026-12-28, three branches off `puct-default`, each in its own worktree:
+  - `gauntlet` (`~/repos/chessbot-clock`): M1 and M2. `bench/openings-8moves-4000.epd`
+    is a seeded sample of `8moves_v3.pgn` from official-stockfish/books (CC0), made by
+    `bench/make_book.py`. `bench/gauntlet.sh pool` plays a round robin among eight
+    frozen opponents (Lc0 96x8 at 50, 200, 800, 3200 nodes; Stockfish 19 at 250, 1000,
+    4000, 16000) and `bench/gauntlet.sh rate <run> <gen> [nodes]` rates a net against
+    them with one fit (`bench/gauntlet_fit.py`, zero at `lc0-96x8@800`). The pool's
+    round robin was started that evening (about 6 hours on mercury) and writes
+    `bench/gauntlet/pool.tsv`; it resumes where it stopped if run again. Owed: commit
+    the pool, rate warm-A2 at 800 nodes and then at 200 and 3200 (M3), write it up,
+    open the PR.
+  - `lc0-fast-path` (PR #12, `~/repos/chessbot-lc0fast` when checked out): an Lc0 net
+    through the CUDA graphs (`lc0_net.Lc0Module`). Its two CUDA tests have not run.
+  - `eval-cache` (`~/repos/chessbot-lc0fast`): evaluations kept by position between
+    searches (`mcts::EvalCache`, option `NNCacheSize`). warm-A2 playing itself on
+    mercury: 43 % of simulations from the cache at 800 nodes a move, 58 % at 3,200,
+    searches in about half the time. Matches of cache on against off (800 nodes, then
+    10+0.1) were queued behind the call-width stream; log in the session scratchpad
+    `cache/matches.log`. Owed: their rows, a results file, the PR.
+- Stockfish at fixed nodes is far above our net: warm-A2 under PUCT at 800 nodes scored
+  10 % against Stockfish 19 at 4,000 nodes, 5 % at 16,000 and 2.5 % at 64,000 (20 games
+  each), and beat it 4-0 at 1,000.
+- Next engine steps, not started: TensorRT as the CUDA default and its wrapper trimmed;
+  TensorRT for an Lc0 net (its translation split around the engine); the tree off one
+  thread. All three need a card. Then the clock match of our engine with Lc0's net
+  against Lc0, which is what PR #12 is for.
+- The value-mix test (N0): six shards of the Lc0 store (20M positions) and the
+  validation shard are on mercury in `~/repos/chessbot/runs/lc0-data/`. The script for
+  three arms (mix 0, 0.25, 0.5; 20,000 steps each from warm-A2) is in the session
+  scratchpad, `n0/train.sh`; not started, mercury was full.
 - Hourly Vast price snapshots run on saturn until 2027-01-04
   (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
-- Not started from Phase 0: the larger book and the gauntlet script (M1, M2). The
-  240-line book limits a noise-off match to about ±30 Elo.
+- The old 240-line book (`bench/openings-4ply.epd`) limits a noise-off match to about
+  ±30 Elo; new matches use the 4,000-line one on `gauntlet`.
 
 ## Gotchas learned the hard way
 
@@ -115,3 +144,16 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   `libchessbot_core.dylib` to `python/chessbot_core/_core.cpython-312-darwin.so`.
 - `rent_bench.sh`'s `hold` part keeps a box for work by hand until
   `<results>/release` exists; the watchdog still destroys it after `MAXMIN` minutes.
+- **Speed on mercury's GPU depends on what else uses it.** The same 800-node search
+  took 860 ms on a quiet machine and 365-430 ms while another match kept the GPU busy
+  (it clocks down when idle). Two engine builds timed minutes apart looked 1.8x
+  different and were not. Time both in turn, several times, under the same load, or
+  count network calls instead.
+- A fresh worktree runs the tests only after it is given the built extension
+  (`python/chessbot_core/_core*.so`), the `dump` binary (`target/release/dump`, used by
+  `test_encoding_vs_python_chess.py`), and for the eight end-to-end tests in
+  `test_uci.py` a launcher at `.venv/bin/chess-uci` and a checkpoint under `runs/`.
+  Without them those tests error or skip, which reads like a pass.
+- A wide network call makes a repeated search differ from the first: with the cache
+  warm, leaves that were chosen blind the first time are chosen with answers in hand.
+  Tests that need "the same search again" use one leaf a call.
