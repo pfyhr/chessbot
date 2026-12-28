@@ -22,3 +22,11 @@
 2026-12-28 07:10:34 sameNet_3200_vs_1600: Elo: -3.47 +/- 57.91, nElo: -4.12 +/- 68.10 | Games: 100, Wins: 39, Losses: 40, Draws: 21, Points: 49.5 (49.50 %) | on time: 0
 2026-12-28 08:58:03 A2_puct_3200_vs_puct_800: Elo: 230.16 +/- 59.87, nElo: 352.29 +/- 68.10 | Games: 100, Wins: 64, Losses: 6, Draws: 30, Points: 79.0 (79.00 %) | on time: 0
 2026-12-28 09:07:22 sameNet_puct_3200_vs_lc0_3200: Elo: 31.35 +/- 34.70, nElo: 62.07 +/- 68.10 | Games: 100, Wins: 30, Losses: 21, Draws: 49, Points: 54.5 (54.50 %) | on time: 0
+2026-12-28 09:47:04 sameNet_gumbel_800_vs_lc0_200: Elo: 111.37 +/- 45.39, nElo: 180.06 +/- 68.10 | Games: 100, Wins: 48, Losses: 17, Draws: 35, Points: 65.5 (65.50 %) | on time: 0
+2026-12-28 10:04:44 A2_puct_800_l32_vs_l8: Elo: -52.51 +/- 46.77, nElo: -78.12 +/- 68.10 | Games: 100, Wins: 29, Losses: 44, Draws: 27, Points: 42.5 (42.50 %) | on time: 0
+2026-12-28 10:23:15 A2_puct_800_vs_lc0_800: Elo: -177.22 +/- 64.75, nElo: -224.68 +/- 68.10 | Games: 100, Wins: 17, Losses: 64, Draws: 19, Points: 26.5 (26.50 %) | on time: 0
+2026-12-28 11:49:03 A2_puct_800_vs_lc0_200: Elo: 85.04 +/- 65.73, nElo: 92.95 +/- 68.10 | Games: 100, Wins: 51, Losses: 27, Draws: 22, Points: 62.0 (62.00 %) | on time: 0
+2026-12-28 12:17:34 A2_puct_3200_l128_vs_l32: Elo: -92.46 +/- 44.40, nElo: -149.56 +/- 68.10 | Games: 100, Wins: 18, Losses: 44, Draws: 38, Points: 37.0 (37.00 %) | on time: 0
+2026-12-28 13:51:44 A2_puct_6400_vs_3200: Elo: 138.99 +/- 51.57, nElo: 205.89 +/- 68.10 | Games: 100, Wins: 49, Losses: 11, Draws: 40, Points: 69.0 (69.00 %) | on time: 0
+2026-12-28 13:59:56 A2_puct_3200_vs_lc0_800: Elo: 66.82 +/- 53.22, nElo: 88.39 +/- 68.10 | Games: 100, Wins: 46, Losses: 27, Draws: 27, Points: 59.5 (59.50 %) | on time: 0
+2026-12-28 14:03:26 A2_puct_3200_l256_vs_l32: Elo: -155.54 +/- 54.73, nElo: -223.26 +/- 68.10 | Games: 100, Wins: 15, Losses: 57, Draws: 28, Points: 29.0 (29.00 %) | on time: 0
