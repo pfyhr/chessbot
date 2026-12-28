@@ -48,6 +48,9 @@
 #                  in $ENGINE (a worktree) with the checkpoints in $RUN
 #   lc0            Lc0 0.32.1 built on the box, its nodes/s with the net $LC0NET
 #   data           download speed from Lc0's storage, conversion positions/s a core
+#   hold           keep the box for work by hand: writes how to reach it to
+#                  <results>/ssh.txt and waits until <results>/release exists.
+#                  The watchdog still destroys the box after MAXMIN minutes
 #
 # Results: runs/rentbench/<card>[-TAG]/. The instance is destroyed on exit, on
 # error, and by a watchdog after MAXMIN minutes whatever happens.
@@ -124,12 +127,14 @@ print(d.get('actual_status'), d.get('public_ipaddr') if p else d.get('ssh_host')
   say "up: $HOST:$PORT"
   $SSH[@] 'nvidia-smi --query-gpu=name,memory.total,driver_version,power.limit,power.default_limit --format=csv,noheader; lscpu | grep -E "Model name" | sed "s/  */ /g"; echo "$(nproc) threads on the host, cpu quota $(cat /sys/fs/cgroup/cpu.max 2>/dev/null), $(free -g | awk "/Mem:/{print \$2}") GB RAM"' 2>&1 | tee -a $LOG
 
-  say "shipping source and one shard"
+  say "shipping source$( (has train || has tf || has train-all) && print ' and one shard')"
   # tar over ssh: macOS now ships openrsync, which exits 0 here having copied nothing.
   $SSH[@] 'mkdir -p ~/chessbot/runs/shard'
   tar czf - -C $R crates python bench Cargo.toml Cargo.lock pyproject.toml | $SSH[@] 'tar xzf - -C ~/chessbot'
-  tar cf - -C ${SHARD:h} ${SHARD:t} | $SSH[@] 'tar xf - -C ~/chessbot/runs/shard'
-  $SSH[@] 'test -f ~/chessbot/Cargo.toml && du -sh ~/chessbot/runs/shard' 2>&1 | tee -a $LOG
+  if has train || has tf || has train-all; then   # only the training parts read it
+    tar cf - -C ${SHARD:h} ${SHARD:t} | $SSH[@] 'tar xf - -C ~/chessbot/runs/shard'
+    $SSH[@] 'du -sh ~/chessbot/runs/shard' 2>&1 | tee -a $LOG
+  fi
   $SSH[@] 'test -f ~/chessbot/Cargo.toml' || { say "source did not arrive"; return 1; }
 
   say "building"
@@ -329,6 +334,21 @@ conv "one tar, one worker, unchecked" store1n 1 --no-check ${T[0]}
 [ ${#T[@]} -gt 1 ] && conv "four tars, four workers, replay checked" store4 4 "" "${T[@]}"
 REMOTE
   grep -E '^DATA' $OUT/data.txt | tee -a $LOG ;;
+hold)
+  rm -f $OUT/release
+  print "ssh -p $PORT $SSHOPTS root@$HOST   # instance $ID" > $OUT/ssh.txt
+  say "holding instance $ID until $OUT/release exists (watchdog at $MAXMIN min)"
+  while [ ! -e $OUT/release ]; do
+    sleep 20
+    # Gone only if the listing answered and the box is not in it: a failed call
+    # must not end the hold with the box still running.
+    vastai show instances --raw 2>/dev/null | python3 -c "
+import sys,json
+try: up=json.load(sys.stdin)
+except Exception: sys.exit(0)
+sys.exit(0 if any(str(i['id'])=='$ID' for i in up) else 1)" || { say "instance $ID is gone"; break; }
+  done
+  rm -f $OUT/ssh.txt ;;
 *) say "unknown part: $PART" ;;
 esac; done
 say "done"
