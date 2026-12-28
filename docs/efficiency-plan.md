@@ -15,6 +15,14 @@ worth +223 Elo at a clock (E3). Against Lc0 on that box at that clock we still s
 5 %. Wide network calls turned out to cost strength at any budget tried, so the speed
 that is left has to come from a cheaper call and a cheaper tree, not a wider one._
 
+_2026-12-28, night: the gate is now a score (see Phase 1) and has its first reading:
+with Lc0's net in both engines we score **23 %** against Lc0 at 5+0.05 on a 5090, where
+the gate asks for 33 %. An evaluation cache is worth **+108 ± 37** at that clock. And the
+network's deficit has a cause: our net is the better one on held-out Lc0 positions and
+the worse one on the positions next to the game line, where a search spends its leaves
+(`bench/results/2026-12-28-value-off-the-game-line.md` on `net-diagnosis`,
+`bench/results/2026-12-28-clock-gate/` on `gate-match`)._
+
 ## The goal, and what counts
 
 **Our engine on one rented consumer GPU box (RTX 5090 class, about $0.5-0.7 per hour)
@@ -70,6 +78,9 @@ The gap to Lc0, taken apart. Fixed nodes, 100 games a match, Lc0's `11258-96x8-s
 | Nodes per second | mercury: level (PUCT 5.2k, Lc0 3.9-5.1k). Rented 5090, at the call width that plays best (128 leaves): 48k in the morning, **165k** through CUDA graphs, **228k** through TensorRT, against Lc0's 0.65-1.14M | **open: 3-7x behind** |
 | Width of a network call | Leaves for one call are chosen blind to each other's results. 256 leaves against 32 at equal nodes: -156 ± 55 at 3,200 nodes, -92 ± 43 at 25,600. A doubling of the leaves in flight costs 30-50 Elo; a doubling of nodes is worth 115-140 | a cost, not a gap: it caps what wide calls can buy |
 | At a clock, same box | 5+0.05 on the 5090: the new path against the old **+223 ± 67**; against Lc0 with its 96x8 net **5 %** (no wins, four draws in 40 games) | the sum of the two open rows |
+| The gate (2026-12-28, night) | 5+0.05 on a 5090, Lc0's net in both engines, cache on: **23.0 %** (0 wins, 46 draws, 54 losses; -210 ± 49). Same net, nodes per second on a first search: ours 139-406k, Lc0 626-990k | **open: 33 % asked, about 90 Elo or 1.6x in nodes short** |
+| Evaluation cache | Cache on against off, our net: **+108 ± 37** at 5+0.05, -3 ± 31 at 3,200 nodes each. 40 % of the positions inside one 51,200-node search had been evaluated before in it | done (`eval-cache`, PR #14) |
+| Why the net loses at equal size | Against Stockfish as reference, value error on game positions: ours 0.072, Lc0's 0.095. After our net's 2nd-5th choice: 0.207 against 0.172. After a random move: 0.293 against 0.174. In test80 one move in 180 loses more than 0.2 of search value | **cause found; tests running** (value target mixed with the search's value; early games of Lc0's test79 run mixed in) |
 
 Sources added that evening: `bench/results/2026-12-28-play-on-cuda/` on `play-inference`.
 
@@ -84,6 +95,11 @@ Order of work from here:
    and cache evaluations, both of which Lc0 has; then the tree off one Python-driven
    thread. To judge any of it, run an Lc0 net through the fast path, so that a clock
    match against Lc0 measures the engine alone.
+   _Night of 2026-12-28: the cache is done and the judge exists (PR #12, #14). The gate
+   reads 23 % of the 33 % asked. Next, in order: TensorRT for an Lc0 net (its call is
+   0.86 ms at 128 leaves against our net's 0.55, and TensorRT halved ours); the tree
+   off the thread that waits for the card (a quarter to a third of a search); raise the
+   500,000-simulation cap on a clock move, which a 3 s move now reaches._
 3. **The network (Phase 2).** It is about a third of the gap at the clock. Unchanged in
    content; what it costs is measured, transformers included.
 
@@ -183,6 +199,7 @@ has been read._
 | # | experiment | cost | note |
 |---|---|---|---|
 | N0 | Free ones on the current net: SWA (**done, nothing**: -3 ± 30 and +2 ± 32 over 400 games each); `--value-mix` 0.25 / 0.5 continued from warm-A2 | hours on mercury or $1 | Lc0 is said to find its own Q mix roughly neutral (unchecked), so expect little; it costs almost nothing to know |
+| | _2026-12-28, night_: the value-mix test matters more than this row assumed. Our net's value is poor off the game line and the search's own value is the label that says so at once. Running on mercury: three arms from warm-A2 (mix 0, 0.5, 1.0; 12,000 steps), a fourth with early test79 games mixed in, each read on `bench/value_offline.py` | free | The test that decides what the first priced run trains on |
 | N1 | **Scaling study**, as planned: families at about 5M / 20M / 80M trunk parameters on the same data, one pass each. Families: (a) current ResNet + flat head (control), (b) ResNet with a from-to/attention policy head and global pooling, (c) wider-not-deeper ResNet, (d) Lc0-style transformer over 64 squares | Measured on a 5090 (2026-12-28), $ per billion positions: 6x96 0.56, 10x128 1.08, 15x192 3.51; transformers over the 64 squares 256x10 (5M parameters) 3.12, 512x15 (28M) 12.5, 1024x15 (111M) 37. A transformer of 5M costs what a 20M residual net does. 24 GB holds every shape, the largest at batch 256 | Judged by Elo(nodes) x nodes/s on the play hardware, not by loss. The family that keeps gaining with size wins even if it loses at 5M |
 | N2 | **Distillation, as a yardstick only** (see the rules): relabel positions with Lc0's strongest net (policy and value) and train a student on those, to learn what a net of our size can reach and to prove the pipeline. For the end goal the teacher has to be ours: a large net we train, distilled into the net we play | teacher inference on the rented card; measure rate | The literature's best strength-per-second trade; also replaces the noisy game-result value target |
 | N3 | Data at scale: download and convert Lc0 data on the rented box itself, not through mercury | **Measured 2026-12-28** on the 5090 box: 2 MB/s a connection from Lc0's storage (5 MB/s over 3, 12 over 8, 22 over 16), 213 bytes a position, conversion 80k positions/s a core | The download is the limit, not the CPU: one connection brings 9.5k positions/s. Training 15x192 (32k/s) needs 4-5 connections; 6x96 (201k/s) about 30; all of test80 is 5 days at 16. The 48 GB store is about 300M positions; an 80M net needs billions |
