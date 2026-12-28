@@ -1,0 +1,31 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+== tests
+tests/test_play_forward.py:372: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_play_forward.py::test_an_lc0_net_runs_through_the_graphs[fp32-0.002]
+FAILED tests/test_play_forward.py::test_the_engine_plays_an_lc0_net_through_the_graphs
+FAILED tests/test_play_forward.py::test_the_engine_overlaps_its_calls - asser...
+3 failed, 39 passed, 3 skipped in 12.61s
+== ours with Lc0's net (graphs, default width)
+start        first  nodes    499996  nps   184826
+start        again  nodes    499995  nps   464996
+middlegame   first  nodes    414079  nps   139487
+middlegame   again  nodes    499900  nps   303614
+rook ending  first  nodes    499805  nps   405924
+rook ending  again  nodes    499805  nps   731412
+== ours with Lc0's net, no cache
+start        first  nodes    317948  nps   106786
+start        again  nodes    328829  nps   110446
+middlegame   first  nodes    324984  nps   109138
+middlegame   again  nodes    327032  nps   109820
+rook ending  first  nodes    362806  nps   121843
+rook ending  again  nodes    361270  nps   121316
+== Lc0 with its net
+start        first  nodes   1368404  nps   761493
+start        again  nodes   2108226  nps   728067
+middlegame   first  nodes   1124672  nps   626209
+middlegame   again  nodes   1742192  nps   665072
+rook ending  first  nodes   1191563  nps   989670
+rook ending  again  nodes   1637627  nps   936394
+SETUP_DONE
