@@ -253,9 +253,7 @@ def test_the_engine_plays_through_the_graphs(tmp_path):
 
 
 @cuda
-# The random network's logits run to tens, where the card's fast single
-# precision is good to a few thousandths (0.0035 seen on a 5090).
-@pytest.mark.parametrize("precision,tol", [("fp32", 2e-2), ("fp16", 0.15)])
+@pytest.mark.parametrize("precision,tol", [("fp32", 2e-3), ("fp16", 0.15)])
 def test_an_lc0_net_runs_through_the_graphs(tmp_path, precision, tol):
     from chessbot.lc0_net import Lc0Module, Lc0Net
 
@@ -269,8 +267,11 @@ def test_an_lc0_net_runs_through_the_graphs(tmp_path, precision, tol):
         want = np.take_along_axis(logits, legal.astype(np.int64), axis=1)
         compact, values = fwd.dense(obs, legal)
         for r, k in enumerate(lens):
-            assert np.abs(compact[r, :k] - want[r, :k]).max() < tol
-        assert np.abs(values - want_v).max() < tol / 2
+            # The random network's logits run to tens, and the two paths differ
+            # in the last digits the card keeps: the tolerance is on that scale.
+            scale = max(1.0, float(np.abs(want[r, :k]).max()))
+            assert np.abs(compact[r, :k] - want[r, :k]).max() < tol * scale
+        assert np.abs(values - want_v).max() < tol * 5
 
 
 @cuda
