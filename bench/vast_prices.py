@@ -37,6 +37,10 @@ FIELDS = (
     "geolocation", "inet_up", "inet_down", "cpu_name", "cpu_cores", "cpu_cores_effective",
     "cpu_ghz", "cpu_ram", "cuda_max_good", "disk_space", "dlperf", "duration", "rented",
     "hosting_type",
+    # The power limit the host has set on each card, as nvidia-smi reports it on the
+    # box (checked on three machines). A 3090 ships at 350 W, a 5090 at 575 or 600 W;
+    # hosts cap them as low as 160 W and 400 W, and a capped card is a slower card.
+    "gpu_max_power", "gpu_max_temp",
 )
 
 
