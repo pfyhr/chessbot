@@ -199,6 +199,13 @@ class Engine:
         self.per_move = 16
         self.c_visit: float | None = None  # None: the core's default
         self.c_scale: float | None = None
+        # "gumbel": sequential halving at the root, the improved policy below
+        # it. "puct": the 2017 rule throughout, with Lc0's constants unless
+        # set here. See `mcts.rs`.
+        self.search = "gumbel"
+        self.cpuct: float | None = None
+        self.fpu_reduction: float | None = None
+        self.policy_temperature: float | None = None
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
@@ -262,6 +269,10 @@ class Engine:
             out(f"option name LeavesPerMove type spin default {self.per_move} min 1 max 256")
             out("option name CVisit type string default 50")
             out("option name CScale type string default 0.1")
+            out(f"option name Search type combo default {self.search} var gumbel var puct")
+            out("option name CPuct type string default 1.745")
+            out("option name FpuReduction type string default 0.33")
+            out("option name PolicyTemperature type string default 1.359")
             out("option name Device type string default " + self.device)
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
@@ -311,6 +322,14 @@ class Engine:
             self.c_visit = float(value)
         elif name == "CScale":
             self.c_scale = float(value)
+        elif name == "Search" and value.lower() in ("gumbel", "puct"):
+            self.search = value.lower()
+        elif name == "CPuct":
+            self.cpuct = float(value)
+        elif name == "FpuReduction":
+            self.fpu_reduction = float(value)
+        elif name == "PolicyTemperature":
+            self.policy_temperature = float(value)
         elif name == "Device":
             self.device, self.cache = value, {}
         elif name == "MultiPV":
@@ -380,7 +399,11 @@ class Engine:
         time paid for.
         """
         target = max(1, min(int(self.sps * seconds), MAX_TIMED_SIMS))
-        sims = budget_for(target, legal, self.root_actions)
+        if self.search == "puct":
+            # No schedule to lay out: search until the deadline says stop.
+            sims = MAX_TIMED_SIMS
+        else:
+            sims = budget_for(target, legal, self.root_actions)
         best, detail, elapsed, done, nodes = self.run_search(sims, deadline)
         self.report(detail, elapsed, done, nodes, best)
         log("#", f"clock allowed {seconds:.3f} used {elapsed:.3f} sims {done}/{sims} "
@@ -536,6 +559,10 @@ class Engine:
             per_move=self.per_move,
             c_visit=self.c_visit,
             c_scale=self.c_scale,
+            puct=self.search == "puct",
+            cpuct=self.cpuct,
+            fpu_reduction=self.fpu_reduction,
+            policy_temperature=self.policy_temperature,
         )
         batches, worst, cut, quitting = 0, 0.0, None, False
         last_info = started

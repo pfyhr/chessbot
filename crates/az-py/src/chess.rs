@@ -3,7 +3,7 @@
 use az_core::chess::ChessPos;
 use az_core::game::obs_len;
 use az_core::game::{Game, Outcome};
-use az_core::mcts::{Config, Rng, Search, Status};
+use az_core::mcts::{Config, Puct, Rng, Search, Status};
 use az_core::selfplay::{PackedBatch, Pcr, SelfPlay};
 use ndarray::{Array1, Array2, Array3, Array4};
 use numpy::{
@@ -592,7 +592,12 @@ impl PyChessSearch {
     ///
     /// `c_visit` and `c_scale` are the constants of the sigma transform
     /// (`az_core::mcts::Config`); `None` keeps the defaults.
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None))]
+    ///
+    /// `puct=True` steers by PUCT instead (`az_core::mcts::Puct`), with
+    /// `cpuct`, `fpu_reduction` and `policy_temperature` to override its
+    /// defaults. `max_considered`, `root_noise` and `per_move` are then not
+    /// read; `leaves` still sizes the network calls.
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         positions: Vec<PyPosition>,
@@ -604,14 +609,25 @@ impl PyChessSearch {
         per_move: usize,
         c_visit: Option<f32>,
         c_scale: Option<f32>,
+        puct: bool,
+        cpuct: Option<f32>,
+        fpu_reduction: Option<f32>,
+        policy_temperature: Option<f32>,
     ) -> Self {
         let base = Config::default();
+        let rule = Puct::default();
         let cfg = Config {
             sims,
             max_considered,
             root_noise,
             c_visit: c_visit.unwrap_or(base.c_visit),
             c_scale: c_scale.unwrap_or(base.c_scale),
+            puct: puct.then(|| Puct {
+                cpuct: cpuct.unwrap_or(rule.cpuct),
+                fpu_reduction: fpu_reduction.unwrap_or(rule.fpu_reduction),
+                policy_temperature: policy_temperature.unwrap_or(rule.policy_temperature),
+                ..rule
+            }),
         };
         let mut rng = Rng::new(seed);
         let searches = positions
