@@ -1,0 +1,201 @@
+"""The play engine's fast network call: packed batches and CUDA graphs.
+
+The packed bridge and the BatchNorm fold are checked on the CPU, where they
+must change nothing. The graphs themselves need a CUDA card, so those tests
+run on the rented box and are skipped elsewhere.
+"""
+
+from __future__ import annotations
+
+import chessbot_core as cc
+import numpy as np
+import pytest
+import torch
+
+from chessbot.net import Net, wdl_to_scalar
+from chessbot.pipeline import unpack_obs
+from chessbot.play_forward import WIDTH, PlayForward, fold_batchnorm
+
+FENS = (
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ - 4 8",
+    "8/5pk1/6p1/R6p/7P/6P1/r4PK1/8 b - - 0 40",
+)
+
+
+def small_net(head: str = "fc") -> Net:
+    planes, h, w = cc.OBS_SHAPE
+    torch.manual_seed(3)
+    net = Net(planes, (h, w), cc.POLICY_LEN, blocks=2, channels=16, policy_head=head)
+    # Fresh BatchNorms are the identity; give them something to fold.
+    for m in net.modules():
+        if isinstance(m, torch.nn.BatchNorm2d):
+            m.running_mean.normal_(0.0, 0.5)
+            m.running_var.uniform_(0.5, 2.0)
+            m.weight.data.uniform_(0.5, 1.5)
+            m.bias.data.normal_(0.0, 0.5)
+    return net.eval()
+
+
+def search(fen: str, leaves: int, puct: bool):
+    return cc.ChessSearch(
+        [cc.Position.from_fen(fen)], sims=200, max_considered=16, seed=11,
+        root_noise=False, leaves=leaves, per_move=4, puct=puct,
+    )
+
+
+def finished(s):
+    return s.moves(), s.root_detail(), s.simulations(), s.nodes(), list(s.values())
+
+
+@pytest.mark.parametrize("puct", [False, True])
+@pytest.mark.parametrize("leaves", [1, 16])
+def test_the_packed_bridge_drives_the_same_search(leaves, puct):
+    net = small_net()
+    for fen in FENS:
+        dense, packed = search(fen, leaves, puct), search(fen, leaves, puct)
+        calls = 0
+        while True:
+            obs = dense.next_batch()
+            batch = packed.next_batch_packed()
+            assert (obs is None) == (batch is None)
+            if obs is None:
+                break
+            calls += 1
+            bits, scale, legal = batch
+            planes = unpack_obs(
+                torch.from_numpy(bits.view(np.int64)), torch.from_numpy(scale), cc.OBS_SHAPE
+            )
+            # The packed planes are the dense ones, to the bit.
+            assert np.array_equal(planes.numpy(), obs)
+            with torch.no_grad():
+                logits, wdl = net(torch.from_numpy(obs))
+                values = wdl_to_scalar(wdl).numpy().astype(np.float32)
+            dense.submit(np.ascontiguousarray(logits.numpy()), values)
+            compact = logits.gather(1, torch.from_numpy(legal).long())
+            packed.submit_packed(np.ascontiguousarray(compact.numpy()), values)
+        assert calls > 1
+        assert finished(packed) == finished(dense)
+
+
+def test_the_legal_indices_are_the_legal_moves():
+    pos = cc.Position.from_fen(FENS[1])
+    s = cc.ChessSearch([pos], sims=8, leaves=1, root_noise=False)
+    _, _, legal = s.next_batch_packed()
+    want = sorted(pos.policy_index(m) for m in pos.legal_moves())
+    assert sorted(legal[0].tolist()) == want
+
+
+def test_submit_packed_checks_its_shapes():
+    s = search(FENS[0], 16, True)
+    _, _, legal = s.next_batch_packed()
+    n, width = legal.shape
+    with pytest.raises(ValueError):
+        s.submit_packed(np.zeros((n, width + 1), np.float32), np.zeros(n, np.float32))
+    with pytest.raises(ValueError):
+        s.submit_packed(np.zeros((n + 1, width), np.float32), np.zeros(n + 1, np.float32))
+
+
+@pytest.mark.parametrize("head", ["fc", "conv"])
+def test_folding_batchnorm_keeps_the_function(head):
+    net = small_net(head)
+    folded = fold_batchnorm(net)
+    assert not any(isinstance(m, torch.nn.BatchNorm2d) for m in folded.modules())
+    # The original is left alone.
+    assert any(isinstance(m, torch.nn.BatchNorm2d) for m in net.modules())
+    x = torch.randn(5, *cc.OBS_SHAPE)
+    with torch.no_grad():
+        (p0, v0), (p1, v1) = net(x), folded(x)
+    assert torch.allclose(p0, p1, atol=1e-4, rtol=1e-4)
+    assert torch.allclose(v0, v1, atol=1e-4, rtol=1e-4)
+
+
+def real_batch(n: int):
+    """`n` positions from random games, as float planes and padded legal indices."""
+    rng = np.random.default_rng(5)
+    obs, legal = [], []
+    pos = cc.Position()
+    while len(obs) < n:
+        moves = pos.legal_moves()
+        if pos.outcome() is not None or not moves:
+            pos = cc.Position()
+            continue
+        obs.append(pos.encode())
+        legal.append([pos.policy_index(m) for m in moves])
+        pos = pos.after(moves[rng.integers(len(moves))])
+    width = max(map(len, legal))
+    padded = np.zeros((n, width), np.int32)
+    for r, row in enumerate(legal):
+        padded[r, : len(row)] = row
+    return np.stack(obs).astype(np.float32), padded, [len(row) for row in legal]
+
+
+cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA card")
+
+
+@cuda
+@pytest.mark.parametrize("precision,tol", [("fp32", 2e-3), ("fp16", 0.15), ("bf16", 0.6)])
+def test_the_graphs_agree_with_the_eager_net(precision, tol):
+    net = small_net().to("cuda")
+    fwd = PlayForward(net, "cuda", [1, 4, 16, 64], precision=precision)
+    for n in (1, 3, 16, 50):
+        obs, legal, lens = real_batch(n)
+        with torch.no_grad():
+            logits, wdl = net(torch.from_numpy(obs).to("cuda"))
+            want_v = wdl_to_scalar(wdl).cpu().numpy()
+            want = logits.gather(1, torch.from_numpy(legal).to("cuda").long()).cpu().numpy()
+        compact, values = fwd.dense(obs, legal)
+        assert compact.shape == legal.shape and values.shape == (n,)
+        for r, k in enumerate(lens):  # the padding columns are not compared
+            assert np.abs(compact[r, :k] - want[r, :k]).max() < tol
+        assert np.abs(values - want_v).max() < tol / 2
+
+
+@cuda
+def test_the_graphs_keep_their_weights_alive():
+    """Work on the card after the capture must not disturb the graphs: they
+    hold addresses, so the folded network has to be kept for them."""
+    net = small_net().to("cuda")
+    fwd = PlayForward(net, "cuda", [4, 16], precision="fp32")
+    obs, legal, _ = real_batch(16)
+    before, values = fwd.dense(obs, legal)
+    with torch.no_grad():
+        for n in (1, 5, 16):  # new shapes: cuDNN times its algorithms and empties the cache
+            net(torch.from_numpy(obs[:n]).to("cuda"))
+        junk = [torch.randn(1 << 20, device="cuda") for _ in range(64)]
+    del junk
+    torch.cuda.empty_cache()
+    after, again = fwd.dense(obs, legal)
+    assert np.array_equal(before, after) and np.array_equal(values, again)
+
+
+@cuda
+def test_a_wider_call_than_the_last_does_not_read_stale_rows():
+    net = small_net().to("cuda")
+    fwd = PlayForward(net, "cuda", [4, 16], precision="fp32")
+    obs, legal, _ = real_batch(16)
+    first, _ = fwd.dense(obs[:2], legal[:2])
+    fwd.dense(obs, legal)
+    again, _ = fwd.dense(obs[:2], legal[:2])
+    assert np.array_equal(first, again)
+    assert legal.shape[1] <= WIDTH
+
+
+@cuda
+def test_the_engine_plays_through_the_graphs(tmp_path):
+    from chessbot import uci
+    from chessbot.net import save_checkpoint
+
+    save_checkpoint(tmp_path / "gen1.pt", small_net())
+    eng = uci.Engine(tmp_path, 2, 16, "cuda")
+    eng.root_noise, eng.search, eng.leaves = False, "puct", 8
+    assert eng.forward() is not None
+    move, _, _, done, _ = eng.run_search(200)
+    assert done == 200 and move in cc.Position().legal_moves()
+    assert eng.last["rows"] >= 200
+    eng.leaves = 64  # wider calls than the graphs cover: they are captured again
+    assert eng.run_search(200)[3] == 200
+    assert eng.forward().cap == 64
+    eng.inference = "eager"
+    assert eng.forward() is None
+    assert eng.run_search(200)[3] == 200

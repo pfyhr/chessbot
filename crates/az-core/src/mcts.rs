@@ -362,7 +362,22 @@ impl<G: Game> Search<G> {
     /// This is what lets a caller ship only these logits back from the
     /// network instead of all `POLICY_LEN` of them.
     pub fn pending_policy_indices(&self, out: &mut Vec<i32>) {
-        let node = &self.nodes[self.pending as usize];
+        self.policy_indices_of(self.pending, out);
+    }
+
+    /// The same for every position of [`Search::batch_positions`], in that
+    /// order: the indices [`Search::apply_batch`] will read, appended to
+    /// `out`, and how many each position has, appended to `lens`.
+    pub fn batch_policy_indices(&self, out: &mut Vec<i32>, lens: &mut Vec<u16>) {
+        for flight in &self.flights {
+            let before = out.len();
+            self.policy_indices_of(flight.node, out);
+            lens.push((out.len() - before) as u16);
+        }
+    }
+
+    fn policy_indices_of(&self, idx: u32, out: &mut Vec<i32>) {
+        let node = &self.nodes[idx as usize];
         if node.terminal.is_some() {
             return;
         }
@@ -1487,6 +1502,50 @@ mod tests {
                 break;
             }
             pos.play(moves[rng.below(moves.len())]);
+        }
+    }
+
+    /// The indices handed out for a batch are all that `apply_batch` reads: a
+    /// search fed NaN at every other index is the same search. This is what
+    /// lets the play engine bring back only the legal moves' logits.
+    #[test]
+    fn batch_policy_indices_are_all_that_is_read() {
+        use crate::chess::ChessPos;
+        for puct in [None, Some(Puct::default())] {
+            let cfg = Config {
+                sims: 300,
+                max_considered: 16,
+                root_noise: false,
+                puct,
+                ..Config::default()
+            };
+            let dense = outcome_of(&run_wide(ChessPos::new(), cfg, 7, 32, 4, hashed_eval).0);
+            let mut rng = Rng::new(7);
+            let mut s = Search::new(ChessPos::new(), cfg, &mut rng);
+            loop {
+                let n = s.prepare_batch(32, 4);
+                if n == 0 {
+                    break;
+                }
+                let (mut idx, mut lens) = (Vec::new(), Vec::new());
+                s.batch_policy_indices(&mut idx, &mut lens);
+                assert_eq!(lens.len(), n);
+                let (mut logits, mut values) = (Vec::new(), Vec::new());
+                let mut at = 0;
+                for (pos, &len) in s.batch_positions().zip(&lens) {
+                    let (full, v) = hashed_eval(pos);
+                    let mut row = vec![f32::NAN; full.len()];
+                    for &i in &idx[at..at + len as usize] {
+                        row[i as usize] = full[i as usize];
+                    }
+                    at += len as usize;
+                    logits.extend(row);
+                    values.push(v);
+                }
+                assert_eq!(at, idx.len());
+                s.apply_batch(&logits, &values);
+            }
+            assert_eq!(outcome_of(&s), dense);
         }
     }
 

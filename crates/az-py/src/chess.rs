@@ -574,6 +574,35 @@ pub struct PyChessSearch {
     leaves: usize,
     /// Leaves one root move may have waiting at once.
     per_move: usize,
+    /// The compact bridge's buffers (`next_batch_packed`): one mask and one
+    /// scale per plane, then each row's legal policy indices, `width` to a
+    /// row, of which the first `lens[row]` are real.
+    bits: Vec<u64>,
+    scale: Vec<f32>,
+    legal: Vec<i32>,
+    lens: Vec<u16>,
+    width: usize,
+    flat: Vec<i32>,
+    /// Full policy rows for `apply`; only the legal entries are ever written
+    /// or read, so it is never cleared.
+    dense: Vec<f32>,
+}
+
+impl PyChessSearch {
+    /// Hand the rows of the current batch to the searches they came from.
+    fn apply_rows(&mut self, logits: &[f32], values: &[f32]) {
+        let mut row = 0;
+        for &(i, k) in &self.batch_idx {
+            let (l, v) = (&logits[row * 4672..(row + k) * 4672], &values[row..row + k]);
+            if self.leaves == 1 {
+                self.searches[i].apply(l, v[0]);
+            } else {
+                self.searches[i].apply_batch(l, v);
+            }
+            row += k;
+        }
+        self.batch_idx.clear();
+    }
 }
 
 #[pymethods]
@@ -640,6 +669,13 @@ impl PyChessSearch {
             batch_idx: Vec::new(),
             leaves: leaves.max(1),
             per_move: per_move.max(1),
+            bits: Vec::new(),
+            scale: Vec::new(),
+            legal: Vec::new(),
+            lens: Vec::new(),
+            width: 0,
+            flat: Vec::new(),
+            dense: Vec::new(),
         }
     }
 
@@ -693,17 +729,115 @@ impl PyChessSearch {
                 logits.len()
             )));
         }
-        let mut row = 0;
-        for &(i, k) in &self.batch_idx {
-            let (l, v) = (&logits[row * 4672..(row + k) * 4672], &values[row..row + k]);
-            if self.leaves == 1 {
-                self.searches[i].apply(l, v[0]);
-            } else {
-                self.searches[i].apply_batch(l, v);
-            }
-            row += k;
-        }
+        self.apply_rows(logits, values);
+        Ok(())
+    }
+
+    /// `next_batch` in compact form: `(bits, scale, legal)` or `None` when
+    /// every search is done. The layout is `ChessSelfPlay.next_batch_packed`'s:
+    /// plane p of row r is bit i of `bits[r, p]` times `scale[r, p]` at square
+    /// i, and `legal` is `(N, W)` int32, each row's legal policy indices
+    /// padded with 0. Send back the logits gathered at those indices with
+    /// `submit_packed`. The search is the same one `next_batch` drives.
+    #[allow(clippy::type_complexity)]
+    fn next_batch_packed<'py>(
+        &mut self,
+        py: Python<'py>,
+    ) -> PyResult<
+        Option<(
+            Bound<'py, PyArray2<u64>>,
+            Bound<'py, PyArray2<f32>>,
+            Bound<'py, PyArray2<i32>>,
+        )>,
+    > {
+        let planes = ChessPos::OBS_SHAPE.0;
+        self.bits.clear();
+        self.scale.clear();
+        self.flat.clear();
+        self.lens.clear();
         self.batch_idx.clear();
+
+        for i in 0..self.searches.len() {
+            let s = &mut self.searches[i];
+            let k = if self.leaves == 1 {
+                usize::from(s.prepare() == Status::NeedsEval)
+            } else {
+                s.prepare_batch(self.leaves, self.per_move)
+            };
+            if k == 0 {
+                continue;
+            }
+            let start = self.bits.len();
+            self.bits.resize(start + k * planes, 0);
+            self.scale.resize(start + k * planes, 0.0);
+            if self.leaves == 1 {
+                s.pending().encode_packed(&mut self.bits[start..], &mut self.scale[start..]);
+                let before = self.flat.len();
+                s.pending_policy_indices(&mut self.flat);
+                self.lens.push((self.flat.len() - before) as u16);
+            } else {
+                for (j, pos) in s.batch_positions().enumerate() {
+                    let r = start + j * planes..start + (j + 1) * planes;
+                    pos.encode_packed(&mut self.bits[r.clone()], &mut self.scale[r]);
+                }
+                s.batch_policy_indices(&mut self.flat, &mut self.lens);
+            }
+            self.batch_idx.push((i, k));
+        }
+
+        let n = self.lens.len();
+        if n == 0 {
+            return Ok(None);
+        }
+        self.width = self.lens.iter().copied().max().unwrap_or(0).max(1) as usize;
+        self.legal.clear();
+        self.legal.resize(n * self.width, 0);
+        let mut src = 0;
+        for (r, &len) in self.lens.iter().enumerate() {
+            let len = len as usize;
+            self.legal[r * self.width..r * self.width + len]
+                .copy_from_slice(&self.flat[src..src + len]);
+            src += len;
+        }
+        let err = |e: ndarray::ShapeError| PyValueError::new_err(e.to_string());
+        Ok(Some((
+            Array2::from_shape_vec((n, planes), self.bits.clone()).map_err(err)?.into_pyarray(py),
+            Array2::from_shape_vec((n, planes), self.scale.clone()).map_err(err)?.into_pyarray(py),
+            Array2::from_shape_vec((n, self.width), self.legal.clone())
+                .map_err(err)?
+                .into_pyarray(py),
+        )))
+    }
+
+    /// Feed back a forward for a `next_batch_packed` batch: `compact` is
+    /// `(N, W)`, the logits gathered at that batch's `legal`; `values` is `(N,)`.
+    fn submit_packed(
+        &mut self,
+        compact: PyReadonlyArray2<f32>,
+        values: PyReadonlyArray1<f32>,
+    ) -> PyResult<()> {
+        let compact = compact.as_slice()?;
+        let values = values.as_slice()?;
+        let (rows, width) = (self.lens.len(), self.width);
+        if values.len() != rows || compact.len() != rows * width {
+            return Err(PyValueError::new_err(format!(
+                "expected {rows} rows of width {width}, got {} values and {} logits",
+                values.len(),
+                compact.len()
+            )));
+        }
+        if self.dense.len() < rows * 4672 {
+            self.dense.resize(rows * 4672, 0.0);
+        }
+        for r in 0..rows {
+            for j in 0..self.lens[r] as usize {
+                self.dense[r * 4672 + self.legal[r * width + j] as usize] = compact[r * width + j];
+            }
+        }
+        let dense = std::mem::take(&mut self.dense);
+        self.apply_rows(&dense[..rows * 4672], values);
+        self.dense = dense;
+        self.lens.clear();
         Ok(())
     }
 

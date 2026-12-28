@@ -207,6 +207,12 @@ class Engine:
         self.fpu_reduction: float | None = None
         self.policy_temperature: float | None = None
         self.multipv = 1
+        # How the network is called. "eager": plain PyTorch, float planes up,
+        # every logit down. "graphs": `play_forward.PlayForward`, CUDA only.
+        # "auto" takes graphs wherever they exist.
+        self.inference = "auto"
+        self.precision = "fp16"  # of the graphs; the eager call is always fp32
+        self.forwards: dict = {}
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
         # back to back, and swallowing the last two desyncs it permanently.
@@ -247,6 +253,28 @@ class Engine:
             self.cache[self.generation] = n.eval()
         return self.cache[self.generation]
 
+    def forward(self):
+        """The graphed network call for this net and call width, or None where
+        the eager call is used: off CUDA, on request, and for an Lc0 net.
+
+        Graphs are captured for every batch size up to the widest call the
+        search may make, so asking for wider calls later captures them again.
+        """
+        if (self.lc0_net is not None or self.inference == "eager"
+                or not self.device.startswith("cuda")):
+            return None
+        cap = padded_size(self.leaves)
+        key = (self.generation, self.precision)
+        fwd = self.forwards.get(key)
+        if fwd is None or fwd.cap < cap:
+            from .play_forward import PlayForward
+
+            sizes = [b for b in BATCH_SIZES if b < cap] + [cap]
+            fwd = self.forwards[key] = PlayForward(
+                self.net(), self.device, sizes, precision=self.precision
+            )
+        return fwd
+
     # --- protocol -----------------------------------------------------------
 
     def handle(self, line: str) -> bool:
@@ -274,12 +302,17 @@ class Engine:
             out("option name FpuReduction type string default 0.33")
             out("option name PolicyTemperature type string default 1.359")
             out("option name Device type string default " + self.device)
+            out(f"option name Inference type combo default {self.inference} "
+                "var auto var eager var graphs")
+            out(f"option name Precision type combo default {self.precision} "
+                "var fp32 var fp16 var bf16")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
         elif cmd == "isready":
             fresh = self.generation not in self.cache
             self.net()  # pay the load cost here, where the GUI expects to wait
+            self.forward()  # and the graphs, if an option changed what they must cover
             if fresh:
                 self.warm_up()
             out("readyok")
@@ -331,7 +364,11 @@ class Engine:
         elif name == "PolicyTemperature":
             self.policy_temperature = float(value)
         elif name == "Device":
-            self.device, self.cache = value, {}
+            self.device, self.cache, self.forwards = value, {}, {}
+        elif name == "Inference" and value.lower() in ("auto", "eager", "graphs"):
+            self.inference = value.lower()
+        elif name == "Precision" and value.lower() in ("fp32", "fp16", "bf16"):
+            self.precision = value.lower()
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -365,9 +402,10 @@ class Engine:
         pos, self.pos = self.pos, cc.Position()
         try:
             planes, h, w = cc.OBS_SHAPE
-            for b in BATCH_SIZES:
-                if b <= padded_size(self.leaves):
-                    self.evaluate(np.zeros((b, planes, h, w), np.float32))
+            if self.forward() is None:  # the graphs were warmed as they were captured
+                for b in BATCH_SIZES:
+                    if b <= padded_size(self.leaves):
+                        self.evaluate(np.zeros((b, planes, h, w), np.float32))
             self.run_search(16)
             # With several leaves per call the speed depends on the mix of
             # halving phases, so time a search long enough to have every phase
@@ -564,7 +602,9 @@ class Engine:
             fpu_reduction=self.fpu_reduction,
             policy_temperature=self.policy_temperature,
         )
+        fwd = self.forward()
         batches, worst, cut, quitting = 0, 0.0, None, False
+        rows, in_net = 0, 0.0
         last_info = started
         while True:
             if deadline is not None and batches:
@@ -581,12 +621,19 @@ class Engine:
                     if detail := search.root_detail():
                         self.report(detail, t - started, int(search.simulations()[0]),
                                     int(search.nodes()[0]), None)
-            obs = search.next_batch()
-            if obs is None:
+            batch = search.next_batch() if fwd is None else search.next_batch_packed()
+            if batch is None:
                 break
             t0 = self.now()
-            search.submit(*self.evaluate(obs))
+            result = self.evaluate(batch) if fwd is None else fwd(*batch)
+            t1 = self.now()
+            if fwd is None:
+                search.submit(*result)
+            else:
+                search.submit_packed(*result)
             batches += 1
+            rows += len(result[1])
+            in_net += t1 - t0
             worst = max(worst, self.now() - t0)
         elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
@@ -596,7 +643,7 @@ class Engine:
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
-                         worst=worst, cut=cut, quit=quitting)
+                         worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net)
         return (
             search.moves()[0],
             search.root_detail(),
