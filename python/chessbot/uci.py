@@ -286,16 +286,32 @@ class Engine:
 
     def forward_kind(self) -> str | None:
         """ "graphs" or "tensorrt" where the network is called through
-        `play_forward`, None where it is called eagerly: off CUDA, on request,
-        and for an Lc0 net."""
-        if (self.lc0_net is not None or self.inference == "eager"
-                or not self.device.startswith("cuda")):
+        `play_forward`, None where it is called eagerly: off CUDA and on
+        request.
+
+        An Lc0 net takes the graphs whichever of the two is asked for. Its
+        translation of planes and policy would have to be split around a
+        TensorRT engine, and that is not built.
+        """
+        if self.inference == "eager" or not self.device.startswith("cuda"):
             return None
-        return "tensorrt" if self.inference == "tensorrt" else "graphs"
+        if self.inference == "tensorrt" and self.lc0_net is None:
+            return "tensorrt"
+        return "graphs"
+
+    def module(self) -> torch.nn.Module:
+        """The network as `play_forward` takes it: our planes in, our policy
+        logits and win/draw/loss logits out. Ours as it is; an Lc0 one with
+        its translation on the device (`lc0_net.Lc0Module`)."""
+        if self.lc0_net is None:
+            return self.net()
+        from .lc0_net import Lc0Module
+
+        return Lc0Module(self.lc0_net).to(self.device).eval()
 
     def forward(self):
         """The graphed network call for this net and call width, or None where
-        the eager call is used: off CUDA, on request, and for an Lc0 net.
+        the eager call is used: off CUDA and on request.
 
         Graphs are captured for every batch size up to the widest call the
         search may make, so asking for wider calls later captures them again.
@@ -311,10 +327,10 @@ class Engine:
 
             if kind == "tensorrt":
                 sizes = [b for b in TRT_SIZES if b < cap] + [cap]
-                fwd = TrtForward(self.net(), self.device, sizes)
+                fwd = TrtForward(self.module(), self.device, sizes)
             else:
                 sizes = [b for b in BATCH_SIZES if b < cap] + [cap]
-                fwd = PlayForward(self.net(), self.device, sizes, precision=self.precision,
+                fwd = PlayForward(self.module(), self.device, sizes, precision=self.precision,
                                   compile_=self.compile)
             self.forwards[key] = fwd
         return fwd

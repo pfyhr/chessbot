@@ -17,7 +17,7 @@ import pytest
 
 from chessbot import uci
 from chessbot.lc0_data import lc0_moves
-from chessbot.lc0_net import Lc0Net, OnnxGraph, PolicyMap, to_lc0_planes
+from chessbot.lc0_net import Lc0Module, Lc0Net, OnnxGraph, PolicyMap, to_lc0_planes
 
 onnx = pytest.importorskip("onnx")
 from onnx import TensorProto, helper, numpy_helper  # noqa: E402
@@ -152,8 +152,10 @@ def test_every_legal_move_reads_its_own_lc0_entry():
     assert castles >= 4 and promotions >= 16
 
 
-def tiny_lc0_network(path, seed: int = 0) -> None:
-    """A random network with Lc0's interface and one of each operation it uses."""
+def tiny_lc0_network(path, seed: int = 0, wdl: bool = False) -> None:
+    """A random network with Lc0's interface and one of each operation it uses.
+
+    Its value head is the scalar one, or with `wdl` the win/draw/loss one."""
     rng = np.random.default_rng(seed)
 
     def const(name, *shape):
@@ -168,7 +170,7 @@ def tiny_lc0_network(path, seed: int = 0) -> None:
         numpy_helper.from_array(np.array([-1, 128], np.int64), "flat"),
         const("pol_fc", 128, 1858), const("pol_b", 1858),
         const("w_val", 2, c, 1, 1), const("b_val", 2),
-        const("val_fc", 128, 1), const("val_b", 1),
+        const("val_fc", 128, 3 if wdl else 1), const("val_b", 3 if wdl else 1),
     ]
     nodes = [
         helper.make_node("Conv", ["planes", "w_in", "b_in"], ["conv"], pads=[1, 1, 1, 1], kernel_shape=[3, 3]),
@@ -192,13 +194,15 @@ def tiny_lc0_network(path, seed: int = 0) -> None:
         helper.make_node("Reshape", ["val", "flat"], ["val_flat"]),
         helper.make_node("MatMul", ["val_flat", "val_fc"], ["val_mm"]),
         helper.make_node("Add", ["val_mm", "val_b"], ["val_out"]),
-        helper.make_node("Tanh", ["val_out"], ["/output/value"]),
+        helper.make_node("Softmax", ["val_out"], ["/output/wdl"], axis=1) if wdl
+        else helper.make_node("Tanh", ["val_out"], ["/output/value"]),
     ]
     graph = helper.make_graph(
         nodes, "tiny",
         [helper.make_tensor_value_info("planes", TensorProto.FLOAT, ["batch", 112, 8, 8])],
         [helper.make_tensor_value_info("/output/policy", TensorProto.FLOAT, ["batch", 1858]),
-         helper.make_tensor_value_info("/output/value", TensorProto.FLOAT, ["batch", 1])],
+         helper.make_tensor_value_info("/output/wdl", TensorProto.FLOAT, ["batch", 3]) if wdl
+         else helper.make_tensor_value_info("/output/value", TensorProto.FLOAT, ["batch", 1])],
         inits,
     )
     model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
@@ -243,6 +247,43 @@ def test_the_adapter_returns_our_shapes(tmp_path):
     for i, (board, pos) in enumerate(cases):
         for move in board.legal_moves:  # every legal move got a real value
             assert logits[i, pos.policy_index(move.uci())] > -1e3
+
+
+@pytest.mark.parametrize("wdl", [False, True])
+def test_the_module_computes_what_the_adapter_computes(tmp_path, wdl):
+    """`Lc0Module` is the adapter as tensor operations: same planes, same
+    policy at every one of our indices, same value, for games from the start
+    position and from a FEN, with castling and promotions among the moves."""
+    import torch
+
+    from chessbot.net import wdl_to_scalar
+
+    tiny_lc0_network(tmp_path / "tiny.onnx", wdl=wdl)
+    cases = games()
+    obs = np.stack([np.asarray(pos.encode()) for _, pos in cases])
+    obs = np.concatenate([obs, np.zeros((3, *obs.shape[1:]), obs.dtype)])  # padding rows
+    want_logits, want_values = Lc0Net(tmp_path / "tiny.onnx")(obs)
+
+    module = Lc0Module(tmp_path / "tiny.onnx").eval()
+    x = torch.from_numpy(obs)
+    np.testing.assert_array_equal(module.planes(x).numpy(), to_lc0_planes(obs))
+    with torch.no_grad():
+        logits, value = module(x)
+    assert logits.shape == (len(obs), cc.POLICY_LEN) and value.shape == (len(obs), 3)
+    np.testing.assert_allclose(logits.numpy(), want_logits, rtol=1e-5, atol=1e-5)
+    np.testing.assert_allclose(wdl_to_scalar(value).numpy(), want_values, rtol=1e-5, atol=1e-5)
+    assert torch.isfinite(value).all()
+
+
+def test_the_module_leaves_history_empty_when_asked_to(tmp_path):
+    import torch
+
+    tiny_lc0_network(tmp_path / "tiny.onnx")
+    cases = games(count=4, plies=6)
+    obs = np.stack([np.asarray(pos.encode()) for _, pos in cases])
+    module = Lc0Module(tmp_path / "tiny.onnx", fill=False)
+    np.testing.assert_array_equal(module.planes(torch.from_numpy(obs)).numpy(),
+                                  to_lc0_planes(obs, fill=False))
 
 
 def test_the_engine_searches_with_an_lc0_network(tmp_path, capsys):
