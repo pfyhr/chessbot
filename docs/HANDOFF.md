@@ -86,10 +86,25 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   TensorRT for an Lc0 net (its translation split around the engine); the tree off one
   thread. All three need a card. Then the clock match of our engine with Lc0's net
   against Lc0, which is what PR #12 is for.
-- The value-mix test (N0): six shards of the Lc0 store (20M positions) and the
-  validation shard are on mercury in `~/repos/chessbot/runs/lc0-data/`. The script for
-  three arms (mix 0, 0.25, 0.5; 20,000 steps each from warm-A2) is in the session
-  scratchpad, `n0/train.sh`; not started, mercury was full.
+- **Why our net loses to Lc0's of the same size** (`net-diagnosis`, stacked on
+  `lc0-fast-path`; `bench/results/2026-12-28-value-off-the-game-line.md`): on held-out
+  Lc0 positions ours is the better net (policy cross-entropy 2.073 against 2.168, value
+  error lower), but against Stockfish as reference its value is a fifth worse on the
+  moves a search tries next to its first choice and 1.7 times worse after a random
+  move. test80 holds few positions after a bad move. `bench/value_offline.py` measures
+  it in seven minutes; read every new net on it as well as on held-out loss.
+- The value-mix test (N0) is therefore worth more than the plan assumed. Six shards of
+  the Lc0 store (20M positions) and the validation shard are on mercury in
+  `~/repos/chessbot/runs/lc0-data/`. Three arms (mix 0, 0.5, 1.0; 12,000 steps each
+  from warm-A2, lr 1e-4) were queued for the night of 2026-12-28 with
+  `value_offline.py` after each: `~/repos/chessbot/runs/n0/n0.log`, checkpoints in
+  `runs/n0/mix*/gen1.pt`, script in the session scratchpad `n0/run.sh`. Owed: matches
+  of the mix arms against the mix-0 arm at 800 nodes, the write-up on `net-diagnosis`,
+  the PR.
+- Order of the night's jobs on mercury (six processes at most): pool round robin and
+  the call-width stream first; N0 training when the stream ends; cache matches and
+  then `gauntlet.sh rate` for warm-A2 at 800 nodes when the pool ends
+  (scratchpad `cache/matches.sh`, log `cache/matches.log`).
 - Hourly Vast price snapshots run on saturn until 2027-01-04
   (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
