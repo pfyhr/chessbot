@@ -159,8 +159,12 @@ costs at equal nodes.
 | E5 | **Done, and it was the search** (branch `puct-play`, 2026-12-28). PUCT with Lc0's constants as `Search=puct`; the Gumbel rule kept | Separates "the value head is the limit" from "the search stops scaling"; Lc0's curve from P0b is the yardstick | With our net **+263 ± 67** at 800 nodes and **+392 ± 105** at 3200 over the Gumbel search; with Lc0's net level with Lc0 itself. Narrowing the Gumbel root from 32 to 8 moves did nothing (+28 ± 54); the `c_visit`/`c_scale` sweep on saturn is still running and no longer decides anything for play |
 | E6 | Tree cost on the CPU, then search threads. **Cheap part done** for PUCT (`play-inference`): priors kept on the edges, selection scans only as far as the first untried move, legal logits applied in move order, a table for move indices, fewer allocations | After E3 the single-threaded tree is a third to a half of a search on the 5090 | On the 5090 the tree went from 4-6 µs a node to 1.3-1.6. With TensorRT it is 34-48 % of a search at 128-512 leaves; on mercury it is still a few percent. Threads, or the leaf work of one call spread over cores, are what is left |
 
-Gate to leave Phase 1: within 2x of Lc0's nodes per second at equal net size, on mercury
-and on a 5090, and an Elo per doubling no worse than Lc0's at 1k-10k nodes.
+Gate to leave Phase 1 (changed 2026-12-28, agreed with Pontus): **at a clock on a 5090,
+our engine carrying Lc0's 96x8 net scores at least 33 % against Lc0 with the same net**,
+and an Elo per doubling no worse than Lc0's at 1k-10k nodes. The nets are equal, so the
+score is the engine alone; 33 % is about -120 Elo, what a factor of two in nodes is
+worth. The gate until that day was "within 2x of Lc0's nodes per second at equal net
+size, on mercury and on a 5090", and the notes below were written against it.
 
 _2026-12-28: mercury meets the speed half (level with Lc0); the 5090 does not (12-55x
 behind). The scaling half is met by PUCT as far as it has been read: with Lc0's net it is
@@ -217,8 +221,11 @@ alpha-beta, Stockfish's own design) stays the long shot after S3.
   _2026-12-27: it cannot (32-36 % at 10+0.1, 31 % at 60+0.6, default settings). The
   hardest stage Lc0 reaches is S3, one Stockfish thread at equal time, at 47 %.
   Confirmed by Pontus the same day: S3 is the intermediate goal, S4 stays beyond it._
-- No training run above $10 before Phase 1's gate: until then a stronger net is played at
-  a small fraction of the nodes the card can deliver.
+- ~~No training run above $10 before Phase 1's gate.~~ Changed 2026-12-28, agreed with
+  Pontus: the engine's gap and the net's are separate, so a priced training run may go
+  ahead before the gate **once a free test shows a gain and we can say which gap it
+  closes**. Free tests first (mercury, saturn); then one run at a time, with its price
+  and the stage it is meant to pass stated, and asked for, before it starts.
 - Every training run states its price and the stage it is meant to pass before it starts.
 
 ## Kept from the morning plan
