@@ -209,6 +209,7 @@ class Engine:
         self.multipv = 1
         # How the network is called. "eager": plain PyTorch, float planes up,
         # every logit down. "graphs": `play_forward.PlayForward`, CUDA only.
+        # "tensorrt": `play_forward.TrtForward`, CUDA with TensorRT installed.
         # "auto" takes graphs wherever they exist.
         self.inference = "auto"
         self.precision = "fp16"  # of the graphs; the eager call is always fp32
@@ -271,15 +272,19 @@ class Engine:
                 or not self.device.startswith("cuda")):
             return None
         cap = padded_size(self.leaves)
-        key = (self.generation, self.precision, self.compile)
+        key = (self.generation, self.inference == "tensorrt", self.precision, self.compile)
         fwd = self.forwards.get(key)
         if fwd is None or fwd.cap < cap:
-            from .play_forward import PlayForward
+            from .play_forward import TRT_SIZES, PlayForward, TrtForward
 
-            sizes = [b for b in BATCH_SIZES if b < cap] + [cap]
-            fwd = self.forwards[key] = PlayForward(
-                self.net(), self.device, sizes, precision=self.precision, compile_=self.compile
-            )
+            if self.inference == "tensorrt":
+                sizes = [b for b in TRT_SIZES if b < cap] + [cap]
+                fwd = TrtForward(self.net(), self.device, sizes)
+            else:
+                sizes = [b for b in BATCH_SIZES if b < cap] + [cap]
+                fwd = PlayForward(self.net(), self.device, sizes, precision=self.precision,
+                                  compile_=self.compile)
+            self.forwards[key] = fwd
         return fwd
 
     # --- protocol -----------------------------------------------------------
@@ -310,7 +315,7 @@ class Engine:
             out("option name PolicyTemperature type string default 1.359")
             out("option name Device type string default " + self.device)
             out(f"option name Inference type combo default {self.inference} "
-                "var auto var eager var graphs")
+                "var auto var eager var graphs var tensorrt")
             out(f"option name Precision type combo default {self.precision} "
                 "var fp32 var fp16 var bf16")
             out(f"option name Overlap type check default {str(self.overlap).lower()}")
@@ -374,7 +379,7 @@ class Engine:
             self.policy_temperature = float(value)
         elif name == "Device":
             self.device, self.cache, self.forwards = value, {}, {}
-        elif name == "Inference" and value.lower() in ("auto", "eager", "graphs"):
+        elif name == "Inference" and value.lower() in ("auto", "eager", "graphs", "tensorrt"):
             self.inference = value.lower()
         elif name == "Precision" and value.lower() in ("fp32", "fp16", "bf16"):
             self.precision = value.lower()

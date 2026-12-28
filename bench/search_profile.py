@@ -93,7 +93,8 @@ def main():
     ap.add_argument("--nodes", type=int, default=3200)
     ap.add_argument("--searches", default="gumbel,puct")
     ap.add_argument("--leaves", default="8,32,128,256")
-    ap.add_argument("--inference", default="auto", choices=["auto", "eager", "graphs"])
+    ap.add_argument("--inference", default="auto",
+                    choices=["auto", "eager", "graphs", "tensorrt"])
     ap.add_argument("--precision", default="fp16", choices=["fp32", "fp16", "bf16"])
     ap.add_argument("--overlap", action="store_true",
                     help="walk the tree for the next call while the card works on this one")
@@ -109,7 +110,7 @@ def main():
     planes, h, w = cc.OBS_SHAPE
     path = "eager"
     if engine.forward() is not None:  # captures every graph the widths below need
-        path = f"graphs {a.precision}"
+        path = "tensorrt fp16" if a.inference == "tensorrt" else f"graphs {a.precision}"
     else:
         for b in sorted({padded_size(x) for x in range(1, max(widths) + 1)}):
             engine.evaluate(np.zeros((b, planes, h, w), np.float32))

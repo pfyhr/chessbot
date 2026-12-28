@@ -293,3 +293,60 @@ def test_the_engine_overlaps_its_calls(tmp_path):
     assert move in cc.Position().legal_moves()
     eng.now = __import__("time").perf_counter
     assert eng.run_search(500)[3] == 500  # and the next search starts clean
+
+
+def has_tensorrt() -> bool:
+    try:
+        import tensorrt  # noqa: F401
+    except ImportError:
+        return False
+    return torch.cuda.is_available()
+
+
+tensorrt = pytest.mark.skipif(not has_tensorrt(), reason="needs a CUDA card and TensorRT")
+
+
+@tensorrt
+def test_tensorrt_agrees_with_the_eager_net(tmp_path, monkeypatch):
+    from chessbot.play_forward import TrtForward
+
+    monkeypatch.setenv("CHESSBOT_CACHE", str(tmp_path))
+    net = small_net().to("cuda")
+    fwd = TrtForward(net, "cuda", [4, 16, 64])
+    assert len(list((tmp_path / "trt").glob("*.plan"))) == 3
+    for n in (1, 3, 16, 50):
+        obs, legal, lens = real_batch(n)
+        with torch.no_grad():
+            logits, wdl = net(torch.from_numpy(obs).to("cuda"))
+            want_v = wdl_to_scalar(wdl).cpu().numpy()
+            want = logits.gather(1, torch.from_numpy(legal).to("cuda").long()).cpu().numpy()
+        compact, values = fwd.dense(obs, legal)
+        for r, k in enumerate(lens):
+            assert np.abs(compact[r, :k] - want[r, :k]).max() < 0.15
+        assert np.abs(values - want_v).max() < 0.08
+    # Two calls on the card, as the engine's overlap makes them.
+    obs, legal, _ = real_batch(16)
+    want_a, want_b = fwd.dense(obs[:3], legal[:3]), fwd.dense(obs[3:], legal[3:])
+    a = fwd.launch(*packed_of(obs[:3], legal[:3]))
+    b = fwd.launch(*packed_of(obs[3:], legal[3:]))
+    got_a, got_b = fwd.collect(a), fwd.collect(b)
+    assert np.array_equal(got_a[0], want_a[0]) and np.array_equal(got_b[0], want_b[0])
+    # A second start reads the engines it built.
+    again = TrtForward(net, "cuda", [4, 16, 64])
+    assert np.array_equal(again.dense(obs[:3], legal[:3])[0], want_a[0])
+
+
+@tensorrt
+def test_the_engine_plays_through_tensorrt(tmp_path, monkeypatch):
+    from chessbot import uci
+    from chessbot.net import save_checkpoint
+
+    monkeypatch.setenv("CHESSBOT_CACHE", str(tmp_path / "cache"))
+    save_checkpoint(tmp_path / "gen1.pt", small_net())
+    eng = uci.Engine(tmp_path, 2, 16, "cuda")
+    eng.root_noise, eng.search, eng.leaves, eng.inference = False, "puct", 32, "tensorrt"
+    move, _, _, done, _ = eng.run_search(1000)
+    assert done == 1000 and move in cc.Position().legal_moves()
+    assert type(eng.forward()).__name__ == "TrtForward"
+    eng.overlap = True
+    assert eng.run_search(1000)[3] == 1000

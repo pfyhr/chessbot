@@ -29,7 +29,13 @@ from __future__ import annotations
 import bisect
 import contextlib
 import copy
+import hashlib
 import importlib
+import os
+import re
+import tempfile
+import warnings
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -147,7 +153,7 @@ class PlayForward:
                 graph = torch.cuda.CUDAGraph()
                 with torch.cuda.graph(graph, pool=pool):
                     out = body(bits, scale, legal)
-                self.graphs[b] = (graph, bits, scale, legal, out)
+                self.graphs[b] = (graph.replay, bits, scale, legal, out)
             torch.cuda.synchronize()
 
     def size_for(self, n: int) -> int:
@@ -168,18 +174,23 @@ class PlayForward:
             raise RuntimeError("two calls are out already; collect the older one first")
         self.busy[k], self.turn = True, 1 - k
         h_bits, h_scale, h_legal, h_out = self.host[k]
-        graph, d_bits, d_scale, d_legal, d_out = self.graphs[self.size_for(n)]
+        run, d_bits, d_scale, d_legal, d_out = self.graphs[self.size_for(n)]
         h_bits[:n].copy_(torch.from_numpy(bits.view(np.int64)))
         h_scale[:n].copy_(torch.from_numpy(scale))
         h_legal[:n, :width].copy_(torch.from_numpy(legal))
-        d_bits[:n].copy_(h_bits[:n], non_blocking=True)
-        d_scale[:n].copy_(h_scale[:n], non_blocking=True)
-        d_legal[:n].copy_(h_legal[:n], non_blocking=True)
-        graph.replay()
-        h_out[:n].copy_(d_out[:n], non_blocking=True)
-        done = torch.cuda.Event()
-        done.record()
+        with self.on_stream():
+            d_bits[:n].copy_(h_bits[:n], non_blocking=True)
+            d_scale[:n].copy_(h_scale[:n], non_blocking=True)
+            d_legal[:n].copy_(h_legal[:n], non_blocking=True)
+            run()
+            h_out[:n].copy_(d_out[:n], non_blocking=True)
+            done = torch.cuda.Event()
+            done.record()
         return k, n, width, done
+
+    def on_stream(self):
+        """The stream every call is queued on: the default one here."""
+        return contextlib.nullcontext()
 
     def collect(self, ticket):
         """Wait for a launched call: the legal logits and the values."""
@@ -205,3 +216,146 @@ class PlayForward:
         weights = np.uint64(1) << np.arange(flat.shape[2], dtype=np.uint64)
         bits = ((flat != 0).astype(np.uint64) * weights).sum(axis=2, dtype=np.uint64)
         return self(bits, scale, legal)
+
+
+# TensorRT's fixed cost is low enough that padding a small call up to the next
+# of a few sizes costs nothing to speak of, and each size is an engine to build.
+TRT_SIZES = (1, 8, 32, 64, 128, 192, 256, 384, 512, 768, 1024)
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("CHESSBOT_CACHE", "~/.cache/chessbot")).expanduser()
+
+
+class TrtForward(PlayForward):
+    """`PlayForward` with the network itself run by TensorRT.
+
+    The graphed PyTorch call replays about 120 small kernels and takes 0.3 ms
+    before it has computed anything. TensorRT fuses the same network into
+    about 50 layers: 0.17 ms for 32 positions against 0.41, 0.34 ms for 256
+    against 0.83 (`bench/trt_trial.py`, RTX 5090). Unpacking the planes and
+    gathering the legal logits stay in PyTorch, as two small CUDA graphs
+    either side of the TensorRT call, all queued on one stream.
+
+    One engine is built per batch size, in a couple of seconds each, and kept
+    under `cache_dir()` keyed by the weights, the size, the TensorRT version
+    and the card, so only the first start with a net pays for it.
+
+    Needs `tensorrt` (the wheel for PyTorch's CUDA version) and `onnx`.
+    """
+
+    def __init__(self, net: nn.Module, device: str, sizes):
+        if not device.startswith("cuda"):
+            raise ValueError(f"TensorRT needs a CUDA device, not {device!r}")
+        import tensorrt as trt
+
+        c, h, w = cc.OBS_SHAPE
+        self.device, self.precision = device, "fp16"
+        # Kept for the same reason as in `PlayForward`: nothing below holds a
+        # reference to memory, only addresses.
+        self.net = fold_batchnorm(net).half()
+        self.sizes = sorted(set(sizes))
+        self.cap = cap = self.sizes[-1]
+        self.host = [
+            (torch.zeros(cap, c, dtype=torch.int64).pin_memory(),
+             torch.zeros(cap, c, dtype=torch.float32).pin_memory(),
+             torch.zeros(cap, WIDTH, dtype=torch.int32).pin_memory(),
+             torch.zeros(cap, WIDTH + 1, dtype=torch.float32).pin_memory())
+            for _ in range(2)
+        ]
+        self.busy = [False, False]
+        self.turn = 0
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "net.onnx"
+            example = torch.zeros(2, c, h, w, device=device, dtype=torch.float16)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                torch.onnx.export(
+                    self.net, example, str(path), input_names=["planes"],
+                    output_names=["logits", "wdl"], opset_version=17, dynamo=False,
+                    dynamic_axes={"planes": {0: "n"}, "logits": {0: "n"}, "wdl": {0: "n"}},
+                )
+            onnx_bytes = path.read_bytes()
+        tag = hashlib.sha256(onnx_bytes).hexdigest()[:16]
+        card = re.sub(r"[^A-Za-z0-9]+", "-", torch.cuda.get_device_name(torch.device(device)))
+        plans = cache_dir() / "trt"
+        plans.mkdir(parents=True, exist_ok=True)
+        logger = trt.Logger(trt.Logger.ERROR)
+        runtime = trt.Runtime(logger)
+
+        def plan_for(b: int) -> bytes:
+            file = plans / f"{tag}-b{b}-trt{trt.__version__}-{card}.plan"
+            if file.exists():
+                return file.read_bytes()
+            builder = trt.Builder(logger)
+            network = builder.create_network(
+                1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED))
+            parser = trt.OnnxParser(network, logger)
+            if not parser.parse(onnx_bytes):
+                raise RuntimeError("; ".join(str(parser.get_error(i))
+                                             for i in range(parser.num_errors)))
+            config = builder.create_builder_config()
+            profile = builder.create_optimization_profile()
+            profile.set_shape("planes", (b, c, h, w), (b, c, h, w), (b, c, h, w))
+            config.add_optimization_profile(profile)
+            plan = builder.build_serialized_network(network, config)
+            if plan is None:
+                raise RuntimeError(f"TensorRT built no engine for {b} positions")
+            plan = bytes(plan)
+            part = file.with_suffix(f".{os.getpid()}.part")
+            part.write_bytes(plan)
+            part.replace(file)  # whole or absent: two engines may start at once
+            return plan
+
+        def unpack(bits, scale, x):
+            x.copy_(unpack_obs(bits, scale, cc.OBS_SHAPE))
+
+        def gather(logits, wdl, legal):
+            compact = logits.gather(1, legal.long()).float()
+            return torch.cat([compact, wdl_to_scalar(wdl.float()).unsqueeze(1)], 1)
+
+        def captured(fn, *args):
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                for _ in range(3):
+                    fn(*args)
+            torch.cuda.current_stream().wait_stream(side)
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph, pool=pool):
+                out = fn(*args)
+            return graph, out
+
+        self.graphs, self.keep = {}, []
+        with torch.cuda.device(torch.device(device)):
+            self.stream = torch.cuda.Stream()
+            handle = self.stream.cuda_stream
+            pool = torch.cuda.graph_pool_handle()
+            for b in reversed(self.sizes):
+                engine = runtime.deserialize_cuda_engine(plan_for(b))
+                ctx = engine.create_execution_context()
+                bits = torch.zeros(b, c, dtype=torch.int64, device=device)
+                scale = torch.zeros(b, c, dtype=torch.float32, device=device)
+                legal = torch.zeros(b, WIDTH, dtype=torch.int32, device=device)
+                x = torch.zeros(b, c, h, w, dtype=torch.float16, device=device)
+                logits = torch.zeros(b, cc.POLICY_LEN, dtype=torch.float16, device=device)
+                wdl = torch.zeros(b, 3, dtype=torch.float16, device=device)
+                ctx.set_input_shape("planes", (b, c, h, w))
+                for name, t in (("planes", x), ("logits", logits), ("wdl", wdl)):
+                    ctx.set_tensor_address(name, t.data_ptr())
+                before, _ = captured(unpack, bits, scale, x)
+                after, out = captured(gather, logits, wdl, legal)
+
+                def run(before=before, ctx=ctx, after=after):
+                    before.replay()
+                    ctx.execute_async_v3(handle)
+                    after.replay()
+
+                self.graphs[b] = (run, bits, scale, legal, out)
+                self.keep.append((engine, ctx, x, logits, wdl, before, after))
+            torch.cuda.synchronize()
+
+    def on_stream(self):
+        # TensorRT adds a wait to every call queued on the default stream.
+        return torch.cuda.stream(self.stream)
