@@ -195,14 +195,19 @@ class Engine:
         self.sims = 128
         self.root_actions = 32
         self.root_noise = True
-        self.leaves = 32
+        # Leaves in one network call. 0 leaves it to `width()`, which knows what
+        # a call costs on the path the network takes.
+        self.leaves = 0
         self.per_move = 16
         self.c_visit: float | None = None  # None: the core's default
         self.c_scale: float | None = None
-        # "gumbel": sequential halving at the root, the improved policy below
-        # it. "puct": the 2017 rule throughout, with Lc0's constants unless
-        # set here. See `mcts.rs`.
-        self.search = "gumbel"
+        # "puct": the 2017 rule throughout, with Lc0's constants unless set
+        # here. "gumbel": sequential halving at the root, the improved policy
+        # below it, which is what self-play uses. PUCT is the one that plays:
+        # with the same net it beat the halving search by 263 Elo at 800 nodes
+        # and 392 at 3200, and it keeps gaining where that one stops
+        # (`bench/results/2026-12-28-gap-to-lc0`). See `mcts.rs`.
+        self.search = "puct"
         self.cpuct: float | None = None
         self.fpu_reduction: float | None = None
         self.policy_temperature: float | None = None
@@ -261,6 +266,33 @@ class Engine:
             self.cache[self.generation] = n.eval()
         return self.cache[self.generation]
 
+    def width(self) -> int:
+        """Leaves in one network call: the `Leaves` option, or a default for
+        the path the network takes.
+
+        A wider call is cheaper per position and worse per node, since its
+        leaves are chosen blind to each other's results. Where a call is fast
+        the balance sits at a narrower one. At 5+0.05 on a 5090 the graphed
+        call played best at 128 leaves of 32 to 256, and TensorRT, whose call
+        costs half as much, at 64 or 128
+        (`bench/results/2026-12-28-play-on-cuda`). Everywhere else the call
+        is slow and 32 is what has been played.
+        """
+        if self.leaves:
+            return self.leaves
+        if self.search != "puct" or self.forward_kind() is None:
+            return 32
+        return 64 if self.forward_kind() == "tensorrt" else 128
+
+    def forward_kind(self) -> str | None:
+        """ "graphs" or "tensorrt" where the network is called through
+        `play_forward`, None where it is called eagerly: off CUDA, on request,
+        and for an Lc0 net."""
+        if (self.lc0_net is not None or self.inference == "eager"
+                or not self.device.startswith("cuda")):
+            return None
+        return "tensorrt" if self.inference == "tensorrt" else "graphs"
+
     def forward(self):
         """The graphed network call for this net and call width, or None where
         the eager call is used: off CUDA, on request, and for an Lc0 net.
@@ -268,16 +300,16 @@ class Engine:
         Graphs are captured for every batch size up to the widest call the
         search may make, so asking for wider calls later captures them again.
         """
-        if (self.lc0_net is not None or self.inference == "eager"
-                or not self.device.startswith("cuda")):
+        kind = self.forward_kind()
+        if kind is None:
             return None
-        cap = padded_size(self.leaves)
-        key = (self.generation, self.inference == "tensorrt", self.precision, self.compile)
+        cap = padded_size(self.width())
+        key = (self.generation, kind, self.precision, self.compile)
         fwd = self.forwards.get(key)
         if fwd is None or fwd.cap < cap:
             from .play_forward import TRT_SIZES, PlayForward, TrtForward
 
-            if self.inference == "tensorrt":
+            if kind == "tensorrt":
                 sizes = [b for b in TRT_SIZES if b < cap] + [cap]
                 fwd = TrtForward(self.net(), self.device, sizes)
             else:
@@ -305,7 +337,7 @@ class Engine:
             out(f"option name Sims type spin default {self.sims} min 1 max 100000")
             out(f"option name RootActions type spin default {self.root_actions} min 2 max 256")
             out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
-            out(f"option name Leaves type spin default {self.leaves} min 1 max 1024")
+            out(f"option name Leaves type spin default {self.leaves} min 0 max 1024")
             out(f"option name LeavesPerMove type spin default {self.per_move} min 1 max 256")
             out("option name CVisit type string default 50")
             out("option name CScale type string default 0.1")
@@ -362,7 +394,7 @@ class Engine:
         elif name == "RootNoise":
             self.root_noise = value.lower() in ("true", "1", "on", "yes")
         elif name == "Leaves":
-            self.leaves = max(1, int(value))
+            self.leaves = max(0, int(value))
         elif name == "LeavesPerMove":
             self.per_move = max(1, int(value))
         elif name == "CVisit":
@@ -422,13 +454,13 @@ class Engine:
             planes, h, w = cc.OBS_SHAPE
             if self.forward() is None:  # the graphs were warmed as they were captured
                 for b in BATCH_SIZES:
-                    if b <= padded_size(self.leaves):
+                    if b <= padded_size(self.width()):
                         self.evaluate(np.zeros((b, planes, h, w), np.float32))
             self.run_search(16)
             # With several leaves per call the speed depends on the mix of
             # halving phases, so time a search long enough to have every phase
             # at its usual width.
-            _, _, elapsed, done, _ = self.run_search(48 if self.leaves == 1 else 320)
+            _, _, elapsed, done, _ = self.run_search(48 if self.width() == 1 else 320)
             if self.per_move > 1 and done:
                 # Several leaves per root move fill their calls better the
                 # larger the tree, so time a search the size of a real move.
@@ -611,7 +643,7 @@ class Engine:
             max_considered=self.root_actions,
             seed=self.rng.getrandbits(63),
             root_noise=self.root_noise,
-            leaves=self.leaves,
+            leaves=self.width(),
             per_move=self.per_move,
             c_visit=self.c_visit,
             c_scale=self.c_scale,
@@ -625,7 +657,7 @@ class Engine:
         # walked for the next one. The core allows that under PUCT with
         # several leaves a call.
         overlap = (fwd is not None and self.overlap and self.search == "puct"
-                   and self.leaves > 1)
+                   and self.width() > 1)
         flying = None
         batches, worst, cut, quitting = 0, 0.0, None, False
         rows, in_net = 0, 0.0

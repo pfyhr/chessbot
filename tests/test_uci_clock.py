@@ -36,6 +36,9 @@ def engine(tmp_path, monkeypatch):
 
     eng = uci.Engine(tmp_path, 1, 8, "cpu")
     eng.root_noise = False
+    # Most of these tests are about laying out the halving search's schedule
+    # for the time allowed. PUCT has no schedule; its tests ask for it by name.
+    eng.search = "gumbel"
     eng.leaves = 1  # one simulation per network call, so the fake clock counts simulations
     eng.now = clock = FakeClock()
     eng.pending_input = lambda: []  # pytest's stdin cannot be polled
@@ -330,3 +333,33 @@ def test_the_puct_constants_change_the_search():
     assert default != searched(policy_temperature=1.0)
     visits = [row[3] for row in default]
     assert sum(visits) == 400 and visits[0] == max(visits)
+
+
+def test_puct_is_the_search_that_plays(tmp_path, capsys):
+    planes, h, w = cc.OBS_SHAPE
+    torch.manual_seed(0)
+    save_checkpoint(tmp_path / "gen1.pt",
+                    Net(planes, (h, w), cc.POLICY_LEN, blocks=1, channels=8, policy_head="conv"))
+    eng = uci.Engine(tmp_path, 1, 8, "cpu")
+    assert eng.search == "puct"
+    eng.handle("uci")
+    said = capsys.readouterr().out
+    assert "option name Search type combo default puct" in said
+    assert "option name Leaves type spin default 0 min 0" in said
+
+
+def test_the_call_width_follows_the_path_the_network_takes(engine):
+    engine.leaves, engine.search = 0, "puct"
+    assert engine.width() == 32  # an eager call, as on the CPU here
+    engine.device = "cuda"  # only the name is read
+    assert engine.width() == 128
+    engine.inference = "tensorrt"
+    assert engine.width() == 64
+    engine.inference = "eager"
+    assert engine.width() == 32
+    engine.inference, engine.search = "auto", "gumbel"
+    assert engine.width() == 32
+    engine.handle("setoption name Leaves value 48")
+    assert engine.width() == 48
+    engine.handle("setoption name Leaves value 0")
+    assert engine.width() == 32
