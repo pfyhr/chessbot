@@ -9,9 +9,12 @@ games (test80 is strong play, with few mistakes in it), or simply that positions
 game are not in the data. Each is a short continuation of warm-A2 on mercury, scored
 with `bench/value_offline.py`.
 
-**The first two are not it. Mixing the search's value into the target makes the
-off-line error slightly worse, and adding early games with twice the mistakes moves it
-by less than the noise.**
+**The first two are not it, and the third is. Mixing the search's value into the
+target makes the off-line error slightly worse, and early games with twice the mistakes
+move it by less than the noise. Adding positions one move off the games, with a
+teacher's value, cuts the error after a random move from 0.304 to 0.126, below Lc0's
+net of our size, and the net that results beats the control by 60 ± 39 Elo at 800
+nodes.**
 
 ## The arms
 
@@ -29,6 +32,7 @@ the positions next to them (mean squared error, lower is better):
 | half result, half search value | 0.075 | 0.214 | 0.320 | 0.317 |
 | search value as the target | 0.078 | 0.225 | 0.332 | 0.329 |
 | control with early games mixed in | 0.077 | 0.215 | 0.297 | 0.303 |
+| **control with positions off the line added** | 0.075 | **0.159** | **0.126** | **0.170** |
 | Lc0 96x8 | 0.095 | 0.173 | 0.175 | 0.190 |
 | Lc0 15x192 (400 positions) | 0.051 | 0.111 | 0.096 | 0.102 |
 
@@ -72,14 +76,54 @@ mistake. The arm reads 0.297 against the control's 0.304, inside the noise.
 So this arm does not say that mistakes in the data do not help. It says that a
 run's early games are not a cheap source of them.
 
-## 3. Positions off the line, with a teacher's value
+## 3. Positions off the line, with a teacher's value: this is it
 
-Running. `bench/offline_shard.py` leaves every game of the six shards at five plies by
-one move, half of them random and half a move the game's search visited and did not
-play, and has Lc0's 15x192 net label the position after it (its error there is 0.096,
-a third of ours). The arm takes the control's batches and 512 of these positions on
-top of each. Its off-line error and its play against the control at equal nodes
-follow here.
+`bench/offline_shard.py` leaves every game of the six shards at five plies by one
+move: half the time a random legal move, half the time a move the game's search
+visited and did not play, drawn by its visits. The position after that move is a
+training position, 1,312,965 of them, made in 16 minutes. Lc0's 15x192 net
+(`t40-42850`) gives each its policy and its win/draw/loss; its own error after a random
+move is 0.096, a third of ours. For the side to move the teacher's mean value is +0.49
+after a random move and +0.20 after a visited one.
+
+The arm takes the control's batches, the same 1,024 game positions a step, and 512 of
+these on top (`train_supervised --extra`): 75 minutes on mercury.
+
+| | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| with positions off the line | 0.075 | 0.159 | 0.126 | 0.170 |
+| less Lc0 96x8, same positions | -0.020 [-0.026, -0.013] | -0.013 [-0.022, -0.004] | -0.047 [-0.056, -0.038] | -0.024 [-0.035, -0.012] |
+
+- The error after a random move falls by more than half and is now below Lc0's net of
+  the same size on all four sets.
+- Two random moves were not trained on (every line leaves its game once), and that
+  error falls from 0.309 to 0.170. It is not the test's own shape learned by heart.
+- On the game positions nothing is lost against Stockfish (0.075). Against Lc0's
+  held-out games the policy is a little worse: cross-entropy 2.076 against 2.071,
+  top-1 47.0 % against 47.3 %.
+
+**In play: +60 ± 39 Elo.** The arm against the control, 800 nodes each, PUCT with 8
+leaves a call, 200 games from the gauntlet's book: 74 wins, 86 draws, 40 losses
+(58.5 %), no faults. The gap to Lc0's net of our size was about 160 Elo at equal
+nodes.
+
+## Reading
+
+The value head was never bad at chess; it had not been shown the positions a search
+asks about. An hour of them moves the error more than any change of target on the
+game positions did, and about a third of the net's gap to Lc0 goes with it (60 of
+roughly 160 Elo, both with wide intervals).
+
+What this arm is and is not:
+
+- It is a distillation: the labels are an Lc0 net's. By the project's rules that makes
+  it a test, not a net to pass a stage with. What it shows is which data is missing.
+- The same positions can be labelled by our own search, which is what self-play does.
+  Section 4 asks how good that label is.
+- It is short. 12,000 steps at a learning rate of 1e-4 from a finished net, 1.3M
+  lines seen about five times each. How much more a longer run, deeper lines or a larger
+  share buys is not measured.
 
 ## Reproduce
 

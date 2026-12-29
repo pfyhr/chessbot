@@ -18,6 +18,10 @@ mean squared error and correlation. The last line is the difference of the two
 errors with a 95 % interval from resampling the positions.
 
 Positions where the game is over are skipped, with their whole group.
+
+`--search N [N ...]` adds a row for our net with a search on top: the root value
+of a PUCT search of N nodes from each position (8 leaves a call, no noise). It
+says what our own search would be worth as the teacher of these positions.
 """
 
 from __future__ import annotations
@@ -70,6 +74,21 @@ def forward(net, positions, device):
     return torch.cat(logits).numpy(), torch.cat(values).numpy()
 
 
+@torch.no_grad()
+def searched(net, positions, device, nodes: int, at_once: int = 256) -> np.ndarray:
+    """The root value of a PUCT search of `nodes` nodes from each position."""
+    out = []
+    for i in range(0, len(positions), at_once):
+        search = core.ChessSearch(positions[i:i + at_once], sims=nodes, root_noise=False,
+                                  leaves=8, puct=True)
+        while (obs := search.next_batch()) is not None:
+            logits, wdl = net(torch.from_numpy(np.asarray(obs)).to(device))
+            search.submit(np.ascontiguousarray(logits.float().cpu().numpy()),
+                          np.ascontiguousarray(wdl_to_scalar(wdl.float()).cpu().numpy().astype(np.float32)))
+        out.append(np.asarray(search.values(), np.float32))
+    return np.concatenate(out)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("val")
@@ -78,6 +97,8 @@ def main() -> None:
     ap.add_argument("--count", type=int, default=1200)
     ap.add_argument("--sf-nodes", type=int, default=40_000)
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--search", type=int, nargs="*", default=[],
+                    help="also score our net's search value at these node counts")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
@@ -129,6 +150,12 @@ def main() -> None:
             errors[label, n] = (v - ref[n]) ** 2
             cells.append(f"MSE {errors[label, n].mean():.3f} r {np.corrcoef(v, ref[n])[0, 1]:.3f}")
         print(f"{label:14s}" + "".join(f"{c:>26s}" for c in cells))
+    for nodes in args.search:
+        cells = []
+        for n in SETS:
+            v = searched(ours, sets[n], device, nodes)
+            cells.append(f"MSE {((v - ref[n]) ** 2).mean():.3f} r {np.corrcoef(v, ref[n])[0, 1]:.3f}")
+        print(f"{f'ours, {nodes}':14s}" + "".join(f"{c:>26s}" for c in cells), flush=True)
     # Ours less the Lc0 net's, on the same positions: resample the positions.
     boot = np.random.default_rng(args.seed)
     cells = []

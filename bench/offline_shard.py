@@ -1,6 +1,6 @@
 """Positions next to the games of a store, labelled by a teacher, as shards of lines.
 
-    python bench/offline_shard.py OUT TEACHER.onnx SHARD [SHARD ...] [--per-game 5]
+    python bench/offline_shard.py OUT TEACHER SHARD [SHARD ...] [--per-game 5] [--nodes 200]
 
 `bench/value_offline.py` found our net's value good on the positions a game
 reaches and poor on the ones next to them, which a store of strong games does
@@ -13,9 +13,17 @@ each one leaves the game by one move:
              is none
 
 The position after that move is the training position. Its value and policy
-targets come from the teacher, an Lc0 network read by `chessbot.lc0_net`: its
-win/draw/loss output, and its policy over the legal moves. A position where the
-game is over is skipped.
+targets come from the teacher, which is one of two things:
+
+    NET.onnx     an Lc0 network read by `chessbot.lc0_net`: its win/draw/loss
+                 output, and its policy over the legal moves
+    a checkpoint one of our nets with a search on top: a PUCT search of
+                 `--nodes` nodes from the position (8 leaves a call, no noise).
+                 The policy target is each move's share of the visits. The
+                 value target has the search's root value as win less loss, and
+                 the net's own draw share where that leaves room for it
+
+A position where the game is over is skipped.
 
 The output is a folder of line shards (`gamestore.write_lines`): the game's
 moves up to the ply, then the move off it, so a replay gives the position its
@@ -36,6 +44,7 @@ import torch
 import chessbot_core as core
 from chessbot import gamestore
 from chessbot.lc0_net import Lc0Module
+from chessbot.net import net_from_checkpoint, wdl_to_scalar
 
 RANDOM, TRIED = 0, 1
 
@@ -88,6 +97,27 @@ def label(teacher, positions, device):
     return idx, prob, wdl / wdl.sum(1, keepdims=True)
 
 
+@torch.no_grad()
+def label_by_search(net, positions, device, nodes: int):
+    """Our own search as the teacher: visit shares and the root value."""
+    search = core.ChessSearch(positions, sims=nodes, root_noise=False, leaves=8, puct=True)
+    while (obs := search.next_batch()) is not None:
+        logits, wdl = net(torch.from_numpy(np.asarray(obs)).to(device))
+        search.submit(np.ascontiguousarray(logits.float().cpu().numpy()),
+                      np.ascontiguousarray(wdl_to_scalar(wdl.float()).cpu().numpy().astype(np.float32)))
+    q = np.clip(np.asarray(search.values(), np.float32), -1, 1)
+    obs = torch.from_numpy(np.stack([np.asarray(p.encode()) for p in positions]).astype(np.float32))
+    draw = torch.softmax(net(obs.to(device))[1].float(), -1)[:, 1].cpu().numpy()
+    draw = np.minimum(draw, 1 - np.abs(q))
+    wdl = np.stack([(1 - draw + q) / 2, draw, (1 - draw - q) / 2], axis=1)
+    idx, prob = [], []
+    for pos, rows in zip(positions, search.root_visits()):
+        total = max(1, sum(count for _, count in rows))
+        idx.append(np.array([pos.policy_index(uci) for uci, _ in rows], np.uint16))
+        prob.append(np.array([count / total for _, count in rows], np.float16))
+    return idx, prob, wdl
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("out")
@@ -96,7 +126,9 @@ def main() -> None:
     ap.add_argument("--per-game", type=int, default=5)
     ap.add_argument("--games", type=int, default=None, help="games taken from each shard (default all)")
     ap.add_argument("--part", type=int, default=200_000, help="lines in each shard written")
-    ap.add_argument("--batch", type=int, default=1024)
+    ap.add_argument("--nodes", type=int, default=200, help="nodes of the search, with a checkpoint as teacher")
+    ap.add_argument("--batch", type=int, default=None,
+                    help="positions labelled together (1024 for a network, 512 searches at once)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default=None)
     a = ap.parse_args()
@@ -104,7 +136,16 @@ def main() -> None:
     rng = random.Random(a.seed)
     device = a.device or ("mps" if torch.backends.mps.is_available() else (
         "cuda" if torch.cuda.is_available() else "cpu"))
-    teacher = Lc0Module(a.teacher).to(device).eval()
+    if a.teacher.endswith(".onnx"):
+        teacher = Lc0Module(a.teacher).to(device).eval()
+        teach = lambda positions: label(teacher, positions, device)
+        said = a.teacher
+    else:
+        teacher, _ = net_from_checkpoint(a.teacher, core.OBS_PLANES, (8, 8), core.POLICY_LEN, device)
+        teacher.eval()
+        teach = lambda positions: label_by_search(teacher, positions, device, a.nodes)
+        said = f"{a.teacher} with a search of {a.nodes} nodes"
+    a.batch = a.batch or (1024 if a.teacher.endswith(".onnx") else 512)
     os.makedirs(a.out, exist_ok=True)
 
     part = {"fens": [], "lines": [], "idx": [], "p": [], "wdl": [], "kind": []}
@@ -115,7 +156,7 @@ def main() -> None:
     def flush_wait():
         if not wait:
             return
-        idx, prob, wdl = label(teacher, [w[2] for w in wait], device)
+        idx, prob, wdl = teach([w[2] for w in wait])
         for (line, fen, _, kind), i, p, w in zip(wait, idx, prob, wdl):
             for key, value in zip(part, (fen, line, i, p, w, kind)):
                 part[key].append(value)
@@ -150,7 +191,7 @@ def main() -> None:
                         flush_part()
     flush_wait()
     flush_part()
-    print(f"done: {lines:,} lines in {written} shards under {a.out}, teacher {a.teacher}", flush=True)
+    print(f"done: {lines:,} lines in {written} shards under {a.out}, teacher {said}", flush=True)
 
 
 if __name__ == "__main__":

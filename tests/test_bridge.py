@@ -154,3 +154,15 @@ def test_encoding_is_torch_ready(positions):
     tensor = torch.from_numpy(batch)
     assert tensor.shape == (32, *cc.OBS_SHAPE)
     assert tensor.dtype == torch.float32
+
+
+def test_root_visits_cover_every_position_searched():
+    positions = [cc.Position(), cc.Position().after("e2e4"), cc.Position.from_fen("6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 30")]
+    search = cc.ChessSearch(positions, sims=48, root_noise=False, leaves=8, puct=True)
+    while (obs := search.next_batch()) is not None:
+        search.submit(np.zeros((len(obs), cc.POLICY_LEN), np.float32), np.zeros(len(obs), np.float32))
+    rows = search.root_visits()
+    assert len(rows) == 3
+    for pos, row, spent in zip(positions, rows, search.simulations()):
+        assert sorted(uci for uci, _ in row) == sorted(pos.legal_moves())
+        assert sum(count for _, count in row) == spent
