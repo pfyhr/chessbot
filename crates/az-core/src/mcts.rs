@@ -80,7 +80,9 @@
 //! looked at for a long time, a forced win included. The Gumbel search looks
 //! at every root move it was allowed to consider.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
+use std::hash::{BuildHasherDefault, Hasher};
+use std::sync::{Arc, Mutex};
 
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
@@ -184,6 +186,105 @@ pub enum Status {
     Complete,
 }
 
+/// Evaluations kept by position ([`Game::eval_key`]), so that a position is
+/// sent to the network once: when a search reaches it again by another order
+/// of moves, and when the next search of the game walks back into the tree
+/// the last one built.
+///
+/// What is kept is what the network said: the value and the legal moves'
+/// logits, before any search setting touches them. Under PUCT a leaf found
+/// here is expanded and backed up on the spot, with its result in hand, and
+/// the walk for the next leaf goes on; it is counted as a simulation like any
+/// other. The oldest entries are dropped when the cache is full.
+pub struct EvalCache {
+    map: HashMap<u64, (f32, Box<[f32]>), BuildHasherDefault<KeyHasher>>,
+    order: VecDeque<u64>,
+    capacity: usize,
+    /// Leaves looked up, and how many of them were found.
+    pub lookups: u64,
+    pub hits: u64,
+}
+
+/// A cache that one search after another, and a caller, can hold.
+pub type SharedEvalCache = Arc<Mutex<EvalCache>>;
+
+/// The keys are hashes already.
+#[derive(Default)]
+struct KeyHasher(u64);
+
+impl Hasher for KeyHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = self.0.rotate_left(8) ^ u64::from(b);
+        }
+    }
+    fn write_u64(&mut self, key: u64) {
+        self.0 = key;
+    }
+}
+
+impl EvalCache {
+    /// Room for `capacity` positions.
+    pub fn new(capacity: usize) -> Self {
+        Self {
+            map: HashMap::default(),
+            order: VecDeque::new(),
+            capacity,
+            lookups: 0,
+            hits: 0,
+        }
+    }
+
+    pub fn shared(capacity: usize) -> SharedEvalCache {
+        Arc::new(Mutex::new(Self::new(capacity)))
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.map.is_empty()
+    }
+
+    pub fn clear(&mut self) {
+        self.map.clear();
+        self.order.clear();
+    }
+
+    /// The value kept under `key`, with its logits copied to `row`, if they
+    /// are for a position with `moves` legal moves. A position with another
+    /// number of moves is another position with the same key.
+    fn get(&mut self, key: u64, moves: usize, row: &mut Vec<f32>) -> Option<f32> {
+        self.lookups += 1;
+        let (value, logits) = self.map.get(&key)?;
+        if logits.len() != moves {
+            return None;
+        }
+        self.hits += 1;
+        row.clear();
+        row.extend_from_slice(logits);
+        Some(*value)
+    }
+
+    fn insert(&mut self, key: u64, value: f32, logits: impl Iterator<Item = f32>) {
+        if self.capacity == 0 || self.map.contains_key(&key) {
+            return;
+        }
+        while self.map.len() >= self.capacity {
+            match self.order.pop_front() {
+                Some(old) => self.map.remove(&old),
+                None => break,
+            };
+        }
+        self.map.insert(key, (value, logits.collect()));
+        self.order.push_back(key);
+    }
+}
+
 struct Edge<G: Game> {
     mv: G::Move,
     logit: f32,
@@ -282,6 +383,10 @@ pub struct Search<G: Game> {
     keys: Vec<(f32, f32)>,
     /// Path buffers that waiting simulations have finished with.
     spare_paths: Vec<Vec<(u32, usize)>>,
+    /// Evaluations kept by position. Read under PUCT only, in batched driving.
+    cache: Option<SharedEvalCache>,
+    /// Scratch for a cached position's logits.
+    cached: Vec<f32>,
     /// Batched driving only: visits each contender still has to start in the
     /// current phase, in `contenders` order.
     left: Vec<u32>,
@@ -314,6 +419,8 @@ struct Flight {
     node: u32,
     /// Descent path awaiting backup, as [`Search::path`].
     path: Vec<(u32, usize)>,
+    /// Where the evaluation is to be kept when it comes back.
+    key: Option<u64>,
 }
 
 impl<G: Game> Search<G> {
@@ -349,11 +456,39 @@ impl<G: Game> Search<G> {
             waiting: VecDeque::new(),
             keys: Vec::new(),
             spare_paths: Vec::new(),
+            cache: None,
+            cached: Vec::new(),
             left: Vec::new(),
             left_ready: false,
         };
         s.seed_gumbel(rng);
         s
+    }
+
+    /// Keep evaluations in `cache` and take from it what is already there.
+    /// Call before the first batch. Only [`Search::prepare_batch`] under PUCT
+    /// uses it; every other way of driving a search leaves it alone.
+    pub fn set_cache(&mut self, cache: SharedEvalCache) {
+        self.cache = Some(cache);
+    }
+
+    /// Expand `idx` from the cache if its evaluation is there. Returns the
+    /// value on a hit, and the key to keep the evaluation under on a miss.
+    fn expand_from_cache(&mut self, idx: u32) -> (Option<f32>, Option<u64>) {
+        let Some(cache) = self.cache.clone() else {
+            return (None, None);
+        };
+        let node = &self.nodes[idx as usize];
+        let Some(key) = node.pos.eval_key() else {
+            return (None, None);
+        };
+        let mut row = std::mem::take(&mut self.cached);
+        let hit = cache.lock().unwrap().get(key, node.moves.len(), &mut row);
+        if let Some(value) = hit {
+            self.expand_node(idx, Logits::Legal(&row), value, None);
+        }
+        self.cached = row;
+        (hit, Some(key))
     }
 
     /// Gumbel noise is drawn up front so the ordering is fixed for the whole
@@ -569,6 +704,11 @@ impl<G: Game> Search<G> {
     /// search is done when zero comes back with nothing out
     /// ([`Search::is_complete`]). The halving search hands out one batch at a
     /// time: its phases wait on results.
+    ///
+    /// With a cache ([`Search::set_cache`]) zero may also come back with
+    /// nothing out and the search not complete: every leaf the call reached
+    /// was in the cache, and it stopped to give the caller a turn. Call
+    /// again.
     pub fn prepare_batch(&mut self, max: usize, per_contender: usize) -> usize {
         if self.finished || max == 0 {
             return 0;
@@ -590,11 +730,22 @@ impl<G: Game> Search<G> {
                 self.finished = true;
                 return 0;
             }
-            self.flights.push(Flight {
-                node: 0,
-                path: Vec::new(),
-            });
-            return 1;
+            let (hit, key) = match self.cfg.puct {
+                Some(_) => self.expand_from_cache(0),
+                None => (None, None),
+            };
+            if hit.is_none() {
+                self.flights.push(Flight {
+                    node: 0,
+                    path: Vec::new(),
+                    key,
+                });
+                return 1;
+            }
+            // As in `apply_batch_rows`: the root evaluation is not a simulation.
+            self.start_root_phases();
+            self.nodes[0].visits = 1;
+            self.left_ready = false;
         }
         if self.cfg.puct.is_some() {
             return self.prepare_batch_puct(max);
@@ -631,7 +782,7 @@ impl<G: Game> Search<G> {
                                     self.nodes[n as usize].edges[e].inflight += 1;
                                 }
                                 let path = self.keep_path();
-                                self.flights.push(Flight { node, path });
+                                self.flights.push(Flight { node, path, key: None });
                                 break;
                             }
                             Descent::Settled => {}
@@ -676,6 +827,14 @@ impl<G: Game> Search<G> {
     /// quarter of `max` the batch goes out as it is.
     fn prepare_batch_puct(&mut self, max: usize) -> usize {
         let allowed = max.div_ceil(4);
+        // Leaves found in the cache cost no call, so a walk through cached
+        // ground could go on for a long time before `max` leaves need one.
+        // After this many of them the call returns with the leaves it has,
+        // which may be none, so that the caller, who may be watching a
+        // clock, gets its turn.
+        let patience = (32 * max).max(64);
+        let mut from_cache = 0;
+        let mut rested = false;
         while self.flights.len() < max {
             let Some(edge) = self.next_root_edge() else {
                 break;
@@ -683,11 +842,21 @@ impl<G: Game> Search<G> {
             self.sims_done += 1;
             match self.descend(edge) {
                 Descent::Leaf(node) => {
+                    let (hit, key) = self.expand_from_cache(node);
+                    if let Some(value) = hit {
+                        self.backup(node, value);
+                        from_cache += 1;
+                        if from_cache >= patience {
+                            rested = true;
+                            break;
+                        }
+                        continue;
+                    }
                     for &(n, e) in &self.path {
                         self.nodes[n as usize].edges[e].inflight += 1;
                     }
                     let path = self.keep_path();
-                    self.flights.push(Flight { node, path });
+                    self.flights.push(Flight { node, path, key });
                 }
                 Descent::Settled => {}
                 Descent::Collision(_) => {
@@ -705,10 +874,11 @@ impl<G: Game> Search<G> {
         }
         if self.flights.is_empty() {
             if self.waiting.is_empty() {
-                // Out of budget, or the root is settled. A collision needs a
-                // leaf in flight, so there is nothing to take back.
+                // Out of budget, or the root is settled -- or resting, and
+                // then the search is not over. A collision needs a leaf in
+                // flight, so there is nothing to take back.
                 debug_assert!(self.phantoms.is_empty());
-                self.finished = true;
+                self.finished = !rested;
             } else {
                 // Every simulation ran into a leaf of a batch still out, or
                 // the budget is spent. No batch goes out to carry these
@@ -776,7 +946,7 @@ impl<G: Game> Search<G> {
         };
         debug_assert_eq!(values.len(), flights.len());
         for (k, flight) in flights.into_iter().enumerate() {
-            self.expand_node(flight.node, row(k), values[k]);
+            self.expand_node(flight.node, row(k), values[k], flight.key);
             if flight.node == 0 {
                 // As in `apply`: the root evaluation is not a simulation.
                 self.start_root_phases();
@@ -831,7 +1001,7 @@ impl<G: Game> Search<G> {
 
     fn apply_logits(&mut self, logits: Logits<'_>, value: f32) {
         let idx = self.pending;
-        prof_time!("ns_expand_node", self.expand_node(idx, logits, value));
+        prof_time!("ns_expand_node", self.expand_node(idx, logits, value, None));
 
         if idx == 0 {
             self.start_root_phases();
@@ -843,7 +1013,9 @@ impl<G: Game> Search<G> {
         prof_time!("ns_backup", self.backup(idx, value));
     }
 
-    fn expand_node(&mut self, idx: u32, logits: Logits<'_>, value: f32) {
+    /// `keep` is the key to put this evaluation in the cache under, for one
+    /// that came from the network.
+    fn expand_node(&mut self, idx: u32, logits: Logits<'_>, value: f32, keep: Option<u64>) {
         let node = &mut self.nodes[idx as usize];
         node.value = value;
         node.expanded = true;
@@ -888,6 +1060,9 @@ impl<G: Game> Search<G> {
                     let raw = logit_of(i, mv);
                     (raw / p.policy_temperature, raw)
                 }));
+                if let (Some(key), Some(cache)) = (keep, &self.cache) {
+                    cache.lock().unwrap().insert(key, value, keys.iter().map(|k| k.1));
+                }
                 let max = keys.iter().map(|k| k.0).fold(f32::NEG_INFINITY, f32::max);
                 if max.is_finite() {
                     let mut sum = 0.0f32;
@@ -2326,6 +2501,201 @@ mod tests {
             }
             pos.play(moves[rng.below(moves.len())]);
         }
+    }
+
+    /// A "network" that reads the cache key and nothing else, as the cache
+    /// takes it to: the same position by another road gets the same answer.
+    fn keyed_eval<G: Game>(pos: &G) -> (Vec<f32>, f32) {
+        let mut h = pos.eval_key().expect("a game with keys") | 1;
+        let mut next = move || {
+            h ^= h << 13;
+            h ^= h >> 7;
+            h ^= h << 17;
+            (h >> 40) as f32 / (1u32 << 24) as f32
+        };
+        let logits = (0..G::POLICY_LEN).map(|_| 4.0 * next() - 2.0).collect();
+        (logits, 1.6 * next() - 0.8)
+    }
+
+    /// A PUCT search driven in batches of up to `max`, with or without a
+    /// cache. Returns the search and how many positions went to the network.
+    fn run_cached<G: Game>(
+        root: G,
+        sims: u32,
+        max: usize,
+        cache: Option<&SharedEvalCache>,
+    ) -> (Search<G>, usize) {
+        let mut s = Search::new(root, puct(sims), &mut Rng::new(1));
+        if let Some(c) = cache {
+            s.set_cache(c.clone());
+        }
+        let mut asked = 0;
+        while !s.is_complete() {
+            if s.prepare_batch(max, 1) == 0 {
+                continue; // done, or a rest in cached ground
+            }
+            let (mut logits, mut values) = (Vec::new(), Vec::new());
+            for pos in s.batch_positions() {
+                let (l, v) = keyed_eval(pos);
+                logits.extend(l);
+                values.push(v);
+            }
+            asked += values.len();
+            s.apply_batch(&logits, &values);
+        }
+        (s, asked)
+    }
+
+    fn midgame() -> crate::chess::ChessPos {
+        use crate::chess::ChessPos;
+        let mut rng = Rng::new(8);
+        let mut pos = ChessPos::new();
+        let mut moves = Vec::new();
+        for _ in 0..12 {
+            assert!(pos.expand(&mut moves).is_none());
+            pos.play(moves[rng.below(moves.len())]);
+        }
+        pos
+    }
+
+    #[test]
+    fn one_leaf_at_a_time_the_cache_changes_nothing_but_the_calls() {
+        // A leaf found in the cache is expanded and backed up where the
+        // network's answer would have been, so the search is the same search.
+        for root in [crate::chess::ChessPos::new(), midgame()] {
+            let (plain, asked_plain) = run_cached(root.clone(), 3000, 1, None);
+            let cache = EvalCache::shared(1 << 20);
+            let (kept, asked_kept) = run_cached(root, 3000, 1, Some(&cache));
+            assert_eq!(outcome_of(&kept), outcome_of(&plain));
+            assert_eq!(asked_plain, 3001); // the root and every simulation
+            let c = cache.lock().unwrap();
+            // Transpositions: the same position by another order of moves.
+            assert!(c.hits > 0, "3000 simulations met no position twice");
+            assert_eq!(asked_kept as u64 + c.hits, 3001);
+            assert_eq!(c.len(), asked_kept);
+        }
+    }
+
+    #[test]
+    fn a_search_repeated_asks_the_network_nothing() {
+        let cache = EvalCache::shared(1 << 20);
+        let (first, asked) = run_cached(midgame(), 800, 1, Some(&cache));
+        assert!(asked > 700);
+        let (again, asked) = run_cached(midgame(), 800, 1, Some(&cache));
+        assert_eq!(asked, 0, "the root and every leaf were in the cache");
+        assert_eq!(outcome_of(&again), outcome_of(&first));
+        // Wider calls choose other leaves, most of them known all the same.
+        let (wide, asked) = run_cached(midgame(), 800, 32, Some(&cache));
+        assert_eq!(wide.simulations(), 800);
+        assert!(asked < 400, "{asked} positions asked for with the tree in the cache");
+    }
+
+    #[test]
+    fn the_next_move_starts_from_what_the_last_search_learned() {
+        // Play the move the search chose and a reply it looked at: most of
+        // the new search's first leaves were evaluated by the old one.
+        let cache = EvalCache::shared(1 << 20);
+        let root = midgame();
+        let (first, _) = run_cached(root.clone(), 2000, 16, Some(&cache));
+        let (mv, _) = first.result();
+        let mut pos = root;
+        pos.play(mv);
+        let (reply, _) = run_cached(pos.clone(), 2000, 16, Some(&cache));
+        pos.play(reply.result().0);
+        let before = cache.lock().unwrap().hits;
+        let (_, asked) = run_cached(pos, 400, 16, Some(&cache));
+        let hits = cache.lock().unwrap().hits - before;
+        assert!(hits > 100, "{hits} of 400 simulations found their leaf, {asked} asked for");
+    }
+
+    #[test]
+    fn cached_wide_batches_keep_the_books() {
+        let cache = EvalCache::shared(1 << 20);
+        for (sims, max) in [(64u32, 8usize), (800, 32), (800, 128), (800, 32)] {
+            let (s, asked) = run_cached(midgame(), sims, max, Some(&cache));
+            assert_eq!(s.simulations(), sims, "sims {sims} max {max}");
+            assert!(asked <= sims as usize + 1);
+            assert!(
+                s.nodes.iter().all(|n| n.edges.iter().all(|e| e.inflight == 0)),
+                "a simulation is still marked as waiting"
+            );
+            assert!(s.phantoms.is_empty() && s.flights.is_empty());
+            let visits: u32 = s.nodes[0].edges.iter().map(|e| e.visits).sum();
+            assert_eq!(visits, sims);
+        }
+    }
+
+    #[test]
+    fn the_caller_gets_a_turn_while_cached_ground_is_walked() {
+        // A warm cache and a narrow call: the walk comes back to the caller
+        // every so often, not at the end of what the cache knows. The second
+        // search is the first one again and then 5,000 simulations more.
+        let cache = EvalCache::shared(1 << 20);
+        run_cached(midgame(), 20_000, 1, Some(&cache));
+        let mut s = Search::new(midgame(), puct(25_000), &mut Rng::new(1));
+        s.set_cache(cache.clone());
+        let (mut most, mut rests, mut asked) = (0, 0, 0);
+        while !s.is_complete() {
+            let before = s.simulations();
+            let n = s.prepare_batch(1, 1);
+            most = most.max(s.simulations() - before);
+            if n == 0 {
+                rests += usize::from(!s.is_complete());
+                continue;
+            }
+            asked += n;
+            let (mut logits, mut values) = (Vec::new(), Vec::new());
+            for pos in s.batch_positions() {
+                let (l, v) = keyed_eval(pos);
+                logits.extend(l);
+                values.push(v);
+            }
+            s.apply_batch(&logits, &values);
+        }
+        assert_eq!(s.simulations(), 25_000);
+        assert!(most <= 64 + 1, "{most} simulations in one call of one leaf");
+        assert!(rests >= 20_000 / 64, "{rests} rests in 20,000 cached simulations");
+        assert!(asked > 0 && asked <= 5000, "{asked} leaves asked for past the old tree");
+    }
+
+    #[test]
+    fn a_full_cache_drops_its_oldest() {
+        let mut c = EvalCache::new(2);
+        let mut row = Vec::new();
+        c.insert(1, 0.1, [1.0f32, 2.0].into_iter());
+        c.insert(2, 0.2, [3.0f32].into_iter());
+        c.insert(1, 0.9, [9.0f32, 9.0].into_iter()); // already there: kept as it was
+        assert_eq!(c.get(1, 2, &mut row), Some(0.1));
+        assert_eq!(row, [1.0, 2.0]);
+        c.insert(3, 0.3, [4.0f32].into_iter());
+        assert_eq!(c.len(), 2);
+        assert_eq!(c.get(1, 2, &mut row), None);
+        assert_eq!(c.get(2, 1, &mut row), Some(0.2));
+        assert_eq!(c.get(3, 1, &mut row), Some(0.3));
+        // Another number of legal moves is another position.
+        assert_eq!(c.get(3, 2, &mut row), None);
+        assert_eq!((c.lookups, c.hits), (5, 3));
+        c.clear();
+        assert!(c.is_empty() && c.get(2, 1, &mut row).is_none());
+        let mut none = EvalCache::new(0);
+        none.insert(1, 0.1, [1.0f32].into_iter());
+        assert!(none.is_empty());
+    }
+
+    #[test]
+    fn a_position_seen_before_has_its_own_key() {
+        use crate::chess::ChessPos;
+        let mut pos = ChessPos::new();
+        let first = pos.eval_key();
+        let mut moves = Vec::new();
+        for uci in ["g1f3", "g8f6", "f3g1", "f6g8"] {
+            pos.expand(&mut moves);
+            let mv = *moves.iter().find(|m| m.to_uci(shakmaty::CastlingMode::Standard).to_string() == uci).unwrap();
+            pos.play(mv);
+        }
+        assert!(first.is_some());
+        assert_ne!(pos.eval_key(), first, "the start position, the second time");
+        assert_eq!(ChessPos::new().eval_key(), first);
     }
 
     /// Drive a PUCT search with up to `depth` batches out at once: a batch

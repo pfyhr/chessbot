@@ -42,8 +42,12 @@ def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
     engine.search, engine.leaves = search, leaves
     engine.pos = cc.Position()
     engine.run_search(max(64, nodes // 8))  # the call sizes this width uses, once
+    # Each line starts with nothing kept: the lines before it searched the
+    # same positions, and would hand this one most of its answers.
+    if (kept := engine.eval_cache()) is not None:
+        kept.clear()
     total = done = net = 0.0
-    calls = rows = 0
+    calls = rows = cached = 0
     for fen in POSITIONS:
         engine.pos = cc.Position.from_fen(fen)
         _, _, elapsed, _, n = engine.run_search(nodes)
@@ -52,10 +56,12 @@ def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
         net += engine.last["net"]
         calls += engine.last["batches"]
         rows += engine.last["rows"]
+        cached += engine.last["cached"]
     return dict(
         search=search, leaves=leaves, nodes_per_s=round(done / total),
-        per_call=round(rows / calls, 1),
-        ms_per_call=round(1e3 * net / calls, 3),
+        per_call=round(rows / max(calls, 1), 1),
+        ms_per_call=round(1e3 * net / max(calls, 1), 3),
+        from_cache=round(cached / max(done, 1), 3),
         net_share=round(net / total, 3),
         tree_us_per_node=round(1e6 * (total - net) / done, 1),
     )
@@ -99,12 +105,16 @@ def main():
     ap.add_argument("--overlap", action="store_true",
                     help="walk the tree for the next call while the card works on this one")
     ap.add_argument("--compile", action="store_true", help="torch.compile the graphed network")
+    ap.add_argument("--cache", type=int, default=0,
+                    help="positions the evaluation cache holds (NNCacheSize); it is emptied "
+                         "before each line. 0, the default, times the network path alone")
     a = ap.parse_args()
 
     engine = Engine(a.run, a.blocks, a.channels, a.device, lc0_net=a.lc0_net)
     engine.root_noise = False
     engine.inference, engine.precision, engine.overlap = a.inference, a.precision, a.overlap
     engine.compile = a.compile
+    engine.cache_size = a.cache
     widths = [int(x) for x in a.leaves.split(",")]
     engine.leaves = max(widths)
     planes, h, w = cc.OBS_SHAPE
