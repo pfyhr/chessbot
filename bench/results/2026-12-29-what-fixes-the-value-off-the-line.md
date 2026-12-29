@@ -188,8 +188,10 @@ Stockfish:
 
 - **The teacher's labels on the game's own positions do next to nothing** (0.304 to
   0.282, hardly outside the ±0.018 of the measure). The same games, the same plies, the
-  same teacher and schedule, one move off the line: 0.126. What the net lacked was the
-  positions.
+  same teacher and schedule, one move off the line: 0.126. For the value error, what
+  the net lacked was the positions. For the moves it picks that is only part of it:
+  by `2026-12-29-move-loss.md` this arm also loses less than the control with a search
+  on top (−0.16 at 800 nodes, the off-line arm −0.29).
 - **Four times the lines and three times the steps end where the short arm did**
   (0.123 against 0.126). The student reads these positions about as well as it is going
   to from this teacher, whose own error there is 0.096.
