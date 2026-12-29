@@ -161,8 +161,11 @@ of 200 games with different openings:
 | together | 132 | 153 | 115 | +15 ± 27 |
 
 The teacher's arm scored +60 ± 39 over 200 games. So a bit over half the fall in value
-error has bought between nothing and 40 Elo, and the error off the line does not by
-itself say how a net plays. The second round was stopped for that reason.
+error has bought between nothing and 40 Elo. `2026-12-29-move-loss.md` prices the moves
+of the three nets on 8,000 positions and finds the same: at 800 nodes the teacher's arm
+loses a tenth less than the control, the own-search arm about half of that with zero
+still inside its interval. The second round was stopped when the matches looked level
+and is queued again behind the controls.
 
 What is running to tell the two arms apart (`2026-12-29-off-the-line-arms/jupiter/`):
 the teacher's labels on the game line instead of off it, the teacher's policy alone
@@ -182,8 +185,8 @@ What this arm is and is not:
 - It is a distillation: the labels are an Lc0 net's. By the project's rules that makes
   it a test, not a net to pass a stage with. What it shows is which data is missing.
 - The same positions can be labelled by our own search, which is what self-play does.
-  Section 4 asks how good that label is: good by the value error, and not yet worth
-  anything in play.
+  Section 4 asks how good that label is: good by the value error, and by matches and
+  move loss worth about half the teacher's gain, with nothing excluded yet.
 - It is short. 12,000 steps at a learning rate of 1e-4 from a finished net, 1.3M
   lines seen about five times each. How much more a longer run, deeper lines or a larger
   share buys is not measured.
