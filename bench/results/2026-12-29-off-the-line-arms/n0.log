@@ -15,3 +15,12 @@ ours - Lc0       -0.017 [-0.024, -0.011]   +0.059 [+0.047, +0.072]   +0.160 [+0.
 2026-12-29 01:34:51 early arm off the line: ours                   MSE 0.077 r 0.810         MSE 0.215 r 0.697         MSE 0.297 r 0.700         MSE 0.303 r 0.700
 ours - Lc0       -0.020 [-0.026, -0.014]   +0.039 [+0.028, +0.051]   +0.121 [+0.104, +0.139]   +0.110 [+0.094, +0.128]
 2026-12-29 01:34:51 EARLY_ARM_DONE
+2026-12-29 02:03:11 offline lines: done: 1,312,965 lines in 7 shards under /Users/pfyhr/repos/chessbot/runs/lc0-data/store-offline-t40, teacher /private/tmp/claude-501/s/584383381768/scratchpad/n1/t40-42850.onnx, 631M
+2026-12-29 03:18:44 offline arm trained: kind=main step=12000 positions=18432000 hours=1.255 lr=1.713e-12 val_policy=2.076 val_value=0.6941 val_top1=0.4703 pos_per_s=4080
+2026-12-29 03:26:32 offline arm off the line: ours                   MSE 0.075 r 0.810         MSE 0.159 r 0.754         MSE 0.126 r 0.829         MSE 0.170 r 0.808
+ours - Lc0       -0.020 [-0.026, -0.013]   -0.013 [-0.022, -0.004]   -0.047 [-0.056, -0.038]   -0.024 [-0.035, -0.012]
+2026-12-29 03:26:32 N1_DONE
+2026-12-29 08:30:29 self50 lines: done: 1,312,965 lines in 7 shards under /Users/pfyhr/repos/chessbot/runs/lc0-data/store-offline-self50, teacher /Users/pfyhr/repos/chessbot/runs/mA/A2/gen1.pt with a search of 50 nodes, 631M
+2026-12-29 09:48:26 self50 arm trained: kind=main step=12000 positions=18432000 hours=1.295 lr=1.713e-12 val_policy=2.083 val_value=0.6873 val_top1=0.4736 pos_per_s=3954
+2026-12-29 09:56:15 self50 arm off the line: ours                   MSE 0.075 r 0.815         MSE 0.190 r 0.737         MSE 0.205 r 0.792         MSE 0.220 r 0.778
+ours - Lc0       -0.020 [-0.026, -0.014]   +0.014 [+0.004, +0.024]   +0.032 [+0.022, +0.042]   +0.030 [+0.018, +0.042]

@@ -129,8 +129,30 @@ warm-A2 on the same four sets (correlation with the reference in brackets):
   search sees it.
 
 So the positions can be labelled without an Lc0 net, at fifty network calls a
-position. An arm with the same 1.3M lines labelled that way is training; its numbers
-go here.
+position.
+
+**The arm.** The same 1,312,965 lines, each labelled by a 50-node search of warm-A2
+(visit shares as the policy, the root value as win less loss; 95 minutes of labelling
+on mercury at 224 lines a second), then the same continuation:
+
+| | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| lines labelled by our own search | 0.075 | 0.190 | 0.205 | 0.220 |
+| lines labelled by Lc0's 15x192 net | 0.075 | 0.159 | 0.126 | 0.170 |
+
+- One round of our own labels takes the error after a random move from 0.304 to 0.205,
+  a bit over half of what the Lc0 teacher's labels do. The student cannot be better
+  than its labels (0.169), and it gets most of the way to them.
+- On Lc0's held-out games its policy is no worse than the control's (top-1 47.4 %
+  against 47.3 %), where the teacher's arm lost a little (47.0 %).
+- The labels improve with the net. With the teacher's arm as the net, a 50-node search
+  reads 0.123 after a random move and 0.129 after two, with correlations of 0.86 and
+  0.88: what Lc0's 15x192 net reads bare. A second round would train on better labels
+  than the first.
+
+In play: its games against the control at 800 nodes are being played; the result
+goes here.
 
 ## Reading
 
