@@ -1,0 +1,26 @@
+2026-12-28 21:34:56 smoke
+2026-12-28 21:35:18 smoke ok: kind=main step=50 positions=51200 hours=0.0037 lr=2.467e-08 val_policy=2.07 val_value=0.6823 val_top1=0.474 pos_per_s=3881
+2026-12-28 21:46:42 early data here: 6 shards, 1.4G
+2026-12-28 22:23:16 mix 0.0 trained: kind=main step=12000 positions=12288000 hours=0.7982 lr=1.713e-12 val_policy=2.071 val_value=0.6845 val_top1=0.4725 pos_per_s=4276
+2026-12-28 22:31:00 mix 0.0 off the line: ours                   MSE 0.075 r 0.815         MSE 0.214 r 0.694         MSE 0.304 r 0.686         MSE 0.309 r 0.690
+ours - Lc0       -0.020 [-0.026, -0.014]   +0.041 [+0.028, +0.054]   +0.129 [+0.111, +0.147]   +0.118 [+0.101, +0.136]
+2026-12-28 23:26:17 mix 0.5 trained: kind=main step=12000 positions=12288000 hours=0.9198 lr=1.713e-12 val_policy=2.07 val_value=0.6795 val_top1=0.4716 pos_per_s=3711
+2026-12-28 23:33:59 mix 0.5 off the line: ours                   MSE 0.075 r 0.817         MSE 0.214 r 0.709         MSE 0.320 r 0.686         MSE 0.317 r 0.696
+ours - Lc0       -0.020 [-0.026, -0.013]   +0.046 [+0.034, +0.058]   +0.143 [+0.124, +0.162]   +0.128 [+0.109, +0.145]
+2026-12-29 00:26:41 mix 1.0 trained: kind=main step=12000 positions=12288000 hours=0.8765 lr=1.713e-12 val_policy=2.07 val_value=0.663 val_top1=0.4729 pos_per_s=3894
+2026-12-29 00:34:31 mix 1.0 off the line: ours                   MSE 0.078 r 0.816         MSE 0.225 r 0.702         MSE 0.332 r 0.685         MSE 0.329 r 0.693
+ours - Lc0       -0.017 [-0.024, -0.011]   +0.059 [+0.047, +0.072]   +0.160 [+0.141, +0.179]   +0.142 [+0.123, +0.160]
+2026-12-29 00:34:31 N0_DONE
+2026-12-29 01:27:02 early arm trained: kind=main step=12000 positions=12288000 hours=0.8695 lr=1.713e-12 val_policy=2.075 val_value=0.6929 val_top1=0.4663 pos_per_s=3926
+2026-12-29 01:34:51 early arm off the line: ours                   MSE 0.077 r 0.810         MSE 0.215 r 0.697         MSE 0.297 r 0.700         MSE 0.303 r 0.700
+ours - Lc0       -0.020 [-0.026, -0.014]   +0.039 [+0.028, +0.051]   +0.121 [+0.104, +0.139]   +0.110 [+0.094, +0.128]
+2026-12-29 01:34:51 EARLY_ARM_DONE
+2026-12-29 02:03:11 offline lines: done: 1,312,965 lines in 7 shards under /Users/pfyhr/repos/chessbot/runs/lc0-data/store-offline-t40, teacher /private/tmp/claude-501/s/584383381768/scratchpad/n1/t40-42850.onnx, 631M
+2026-12-29 03:18:44 offline arm trained: kind=main step=12000 positions=18432000 hours=1.255 lr=1.713e-12 val_policy=2.076 val_value=0.6941 val_top1=0.4703 pos_per_s=4080
+2026-12-29 03:26:32 offline arm off the line: ours                   MSE 0.075 r 0.810         MSE 0.159 r 0.754         MSE 0.126 r 0.829         MSE 0.170 r 0.808
+ours - Lc0       -0.020 [-0.026, -0.013]   -0.013 [-0.022, -0.004]   -0.047 [-0.056, -0.038]   -0.024 [-0.035, -0.012]
+2026-12-29 03:26:32 N1_DONE
+2026-12-29 08:30:29 self50 lines: done: 1,312,965 lines in 7 shards under /Users/pfyhr/repos/chessbot/runs/lc0-data/store-offline-self50, teacher /Users/pfyhr/repos/chessbot/runs/mA/A2/gen1.pt with a search of 50 nodes, 631M
+2026-12-29 09:48:26 self50 arm trained: kind=main step=12000 positions=18432000 hours=1.295 lr=1.713e-12 val_policy=2.083 val_value=0.6873 val_top1=0.4736 pos_per_s=3954
+2026-12-29 09:56:15 self50 arm off the line: ours                   MSE 0.075 r 0.815         MSE 0.190 r 0.737         MSE 0.205 r 0.792         MSE 0.220 r 0.778
+ours - Lc0       -0.020 [-0.026, -0.014]   +0.014 [+0.004, +0.024]   +0.032 [+0.022, +0.042]   +0.030 [+0.018, +0.042]

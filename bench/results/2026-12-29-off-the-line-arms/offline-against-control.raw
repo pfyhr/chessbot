@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (offline vs control)
+Finished game 1 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 2 of 200 (control vs offline)
+Finished game 2 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 3 of 200 (offline vs control)
+Finished game 3 (offline vs control): 1-0 {White mates}
+Started game 4 of 200 (control vs offline)
+Finished game 4 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5 of 200 (offline vs control)
+Finished game 5 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 6 of 200 (control vs offline)
+Finished game 6 (control vs offline): 0-1 {Black mates}
+Started game 7 of 200 (offline vs control)
+Finished game 7 (offline vs control): 1-0 {White mates}
+Started game 8 of 200 (control vs offline)
+Finished game 8 (control vs offline): 1-0 {White mates}
+Started game 9 of 200 (offline vs control)
+Finished game 9 (offline vs control): 1-0 {White mates}
+Started game 10 of 200 (control vs offline)
+Finished game 10 (control vs offline): 0-1 {Black mates}
+Started game 11 of 200 (offline vs control)
+Finished game 11 (offline vs control): 1-0 {White mates}
+Started game 12 of 200 (control vs offline)
+Finished game 12 (control vs offline): 0-1 {Black mates}
+Started game 13 of 200 (offline vs control)
+Finished game 13 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 200 (control vs offline)
+Finished game 14 (control vs offline): 0-1 {Black mates}
+Started game 15 of 200 (offline vs control)
+Finished game 15 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (control vs offline)
+Finished game 16 (control vs offline): 0-1 {Black mates}
+Started game 17 of 200 (offline vs control)
+Finished game 17 (offline vs control): 1-0 {White mates}
+Started game 18 of 200 (control vs offline)
+Finished game 18 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (offline vs control)
+Finished game 19 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (control vs offline)
+Finished game 20 (control vs offline): 0-1 {Black mates}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 190.85 +/- 94.77, nElo: 388.44 +/- 152.27
+LOS: 100.00 %, DrawRatio: 20.00 %, PairsRatio: inf
+Games: 20, Wins: 11, Losses: 1, Draws: 8, Points: 15.0 (75.00 %)
+Ptnml(0-2): [0, 0, 2, 6, 2], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 21 of 200 (offline vs control)
+Finished game 21 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 22 of 200 (control vs offline)
+Finished game 22 (control vs offline): 0-1 {Black mates}
+Started game 23 of 200 (offline vs control)
+Finished game 23 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 24 of 200 (control vs offline)
+Finished game 24 (control vs offline): 1-0 {White mates}
+Started game 25 of 200 (offline vs control)
+Finished game 25 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 200 (control vs offline)
+Finished game 26 (control vs offline): 0-1 {Black mates}
+Started game 27 of 200 (offline vs control)
+Finished game 27 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 200 (control vs offline)
+Finished game 28 (control vs offline): 0-1 {Black mates}
+Started game 29 of 200 (offline vs control)
+Finished game 29 (offline vs control): 1-0 {White mates}
+Started game 30 of 200 (control vs offline)
+Finished game 30 (control vs offline): 0-1 {Black mates}
+Started game 31 of 200 (offline vs control)
+Finished game 31 (offline vs control): 1-0 {White mates}
+Started game 32 of 200 (control vs offline)
+Finished game 32 (control vs offline): 0-1 {Black mates}
+Started game 33 of 200 (offline vs control)
+Finished game 33 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (control vs offline)
+Finished game 34 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 200 (offline vs control)
+Finished game 35 (offline vs control): 1-0 {White mates}
+Started game 36 of 200 (control vs offline)
+Finished game 36 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 37 of 200 (offline vs control)
+Finished game 37 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 38 of 200 (control vs offline)
+Finished game 38 (control vs offline): 1-0 {White mates}
+Started game 39 of 200 (offline vs control)
+Finished game 39 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 200 (control vs offline)
+Finished game 40 (control vs offline): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 136.97 +/- 85.89, nElo: 195.59 +/- 107.67
+LOS: 99.98 %, DrawRatio: 15.00 %, PairsRatio: 4.67
+Games: 40, Wins: 19, Losses: 4, Draws: 17, Points: 27.5 (68.75 %)
+Ptnml(0-2): [0, 3, 3, 10, 4], WL/DD Ratio: 0.50
+--------------------------------------------------
+Started game 41 of 200 (offline vs control)
+Finished game 41 (offline vs control): 1-0 {White mates}
+Started game 42 of 200 (control vs offline)
+Finished game 42 (control vs offline): 0-1 {Black mates}
+Started game 43 of 200 (offline vs control)
+Finished game 43 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (control vs offline)
+Finished game 44 (control vs offline): 0-1 {Black mates}
+Started game 45 of 200 (offline vs control)
+Finished game 45 (offline vs control): 0-1 {Black mates}
+Started game 46 of 200 (control vs offline)
+Finished game 46 (control vs offline): 0-1 {Black mates}
+Started game 47 of 200 (offline vs control)
+Finished game 47 (offline vs control): 1/2-1/2 {Draw by stalemate}
+Started game 48 of 200 (control vs offline)
+Finished game 48 (control vs offline): 0-1 {Black mates}
+Started game 49 of 200 (offline vs control)
+Finished game 49 (offline vs control): 1-0 {White mates}
+Started game 50 of 200 (control vs offline)
+Finished game 50 (control vs offline): 0-1 {Black mates}
+Started game 51 of 200 (offline vs control)
+Finished game 51 (offline vs control): 1-0 {White mates}
+Started game 52 of 200 (control vs offline)
+Finished game 52 (control vs offline): 0-1 {Black mates}
+Started game 53 of 200 (offline vs control)
+Finished game 53 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 200 (control vs offline)
+Finished game 54 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 55 of 200 (offline vs control)
+Finished game 55 (offline vs control): 1-0 {White mates}
+Started game 56 of 200 (control vs offline)
+Finished game 56 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 200 (offline vs control)
+Finished game 57 (offline vs control): 0-1 {Black mates}
+Started game 58 of 200 (control vs offline)
+Finished game 58 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 59 of 200 (offline vs control)
+Finished game 59 (offline vs control): 1-0 {White mates}
+Started game 60 of 200 (control vs offline)
+Finished game 60 (control vs offline): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 140.35 +/- 71.00, nElo: 197.20 +/- 87.91
+LOS: 100.00 %, DrawRatio: 20.00 %, PairsRatio: 5.00
+Games: 60, Wins: 30, Losses: 7, Draws: 23, Points: 41.5 (69.17 %)
+Ptnml(0-2): [0, 4, 6, 13, 7], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 61 of 200 (offline vs control)
+Finished game 61 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (control vs offline)
+Finished game 62 (control vs offline): 1-0 {White mates}
+Started game 63 of 200 (offline vs control)
+Finished game 63 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 200 (control vs offline)
+Finished game 64 (control vs offline): 0-1 {Black mates}
+Started game 65 of 200 (offline vs control)
+Finished game 65 (offline vs control): 1-0 {White mates}
+Started game 66 of 200 (control vs offline)
+Finished game 66 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 200 (offline vs control)
+Finished game 67 (offline vs control): 1-0 {White mates}
+Started game 68 of 200 (control vs offline)
+Finished game 68 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 200 (offline vs control)
+Finished game 69 (offline vs control): 1-0 {White mates}
+Started game 70 of 200 (control vs offline)
+Finished game 70 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 71 of 200 (offline vs control)
+Finished game 71 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 200 (control vs offline)
+Finished game 72 (control vs offline): 1-0 {White mates}
+Started game 73 of 200 (offline vs control)
+Finished game 73 (offline vs control): 1-0 {White mates}
+Started game 74 of 200 (control vs offline)
+Finished game 74 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 75 of 200 (offline vs control)
+Finished game 75 (offline vs control): 1-0 {White mates}
+Started game 76 of 200 (control vs offline)
+Finished game 76 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (offline vs control)
+Finished game 77 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 200 (control vs offline)
+Finished game 78 (control vs offline): 0-1 {Black mates}
+Started game 79 of 200 (offline vs control)
+Finished game 79 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (control vs offline)
+Finished game 80 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 126.97 +/- 57.61, nElo: 185.44 +/- 76.13
+LOS: 100.00 %, DrawRatio: 17.50 %, PairsRatio: 4.50
+Games: 80, Wins: 37, Losses: 9, Draws: 34, Points: 54.0 (67.50 %)
+Ptnml(0-2): [0, 6, 7, 20, 7], WL/DD Ratio: 0.75
+--------------------------------------------------
+Started game 81 of 200 (offline vs control)
+Finished game 81 (offline vs control): 1-0 {White mates}
+Started game 82 of 200 (control vs offline)
+Finished game 82 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 83 of 200 (offline vs control)
+Finished game 83 (offline vs control): 1-0 {White mates}
+Started game 84 of 200 (control vs offline)
+Finished game 84 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 200 (offline vs control)
+Finished game 85 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (control vs offline)
+Finished game 86 (control vs offline): 0-1 {Black mates}
+Started game 87 of 200 (offline vs control)
+Finished game 87 (offline vs control): 0-1 {Black mates}
+Started game 88 of 200 (control vs offline)
+Finished game 88 (control vs offline): 0-1 {Black mates}
+Started game 89 of 200 (offline vs control)
+Finished game 89 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 90 of 200 (control vs offline)
+Finished game 90 (control vs offline): 0-1 {Black mates}
+Started game 91 of 200 (offline vs control)
+Finished game 91 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (control vs offline)
+Finished game 92 (control vs offline): 1-0 {White mates}
+Started game 93 of 200 (offline vs control)
+Finished game 93 (offline vs control): 1-0 {White mates}
+Started game 94 of 200 (control vs offline)
+Finished game 94 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (offline vs control)
+Finished game 95 (offline vs control): 0-1 {Black mates}
+Started game 96 of 200 (control vs offline)
+Finished game 96 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 97 of 200 (offline vs control)
+Finished game 97 (offline vs control): 0-1 {Black mates}
+Started game 98 of 200 (control vs offline)
+Finished game 98 (control vs offline): 0-1 {Black mates}
+Started game 99 of 200 (offline vs control)
+Finished game 99 (offline vs control): 0-1 {Black mates}
+Started game 100 of 200 (control vs offline)
+Finished game 100 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 107.54 +/- 50.07, nElo: 157.13 +/- 68.10
+LOS: 100.00 %, DrawRatio: 18.00 %, PairsRatio: 3.56
+Games: 100, Wins: 44, Losses: 14, Draws: 42, Points: 65.0 (65.00 %)
+Ptnml(0-2): [0, 9, 9, 25, 7], WL/DD Ratio: 1.25
+--------------------------------------------------
+Started game 101 of 200 (offline vs control)
+Finished game 101 (offline vs control): 1-0 {White mates}
+Started game 102 of 200 (control vs offline)
+Finished game 102 (control vs offline): 0-1 {Black mates}
+Started game 103 of 200 (offline vs control)
+Finished game 103 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (control vs offline)
+Finished game 104 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 105 of 200 (offline vs control)
+Finished game 105 (offline vs control): 1-0 {White mates}
+Started game 106 of 200 (control vs offline)
+Finished game 106 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 107 of 200 (offline vs control)
+Finished game 107 (offline vs control): 1-0 {White mates}
+Started game 108 of 200 (control vs offline)
+Finished game 108 (control vs offline): 1-0 {White mates}
+Started game 109 of 200 (offline vs control)
+Finished game 109 (offline vs control): 0-1 {Black mates}
+Started game 110 of 200 (control vs offline)
+Finished game 110 (control vs offline): 1-0 {White mates}
+Started game 111 of 200 (offline vs control)
+Finished game 111 (offline vs control): 1-0 {White mates}
+Started game 112 of 200 (control vs offline)
+Finished game 112 (control vs offline): 0-1 {Black mates}
+Started game 113 of 200 (offline vs control)
+Finished game 113 (offline vs control): 0-1 {Black mates}
+Started game 114 of 200 (control vs offline)
+Finished game 114 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 115 of 200 (offline vs control)
+Finished game 115 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (control vs offline)
+Finished game 116 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 117 of 200 (offline vs control)
+Finished game 117 (offline vs control): 0-1 {Black mates}
+Started game 118 of 200 (control vs offline)
+Finished game 118 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 119 of 200 (offline vs control)
+Finished game 119 (offline vs control): 1-0 {White mates}
+Started game 120 of 200 (control vs offline)
+Finished game 120 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 94.94 +/- 48.06, nElo: 130.02 +/- 62.16
+LOS: 100.00 %, DrawRatio: 20.00 %, PairsRatio: 3.00
+Games: 120, Wins: 51, Losses: 19, Draws: 50, Points: 76.0 (63.33 %)
+Ptnml(0-2): [1, 11, 12, 27, 9], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 121 of 200 (offline vs control)
+Finished game 121 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 122 of 200 (control vs offline)
+Finished game 122 (control vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 123 of 200 (offline vs control)
+Finished game 123 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 124 of 200 (control vs offline)
+Finished game 124 (control vs offline): 1-0 {White mates}
+Started game 125 of 200 (offline vs control)
+Finished game 125 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 126 of 200 (control vs offline)
+Finished game 126 (control vs offline): 1/2-1/2 {Draw by fifty moves rule}
+Started game 127 of 200 (offline vs control)
+Finished game 127 (offline vs control): 0-1 {Black mates}
+Started game 128 of 200 (control vs offline)
+Finished game 128 (control vs offline): 1-0 {White mates}
+Started game 129 of 200 (offline vs control)
+Finished game 129 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 130 of 200 (control vs offline)
+Finished game 130 (control vs offline): 1-0 {White mates}
+Started game 131 of 200 (offline vs control)
+Finished game 131 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 132 of 200 (control vs offline)
+Finished game 132 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 133 of 200 (offline vs control)
+Finished game 133 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 134 of 200 (control vs offline)
+Finished game 134 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 135 of 200 (offline vs control)
+Finished game 135 (offline vs control): 1-0 {White mates}
+Started game 136 of 200 (control vs offline)
+Finished game 136 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (offline vs control)
+Finished game 137 (offline vs control): 1-0 {White mates}
+Started game 138 of 200 (control vs offline)
+Finished game 138 (control vs offline): 0-1 {Black mates}
+Started game 139 of 200 (offline vs control)
+Finished game 139 (offline vs control): 1-0 {White mates}
+Started game 140 of 200 (control vs offline)
+Finished game 140 (control vs offline): 0-1 {Black mates}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 83.46 +/- 45.63, nElo: 110.11 +/- 57.55
+LOS: 99.99 %, DrawRatio: 22.86 %, PairsRatio: 2.60
+Games: 140, Wins: 56, Losses: 23, Draws: 61, Points: 86.5 (61.79 %)
+Ptnml(0-2): [2, 13, 16, 28, 11], WL/DD Ratio: 0.60
+--------------------------------------------------
+Started game 141 of 200 (offline vs control)
+Finished game 141 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 142 of 200 (control vs offline)
+Finished game 142 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 143 of 200 (offline vs control)
+Finished game 143 (offline vs control): 0-1 {Black mates}
+Started game 144 of 200 (control vs offline)
+Finished game 144 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 145 of 200 (offline vs control)
+Finished game 145 (offline vs control): 1-0 {White mates}
+Started game 146 of 200 (control vs offline)
+Finished game 146 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 147 of 200 (offline vs control)
+Finished game 147 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 148 of 200 (control vs offline)
+Finished game 148 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (offline vs control)
+Finished game 149 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 150 of 200 (control vs offline)
+Finished game 150 (control vs offline): 0-1 {Black mates}
+Started game 151 of 200 (offline vs control)
+Finished game 151 (offline vs control): 0-1 {Black mates}
+Started game 152 of 200 (control vs offline)
+Finished game 152 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 153 of 200 (offline vs control)
+Finished game 153 (offline vs control): 1-0 {White mates}
+Started game 154 of 200 (control vs offline)
+Finished game 154 (control vs offline): 0-1 {Black mates}
+Started game 155 of 200 (offline vs control)
+Finished game 155 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 156 of 200 (control vs offline)
+Finished game 156 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 157 of 200 (offline vs control)
+Finished game 157 (offline vs control): 1-0 {White mates}
+Started game 158 of 200 (control vs offline)
+Finished game 158 (control vs offline): 0-1 {Black mates}
+Started game 159 of 200 (offline vs control)
+Finished game 159 (offline vs control): 1-0 {White mates}
+Started game 160 of 200 (control vs offline)
+Finished game 160 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 84.12 +/- 42.55, nElo: 111.30 +/- 53.83
+LOS: 100.00 %, DrawRatio: 23.75 %, PairsRatio: 2.59
+Games: 160, Wins: 63, Losses: 25, Draws: 72, Points: 99.0 (61.88 %)
+Ptnml(0-2): [2, 15, 19, 31, 13], WL/DD Ratio: 0.46
+--------------------------------------------------
+Started game 161 of 200 (offline vs control)
+Finished game 161 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (control vs offline)
+Finished game 162 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 163 of 200 (offline vs control)
+Finished game 163 (offline vs control): 1-0 {White mates}
+Started game 164 of 200 (control vs offline)
+Finished game 164 (control vs offline): 0-1 {Black mates}
+Started game 165 of 200 (offline vs control)
+Finished game 165 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 166 of 200 (control vs offline)
+Finished game 166 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 167 of 200 (offline vs control)
+Finished game 167 (offline vs control): 1-0 {White mates}
+Started game 168 of 200 (control vs offline)
+Finished game 168 (control vs offline): 1-0 {White mates}
+Started game 169 of 200 (offline vs control)
+Finished game 169 (offline vs control): 0-1 {Black mates}
+Started game 170 of 200 (control vs offline)
+Finished game 170 (control vs offline): 1-0 {White mates}
+Started game 171 of 200 (offline vs control)
+Finished game 171 (offline vs control): 0-1 {Black mates}
+Started game 172 of 200 (control vs offline)
+Finished game 172 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (offline vs control)
+Finished game 173 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 174 of 200 (control vs offline)
+Finished game 174 (control vs offline): 1-0 {White mates}
+Started game 175 of 200 (offline vs control)
+Finished game 175 (offline vs control): 1/2-1/2 {Draw by insufficient mating material}
+Started game 176 of 200 (control vs offline)
+Finished game 176 (control vs offline): 1-0 {White mates}
+Started game 177 of 200 (offline vs control)
+Finished game 177 (offline vs control): 1-0 {White mates}
+Started game 178 of 200 (control vs offline)
+Finished game 178 (control vs offline): 0-1 {Black mates}
+Started game 179 of 200 (offline vs control)
+Finished game 179 (offline vs control): 0-1 {Black mates}
+Started game 180 of 200 (control vs offline)
+Finished game 180 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 70.44 +/- 41.09, nElo: 89.87 +/- 50.76
+LOS: 99.97 %, DrawRatio: 24.44 %, PairsRatio: 2.09
+Games: 180, Wins: 68, Losses: 32, Draws: 80, Points: 108.0 (60.00 %)
+Ptnml(0-2): [3, 19, 22, 31, 15], WL/DD Ratio: 0.47
+--------------------------------------------------
+Started game 181 of 200 (offline vs control)
+Finished game 181 (offline vs control): 1-0 {White mates}
+Started game 182 of 200 (control vs offline)
+Finished game 182 (control vs offline): 0-1 {Black mates}
+Started game 183 of 200 (offline vs control)
+Finished game 183 (offline vs control): 0-1 {Black mates}
+Started game 184 of 200 (control vs offline)
+Finished game 184 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 185 of 200 (offline vs control)
+Finished game 185 (offline vs control): 1-0 {White mates}
+Started game 186 of 200 (control vs offline)
+Finished game 186 (control vs offline): 1-0 {White mates}
+Started game 187 of 200 (offline vs control)
+Finished game 187 (offline vs control): 0-1 {Black mates}
+Started game 188 of 200 (control vs offline)
+Finished game 188 (control vs offline): 1-0 {White mates}
+Started game 189 of 200 (offline vs control)
+Finished game 189 (offline vs control): 1-0 {White mates}
+Started game 190 of 200 (control vs offline)
+Finished game 190 (control vs offline): 1-0 {White mates}
+Started game 191 of 200 (offline vs control)
+Finished game 191 (offline vs control): 0-1 {Black mates}
+Started game 192 of 200 (control vs offline)
+Finished game 192 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (offline vs control)
+Finished game 193 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 194 of 200 (control vs offline)
+Finished game 194 (control vs offline): 1-0 {White mates}
+Started game 195 of 200 (offline vs control)
+Finished game 195 (offline vs control): 0-1 {Black mates}
+Started game 196 of 200 (control vs offline)
+Finished game 196 (control vs offline): 0-1 {Black mates}
+Started game 197 of 200 (offline vs control)
+Finished game 197 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (control vs offline)
+Finished game 198 (control vs offline): 0-1 {Black mates}
+Started game 199 of 200 (offline vs control)
+Finished game 199 (offline vs control): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 200 of 200 (control vs offline)
+Finished game 200 (control vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs control (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 59.64 +/- 38.97, nElo: 75.49 +/- 48.15
+LOS: 99.89 %, DrawRatio: 26.00 %, PairsRatio: 1.85
+Games: 200, Wins: 74, Losses: 40, Draws: 86, Points: 117.0 (58.50 %)
+Ptnml(0-2): [4, 22, 26, 32, 16], WL/DD Ratio: 0.62
+--------------------------------------------------
+Finished match
+Total Time: 03:07:30 (hours:minutes:seconds)
+
