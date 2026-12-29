@@ -27,13 +27,15 @@ Two sets of positions, from the games of a held-out shard:
 The table gives, per net and node count, the mean loss in points per hundred
 moves, the share of moves that lose more than 0.1, and the difference to the
 first net named on the same positions with a 95 % interval from resampling
-them. Stockfish's values are kept in `--cache`, so a net added later costs
-only its own searches and is scored on exactly the same positions.
+them. Stockfish's values and each net's picks (by the checkpoint file's hash)
+are kept in `--cache`, so a net added later costs only its own searches and is
+scored on exactly the same positions.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -93,7 +95,7 @@ class Reference:
 
     def __init__(self, nodes: int, path: str | None, workers: int):
         self.nodes, self.path, self.workers = nodes, path, workers
-        self.known: dict[str, float] = {}
+        self.known: dict = {}  # Stockfish's values, and the nets' picks
         if path and os.path.exists(path):
             self.known = json.load(open(path))
         self.name = None
@@ -121,6 +123,9 @@ class Reference:
         with ThreadPoolExecutor(self.workers) as pool:
             for got in pool.map(work, shares):
                 self.known.update(got)
+        self.save()
+
+    def save(self) -> None:
         if self.path:
             json.dump(self.known, open(self.path + ".tmp", "w"))
             os.replace(self.path + ".tmp", self.path)
@@ -150,17 +155,24 @@ def main() -> None:
     sets = positions_of(gamestore.open_shards([a.val])[0], a.count, a.seed)
     fens = {name: [p.fen() for p in ps] for name, ps in sets.items()}
 
+    ref = Reference(a.sf_nodes, a.cache, a.workers)
     picked: dict[tuple[str, int, str], list[str]] = {}
     for spec in a.nets:
         label, path = spec.split("=", 1)
-        net, _ = net_from_checkpoint(path, core.OBS_PLANES, (8, 8), core.POLICY_LEN, device)
-        net.eval()
+        mark = hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+        net = None
         for nodes in a.nodes:
             for name, ps in sets.items():
-                picked[label, nodes, name] = picks(net, ps, device, nodes)
+                keys = [f"pick {mark} {nodes} {f}" for f in fens[name]]
+                if not all(k in ref.known for k in keys):
+                    if net is None:
+                        net, _ = net_from_checkpoint(path, core.OBS_PLANES, (8, 8), core.POLICY_LEN, device)
+                        net.eval()
+                    ref.known.update(zip(keys, picks(net, ps, device, nodes)))
+                picked[label, nodes, name] = [ref.known[k] for k in keys]
         del net
+        ref.save()
 
-    ref = Reference(a.sf_nodes, a.cache, a.workers)
     wanted = [(f, "") for fs in fens.values() for f in fs]
     wanted += [(f, m) for (_, _, name), moves in picked.items() for f, m in zip(fens[name], moves)]
     ref.fill(wanted)
