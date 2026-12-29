@@ -35,6 +35,7 @@ import numpy as np
 import torch
 
 import chessbot_core as core
+import engines
 from chessbot import gamestore
 from chessbot.lc0_net import Lc0Module
 from chessbot.net import net_from_checkpoint, wdl_to_scalar
@@ -126,13 +127,13 @@ def main() -> None:
                 for name, p in zip(SETS, group):
                     sets[name].append(p)
 
-    sf = chess.engine.SimpleEngine.popen_uci("stockfish")
+    sf = chess.engine.SimpleEngine.popen_uci(engines.find("stockfish"))
     sf.configure({"Threads": 1, "Hash": 64})
     name = sf.id.get("name", "Stockfish")
 
     def reference(p) -> float:
         info = sf.analyse(chess.Board(p.fen()), chess.engine.Limit(nodes=args.sf_nodes))
-        w = info["score"].relative.wdl(model="sf")
+        w = engines.wdl(info["score"])
         return (w.wins - w.losses) / 1000.0
 
     ref = {n: np.array([reference(p) for p in ps], np.float32) for n, ps in sets.items()}
