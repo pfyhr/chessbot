@@ -265,3 +265,68 @@ def test_the_value_transform_constants_change_the_search():
     assert searched() == searched(c_visit=50.0, c_scale=0.1)
     assert searched() != searched(c_scale=1.0)
     assert searched() != searched(c_visit=500.0)
+
+
+def test_search_selects_the_puct_rule(engine, monkeypatch):
+    """`Search` switches the rule; its constants are passed on only when set."""
+    seen = []
+    made = cc.ChessSearch
+    keys = ("puct", "cpuct", "fpu_reduction", "policy_temperature")
+    monkeypatch.setattr(cc, "ChessSearch", lambda *a, **k: seen.append(tuple(k[x] for x in keys)) or made(*a, **k))
+    engine.handle("go nodes 64")
+    engine.handle("setoption name Search value puct")
+    engine.handle("go nodes 64")
+    engine.handle("setoption name CPuct value 2.5")
+    engine.handle("setoption name FpuReduction value 0.2")
+    engine.handle("setoption name PolicyTemperature value 1.0")
+    engine.handle("go nodes 64")
+    engine.handle("setoption name Search value nonsense")  # ignored
+    engine.handle("setoption name Search value gumbel")
+    engine.handle("go nodes 64")
+    assert seen == [
+        (False, None, None, None),
+        (True, None, None, None),
+        (True, 2.5, 0.2, 1.0),
+        (False, 2.5, 0.2, 1.0),
+    ]
+
+
+def test_puct_runs_the_nodes_it_is_asked_for(engine):
+    """No halving schedule, so nothing of the budget is left over."""
+    engine.handle("setoption name Search value puct")
+    for leaves in (1, 32):
+        engine.leaves = leaves
+        engine.handle("go nodes 300")
+        assert engine.last["done"] == 300, f"leaves {leaves}"
+        assert engine.last["batches"] < 300 or leaves == 1
+
+
+def test_a_puct_clock_search_runs_to_the_deadline(engine):
+    """On a clock the search is not sized from a speed estimate: a wrong one costs nothing."""
+    engine.handle("setoption name Search value puct")
+    engine.sps = 5.0  # a twentieth of the true speed
+    took = go(engine, "go movetime 2000")
+    assert 1.8 <= took <= 2.0, f"used {took:.2f} of 2.00 s"
+    assert engine.last["cut"] == "clock"
+    assert engine.last["done"] > 150
+
+
+def test_the_puct_constants_change_the_search():
+    weights = np.random.default_rng(0).standard_normal(cc.OBS_SHAPE).astype(np.float32)
+
+    def searched(**options):
+        search = cc.ChessSearch([cc.Position()], **{"sims": 400, "seed": 1, "puct": True, **options})
+        while (obs := search.next_batch()) is not None:
+            key = (obs * weights).sum(axis=(1, 2, 3))
+            logits = np.sin(np.outer(1.0 + key, np.arange(cc.POLICY_LEN))).astype(np.float32)
+            search.submit(logits, np.tanh(key).astype(np.float32))
+        return search.root_detail()
+
+    default = searched()
+    assert default == searched(cpuct=1.745, fpu_reduction=0.330, policy_temperature=1.359)
+    assert default == searched(seed=5, root_noise=False, max_considered=2)  # none of these is read
+    assert default != searched(cpuct=4.0)
+    assert default != searched(fpu_reduction=0.0)
+    assert default != searched(policy_temperature=1.0)
+    visits = [row[3] for row in default]
+    assert sum(visits) == 400 and visits[0] == max(visits)

@@ -59,6 +59,26 @@
 //! the late phases too and is no longer the same search: a simulation started
 //! before its neighbours return counts their edges as visited and goes
 //! elsewhere. What that costs per node is a measurement, not a theorem.
+//!
+//! # The PUCT rule, for play
+//!
+//! Sequential halving spends a fixed share of the budget on every root move
+//! it starts with: at 3200 simulations and 32 candidates the two finalists
+//! get under a quarter each. That is the right trade at 32 simulations and
+//! for a training target, and the wrong one for a single game at thousands,
+//! where the move played should come from the deepest tree the budget buys.
+//!
+//! With [`Config::puct`] set the same tree is steered by the 2017 rule
+//! instead, at the root and below it: take the move with the highest
+//! `Q + c * P * sqrt(N) / (1 + n)`, play the most visited one. There are no
+//! phases, so the search can be cut anywhere, and nothing is sampled, so
+//! [`Config::root_noise`] and [`Config::max_considered`] are not read. The
+//! constants and their defaults are Lc0's ([`Puct`]). Proven results, the
+//! tree and the two ways of driving it are shared with the Gumbel search.
+//!
+//! One thing it gives up: a move the network gives next to no prior is not
+//! looked at for a long time, a forced win included. The Gumbel search looks
+//! at every root move it was allowed to consider.
 
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
@@ -88,6 +108,34 @@ pub type RootMove<G> = (
 /// score; it is a different kind of thing, and the arithmetic should say so.
 const PROVEN: f32 = 1e6;
 
+/// Constants of the PUCT rule. The defaults are Lc0's.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Puct {
+    /// Exploration weight, growing slowly with the node's visits `N`:
+    /// `cpuct + cpuct_factor * ln((N + cpuct_base) / cpuct_base)`.
+    pub cpuct: f32,
+    pub cpuct_base: f32,
+    pub cpuct_factor: f32,
+    /// What an untried move is assumed to be worth: the node's own value
+    /// less this, times the square root of the prior mass already tried.
+    pub fpu_reduction: f32,
+    /// Divides the logits before the softmax that makes the priors. Above 1
+    /// it flattens them, so the search looks a little wider than the network.
+    pub policy_temperature: f32,
+}
+
+impl Default for Puct {
+    fn default() -> Self {
+        Self {
+            cpuct: 1.745,
+            cpuct_base: 38739.0,
+            cpuct_factor: 3.894,
+            fpu_reduction: 0.330,
+            policy_temperature: 1.359,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
     /// Simulation budget per move (`n` in the paper).
@@ -108,6 +156,9 @@ pub struct Config {
     /// by logit + sigma(Q) alone. The seed is still drawn either way, so the
     /// caller's RNG stream does not depend on this switch.
     pub root_noise: bool,
+    /// Steer by PUCT instead of Gumbel sequential halving and the improved
+    /// policy; see the module notes. `None` is the Gumbel search.
+    pub puct: Option<Puct>,
 }
 
 impl Default for Config {
@@ -118,6 +169,7 @@ impl Default for Config {
             c_visit: 50.0,
             c_scale: 0.1,
             root_noise: true,
+            puct: None,
         }
     }
 }
@@ -204,6 +256,10 @@ pub struct Search<G: Game> {
     /// Batched driving only: simulations that reached a leaf and are waiting
     /// for the network.
     flights: Vec<Flight>,
+    /// Batched driving under PUCT only: paths of simulations that ran into a
+    /// leaf already waiting. They stay counted in flight until the batch
+    /// comes back, so the simulations after them go elsewhere.
+    phantoms: Vec<Vec<(u32, usize)>>,
     /// Batched driving only: visits each contender still has to start in the
     /// current phase, in `contenders` order.
     left: Vec<u32>,
@@ -255,6 +311,7 @@ impl<G: Game> Search<G> {
             pending: 0,
             finished: false,
             flights: Vec::new(),
+            phantoms: Vec::new(),
             left: Vec::new(),
             left_ready: false,
         };
@@ -366,7 +423,7 @@ impl<G: Game> Search<G> {
         self.path.clear();
 
         // The root step is dictated by sequential halving, every step below
-        // it by the completed-Q improved policy.
+        // it by the completed-Q improved policy -- or all of them by PUCT.
         let mut node = 0u32;
         let mut edge = root_edge;
         loop {
@@ -420,7 +477,14 @@ impl<G: Game> Search<G> {
 
             node = child;
             prof_count!("n_select_interior", 1);
-            edge = prof_time!("ns_select_interior", self.select_interior(node));
+            edge = prof_time!(
+                "ns_select_interior",
+                if self.cfg.puct.is_some() {
+                    self.select_puct(node)
+                } else {
+                    self.select_interior(node)
+                }
+            );
         }
     }
 
@@ -454,6 +518,9 @@ impl<G: Game> Search<G> {
                 path: Vec::new(),
             });
             return 1;
+        }
+        if self.cfg.puct.is_some() {
+            return self.prepare_batch_puct(max);
         }
 
         loop {
@@ -522,6 +589,55 @@ impl<G: Game> Search<G> {
         }
     }
 
+    /// [`Search::prepare_batch`] under PUCT: simulations start from the root
+    /// one after another, each counting the ones before it as visits in
+    /// flight, until `max` of them wait on the network.
+    ///
+    /// A simulation that arrives at a leaf already waiting has found nothing
+    /// to evaluate. Its path is kept in flight for this batch all the same,
+    /// which is what sends the next one somewhere else, and taken back when
+    /// the results arrive. A batch made mostly of those would be a search of
+    /// where the network is slow rather than of the position, so after a
+    /// quarter of `max` the batch goes out as it is.
+    fn prepare_batch_puct(&mut self, max: usize) -> usize {
+        let allowed = max.div_ceil(4);
+        while self.flights.len() < max {
+            let Some(edge) = self.next_root_edge() else {
+                break;
+            };
+            self.sims_done += 1;
+            match self.descend(edge) {
+                Descent::Leaf(node) => {
+                    for &(n, e) in &self.path {
+                        self.nodes[n as usize].edges[e].inflight += 1;
+                    }
+                    self.flights.push(Flight {
+                        node,
+                        path: std::mem::take(&mut self.path),
+                    });
+                }
+                Descent::Settled => {}
+                Descent::Collision(_) => {
+                    self.sims_done -= 1;
+                    if self.phantoms.len() == allowed {
+                        break;
+                    }
+                    for &(n, e) in &self.path {
+                        self.nodes[n as usize].edges[e].inflight += 1;
+                    }
+                    self.phantoms.push(std::mem::take(&mut self.path));
+                }
+            }
+        }
+        if self.flights.is_empty() {
+            // Out of budget, or the root is settled. A collision needs a
+            // leaf in flight, so there is nothing to take back.
+            debug_assert!(self.phantoms.is_empty());
+            self.finished = true;
+        }
+        self.flights.len()
+    }
+
     /// Share out the current phase's visits, exactly as `next_root_edge`
     /// would walk them: `visits_each` per contender in order, until the
     /// budget runs out. False when there is nothing to search.
@@ -571,6 +687,11 @@ impl<G: Game> Search<G> {
             }
             self.path = flight.path;
             self.backup(flight.node, values[k]);
+        }
+        for path in std::mem::take(&mut self.phantoms) {
+            for (n, e) in path {
+                self.nodes[n as usize].edges[e].inflight -= 1;
+            }
         }
     }
 
@@ -723,6 +844,11 @@ impl<G: Game> Search<G> {
 
     fn start_root_phases(&mut self) {
         let n_legal = self.nodes[0].edges.len();
+        if self.cfg.puct.is_some() {
+            // No sampling and no phases: every root move stays in play.
+            self.contenders = (0..n_legal).collect();
+            return;
+        }
         let m = self.cfg.max_considered.min(n_legal).max(1);
 
         // Gumbel-top-k: sampling m actions without replacement from softmax(logits)
@@ -755,7 +881,25 @@ impl<G: Game> Search<G> {
     ///
     /// Computed for all edges at once because the sigma transform rescales
     /// across the node, so an edge's score is not a function of that edge alone.
+    ///
+    /// Under PUCT the ranking is the visit count, with the value to separate
+    /// equal counts: the move the search kept coming back to, not the one
+    /// whose few visits happened to go well.
     fn root_scores(&self) -> Vec<f32> {
+        if self.cfg.puct.is_some() {
+            return self.nodes[0]
+                .edges
+                .iter()
+                .map(|e| {
+                    let by_value = 0.25 * (e.q().unwrap_or(-1.0) + 1.0);
+                    e.visits as f32 + by_value + match e.proven {
+                        Some(Outcome::Win) => PROVEN,
+                        Some(Outcome::Loss) => -PROVEN,
+                        _ => 0.0,
+                    }
+                })
+                .collect();
+        }
         let sigma = self.sigma_completed(0);
         (0..self.nodes[0].edges.len())
             .map(|i| {
@@ -779,6 +923,13 @@ impl<G: Game> Search<G> {
     /// Which root edge the next simulation belongs to, or `None` when the
     /// budget is spent or a single action has won.
     fn next_root_edge(&mut self) -> Option<usize> {
+        if self.cfg.puct.is_some() {
+            // A root the rules have settled needs no more simulations.
+            if self.sims_done >= self.cfg.sims || self.nodes[0].proven.is_some() {
+                return None;
+            }
+            return Some(self.select_puct(0));
+        }
         loop {
             if self.sims_done >= self.cfg.sims || self.contenders.len() <= 1 {
                 return None;
@@ -845,6 +996,71 @@ impl<G: Game> Search<G> {
             }
         }
         best.unwrap_or(0)
+    }
+
+    /// `argmax_a [ Q(a) + c * P(a) * sqrt(N) / (1 + N(a)) ]`, as Lc0 computes
+    /// it, at the root and below.
+    ///
+    /// `Q` of a move not yet tried is the node's own value less the
+    /// first-play reduction; of a settled move, its exact result. Simulations
+    /// still waiting for the network count in `N(a)` and nowhere else.
+    fn select_puct(&self, node: u32) -> usize {
+        let p = self.cfg.puct.expect("PUCT selection without its constants");
+        let n = &self.nodes[node as usize];
+        let priors = self.tempered_priors(node, p.policy_temperature);
+
+        let (mut visits, mut value_sum, mut tried) = (0u32, 0.0f32, 0.0f32);
+        for (e, &prior) in n.edges.iter().zip(&priors) {
+            if e.visits > 0 {
+                visits += e.visits;
+                value_sum += e.value_sum;
+                tried += prior;
+            }
+        }
+        // This node's value for its mover: its own evaluation and every
+        // result backed up through it.
+        let here = (n.value + value_sum) / (1.0 + visits as f32);
+        let untried = here - p.fpu_reduction * tried.sqrt();
+        let c = p.cpuct + p.cpuct_factor * ((n.visits as f32 + p.cpuct_base) / p.cpuct_base).ln();
+        let explore = c * (visits.max(1) as f32).sqrt();
+
+        let mut best = 0;
+        let mut best_score = f32::NEG_INFINITY;
+        for (i, (e, &prior)) in n.edges.iter().zip(&priors).enumerate() {
+            let q = match e.proven {
+                Some(o) => o.value(),
+                None => e.q().unwrap_or(untried),
+            };
+            let score = q + explore * prior / (1.0 + (e.visits + e.inflight) as f32);
+            if score > best_score {
+                best_score = score;
+                best = i;
+            }
+        }
+        best
+    }
+
+    /// `softmax(logits / temperature)` over the legal moves at `node`.
+    fn tempered_priors(&self, node: u32, temperature: f32) -> Vec<f32> {
+        let logits: Vec<f32> = self.nodes[node as usize]
+            .edges
+            .iter()
+            .map(|e| e.logit / temperature)
+            .collect();
+        softmax(&logits)
+    }
+
+    /// Each root move's share of the visits; the prior before any.
+    fn visit_shares(&self) -> Vec<f32> {
+        let total: u32 = self.nodes[0].edges.iter().map(|e| e.visits).sum();
+        if total == 0 {
+            return self.priors(0);
+        }
+        self.nodes[0]
+            .edges
+            .iter()
+            .map(|e| e.visits as f32 / total as f32)
+            .collect()
     }
 
     // --- the completed-Q machinery ------------------------------------------
@@ -984,12 +1200,22 @@ impl<G: Game> Search<G> {
             })
             .expect("root has at least one legal move");
 
-        let improved = self.improved_policy(0);
+        let improved = self.root_policy();
         let mut target = vec![0.0f32; G::POLICY_LEN];
         for (i, e) in root.edges.iter().enumerate() {
             target[root.pos.policy_index(e.mv)] = improved[i];
         }
         (root.edges[best].mv, target)
+    }
+
+    /// What the search concluded about the root moves, as a distribution: the
+    /// improved policy, or under PUCT the share of visits.
+    fn root_policy(&self) -> Vec<f32> {
+        if self.cfg.puct.is_some() {
+            self.visit_shares()
+        } else {
+            self.improved_policy(0)
+        }
     }
 
     /// Root value estimate after search, from the root mover's perspective.
@@ -1018,7 +1244,7 @@ impl<G: Game> Search<G> {
     /// opinion of *each* move into something a person can look at, rather than
     /// only the one it settled on.
     pub fn root_detail(&self) -> Vec<RootMove<G>> {
-        let improved = self.improved_policy(0);
+        let improved = self.root_policy();
         let scores = self.root_scores();
         let mut rows: Vec<(usize, f32)> = (0..self.nodes[0].edges.len())
             .map(|i| (i, scores[i]))
@@ -1726,5 +1952,157 @@ mod tests {
         let mut rng = Rng::new(1);
         let mut s = Search::new(pos, Config::default(), &mut rng);
         assert_eq!(s.prepare(), Status::Complete);
+    }
+
+    // --- the PUCT rule -------------------------------------------------------
+
+    fn puct(sims: u32) -> Config {
+        Config {
+            sims,
+            puct: Some(Puct::default()),
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn puct_spends_the_whole_budget() {
+        use crate::chess::ChessPos;
+        for sims in [1u32, 2, 8, 64, 200, 801] {
+            let s = run(ChessPos::new(), puct(sims), 7, hashed_eval);
+            assert_eq!(s.simulations(), sims);
+            let visits: u32 = s.nodes[0].edges.iter().map(|e| e.visits).sum();
+            assert_eq!(visits, sims, "root visits and simulations disagree");
+        }
+    }
+
+    #[test]
+    fn puct_plays_the_most_visited_move() {
+        use crate::chess::ChessPos;
+        for sims in [16u32, 100, 800] {
+            let s = run(ChessPos::new(), puct(sims), 0, hashed_eval);
+            let (mv, target) = s.result();
+            let most = s.nodes[0].edges.iter().max_by_key(|e| e.visits).unwrap();
+            let played = s.nodes[0].edges.iter().find(|e| e.mv == mv).unwrap();
+            assert_eq!(played.visits, most.visits, "sims {sims}");
+            // The target is the share of visits.
+            let root = &s.nodes[0];
+            let share = target[root.pos.policy_index(mv)];
+            assert!((share - played.visits as f32 / sims as f32).abs() < 1e-6);
+            assert!((target.iter().sum::<f32>() - 1.0).abs() < 1e-4);
+            // The first row a GUI sees is the move played.
+            assert_eq!(s.root_detail()[0].0, mv);
+        }
+    }
+
+    #[test]
+    fn puct_does_not_read_the_seed_or_the_root_noise() {
+        use crate::chess::ChessPos;
+        let a = outcome_of(&run(ChessPos::new(), puct(200), 1, hashed_eval));
+        let noisy = Config { root_noise: false, max_considered: 2, ..puct(200) };
+        let b = outcome_of(&run(ChessPos::new(), noisy, 99, hashed_eval));
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn puct_one_leaf_at_a_time_is_the_same_search_either_way() {
+        use crate::chess::ChessPos;
+        for sims in [1u32, 33, 400] {
+            let one = outcome_of(&run(ChessPos::new(), puct(sims), 0, hashed_eval));
+            let (s, sizes) = run_batched(ChessPos::new(), puct(sims), 0, 1, hashed_eval);
+            assert!(sizes.iter().all(|&n| n == 1));
+            assert_eq!(outcome_of(&s), one, "sims {sims}");
+        }
+        let one = outcome_of(&run(Connect4::new(), puct(300), 0, hashed_eval));
+        let (s, _) = run_batched(Connect4::new(), puct(300), 0, 1, hashed_eval);
+        assert_eq!(outcome_of(&s), one);
+    }
+
+    #[test]
+    fn puct_batches_keep_the_books() {
+        use crate::chess::ChessPos;
+        let mut rng = Rng::new(5);
+        let mut pos = ChessPos::new();
+        let mut moves = Vec::new();
+        for ply in 0..24 {
+            if ply % 6 == 0 {
+                for (sims, max) in [(64u32, 8usize), (800, 32), (800, 128)] {
+                    let (s, sizes) = run_batched(pos.clone(), puct(sims), 3, max, hashed_eval);
+                    assert_eq!(s.simulations(), sims, "sims {sims} max {max}");
+                    assert!(sizes.iter().all(|&n| n <= max));
+                    assert!(
+                        s.nodes.iter().all(|n| n.edges.iter().all(|e| e.inflight == 0)),
+                        "a simulation is still marked as waiting"
+                    );
+                    assert!(s.phantoms.is_empty());
+                    let visits: u32 = s.nodes[0].edges.iter().map(|e| e.visits).sum();
+                    assert_eq!(visits, sims);
+                    // The point of batching: far fewer calls than simulations.
+                    if sims == 800 {
+                        assert!(sizes.len() < 200, "{} calls for 800 simulations", sizes.len());
+                    }
+                }
+            }
+            if pos.expand(&mut moves).is_some() {
+                break;
+            }
+            pos.play(moves[rng.below(moves.len())]);
+        }
+    }
+
+    #[test]
+    fn puct_takes_a_win_and_stops_looking() {
+        let pos = Connect4::from_moves(&[3, 0, 3, 1, 3, 2]).unwrap();
+        // A network that dislikes the winning move and is wrong about the
+        // value. Dislikes, not rules out: see the module notes.
+        fn adversarial(p: &Connect4) -> (Vec<f32>, f32) {
+            let mut logits = vec![0.0; 7];
+            logits[3] = -2.0;
+            logits[6] = 2.0;
+            (logits, if p.plies().is_multiple_of(2) { 0.95 } else { -0.95 })
+        }
+        for max in [1usize, 8, 32] {
+            let (s, _) = run_batched(pos, puct(400), 0, max, flat_eval);
+            assert_eq!(s.result().0, 3, "max {max} missed the winning move");
+            assert_eq!(s.proven(), Some(Outcome::Win));
+            assert!(s.simulations() < 400, "kept searching a won position");
+
+            let (s, _) = run_batched(pos, puct(400), 0, max, adversarial);
+            assert_eq!(s.result().0, 3, "max {max} was talked out of a forced win");
+        }
+    }
+
+    #[test]
+    fn puct_blocks_an_immediate_threat() {
+        // Second player to move; first player threatens to complete column 3.
+        let pos = Connect4::from_moves(&[3, 0, 3, 1, 3]).unwrap();
+        for max in [1usize, 8, 32] {
+            let (s, _) = run_batched(pos, puct(128), 0, max, flat_eval);
+            assert_eq!(s.result().0, 3, "max {max} allowed a forced loss");
+        }
+    }
+
+    #[test]
+    fn puct_follows_the_value_signal() {
+        // Reward the mover for holding the centre column.
+        fn centre_eval(pos: &Connect4) -> (Vec<f32>, f32) {
+            let mut v: f32 = 0.0;
+            for row in 0..6 {
+                match pos.cell(row, 3) {
+                    'x' => v += 0.2,
+                    'o' => v -= 0.2,
+                    _ => {}
+                }
+            }
+            (vec![0.0; 7], v.clamp(-1.0, 1.0))
+        }
+        let s = run(Connect4::new(), puct(64), 0, centre_eval);
+        assert_eq!(s.result().0, 3);
+
+        // What sequential halving cannot do: with a clear best move, most of
+        // a large budget goes into it. Halving's two finalists share under
+        // half between them.
+        let s = run(Connect4::new(), puct(1600), 0, centre_eval);
+        let top = s.nodes[0].edges.iter().map(|e| e.visits).max().unwrap();
+        assert!(top > 800, "the most visited move has {top} of 1600");
     }
 }
