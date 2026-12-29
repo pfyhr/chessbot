@@ -236,6 +236,24 @@ def test_an_unknown_operation_is_refused(tmp_path):
         OnnxGraph(tmp_path / "odd.onnx")
 
 
+def test_a_gather_takes_the_entries_its_table_names(tmp_path):
+    # Lc0's convolutional policy head ends in one: 1,858 moves picked out of 80 planes.
+    table = np.array([5, 0, 7167, 64, 64], np.int64)
+    graph = helper.make_graph(
+        [helper.make_node("Reshape", ["planes", "flat"], ["rows"]),
+         helper.make_node("Gather", ["rows", "table"], ["/output/policy"], axis=1)], "pick",
+        [helper.make_tensor_value_info("planes", TensorProto.FLOAT, ["n", 112, 8, 8])],
+        [helper.make_tensor_value_info("/output/policy", TensorProto.FLOAT, ["n", 5])],
+        [numpy_helper.from_array(np.array([-1, 7168], np.int64), "flat"),
+         numpy_helper.from_array(table, "table")])
+    onnx.save(helper.make_model(graph), str(tmp_path / "pick.onnx"))
+    import torch
+
+    x = np.random.default_rng(0).normal(size=(3, 112, 8, 8)).astype(np.float32)
+    got = OnnxGraph(tmp_path / "pick.onnx")(torch.from_numpy(x))["/output/policy"]
+    np.testing.assert_array_equal(got.numpy(), x.reshape(3, -1)[:, table])
+
+
 def test_the_adapter_returns_our_shapes(tmp_path):
     tiny_lc0_network(tmp_path / "tiny.onnx")
     net = Lc0Net(tmp_path / "tiny.onnx")
