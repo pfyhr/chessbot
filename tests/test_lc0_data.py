@@ -174,3 +174,37 @@ def test_a_shard_of_lines_trains_on_where_each_line_ends(tmp_path):
     gamestore.write_shard(str(tmp_path / "games"), [lc0_data.convert_game(_random_game(rng)[0], tables)])
     both = gamestore.Sampler(gamestore.open_shards([str(tmp_path)]), capacity=128, seed=1)
     assert both.batch(32)["bits"].shape == (32, core.OBS_PLANES)
+
+
+def test_lines_off_a_game_and_on_it_use_the_same_plies(tmp_path):
+    import importlib.util
+    import os
+
+    spec = importlib.util.spec_from_file_location(
+        "offline_shard", os.path.join(os.path.dirname(__file__), "..", "bench", "offline_shard.py"))
+    off_shard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(off_shard)
+
+    rng = random.Random(21)
+    tables = lc0_data.Tables()
+    games = [lc0_data.convert_game(_random_game(rng)[0], tables) for _ in range(8)]
+    gamestore.write_shard(str(tmp_path / "s0"), games)
+    shard = gamestore.open_shards([str(tmp_path)])[0]
+
+    plies = {False: set(), True: set()}
+    for stay in (False, True):
+        draw = random.Random(4)
+        for g in range(shard.games):
+            played = [int(m) for m in shard.game(g)[1]]
+            for line, _, after, kind in off_shard.branches(shard, g, 5, draw, stay=stay):
+                at = len(line) - 1
+                assert list(line[:at]) == played[:at] and at >= 6
+                if stay:
+                    assert kind == off_shard.STAYED and int(line[at]) == played[at]
+                else:
+                    assert kind in (off_shard.RANDOM, off_shard.TRIED) and int(line[at]) != played[at]
+                assert after.outcome() is None and after.legal_moves()
+                plies[stay].add((g, at))
+    # Only a game that ends right after the move can drop a ply from one and not the other.
+    both = plies[False] & plies[True]
+    assert len(both) >= 30 and len(plies[False] ^ plies[True]) <= 4

@@ -25,10 +25,17 @@ targets come from the teacher, which is one of two things:
 
 A position where the game is over is skipped.
 
+Two options make the controls of that. `--stay` takes the game's own move at
+the same plies of the same games, so the positions are on the game line and
+only the labels are the teacher's. `--own CHECKPOINT --own-head policy|value`
+takes that one head's targets from our net's bare output instead (no search),
+which leaves the head close to where it was and lets the teacher train the
+other alone.
+
 The output is a folder of line shards (`gamestore.write_lines`): the game's
 moves up to the ply, then the move off it, so a replay gives the position its
 real history. `kind.npy` in each part says how each line left the game (0
-random, 1 tried). Train on them with `train_supervised --extra OUT`.
+random, 1 tried, 2 stayed on it). Train on them with `train_supervised --extra OUT`.
 """
 
 from __future__ import annotations
@@ -46,15 +53,20 @@ from chessbot import gamestore
 from chessbot.lc0_net import Lc0Module
 from chessbot.net import net_from_checkpoint, wdl_to_scalar
 
-RANDOM, TRIED = 0, 1
+RANDOM, TRIED, STAYED = 0, 1, 2
 
 
 def live(pos) -> bool:
     return pos.outcome() is None and bool(pos.legal_moves())
 
 
-def branches(shard, g: int, per_game: int, rng: random.Random, first: int = 6):
-    """(line, position after it, kind) for up to `per_game` plies of game g."""
+def branches(shard, g: int, per_game: int, rng: random.Random, first: int = 6, stay: bool = False):
+    """(line, position after it, kind) for up to `per_game` plies of game g.
+
+    With `stay` the line follows the game's own move at each of those plies. The
+    draws are made all the same, so the plies are the ones the lines off the game
+    leave at.
+    """
     fen, played, lo, _ = shard.game(g)
     if len(played) < first + 2:
         return
@@ -77,6 +89,8 @@ def branches(shard, g: int, per_game: int, rng: random.Random, first: int = 6):
                     other = int(rng.choices(idx[keep].tolist(), weights=p[keep].tolist())[0])
             if other is None:
                 other = rng.choice([k for k in legal if k != mine])
+            if stay:
+                kind, other = STAYED, mine
             after = pos.after(legal[other])
             if live(after):
                 yield np.append(played[:i], other).astype(np.uint16), fen, after, kind
@@ -87,8 +101,8 @@ def branches(shard, g: int, per_game: int, rng: random.Random, first: int = 6):
 def label(teacher, positions, device):
     """The teacher's policy over each position's legal moves, and its win/draw/loss."""
     obs = torch.from_numpy(np.stack([np.asarray(p.encode()) for p in positions]).astype(np.float32))
-    logits, wdl = teacher(obs.to(device))
-    logits, wdl = logits.float().cpu(), wdl.float().exp().cpu().numpy()
+    logits, wdl = teacher(obs.to(device))  # an Lc0 net gives log shares, ours logits: softmax serves both
+    logits, wdl = logits.float().cpu(), torch.softmax(wdl.float(), -1).cpu().numpy()
     idx, prob = [], []
     for row, pos in zip(logits, positions):
         legal = torch.tensor([pos.policy_index(m) for m in pos.legal_moves()])
@@ -129,9 +143,16 @@ def main() -> None:
     ap.add_argument("--nodes", type=int, default=200, help="nodes of the search, with a checkpoint as teacher")
     ap.add_argument("--batch", type=int, default=None,
                     help="positions labelled together (1024 for a network, 512 searches at once)")
+    ap.add_argument("--stay", action="store_true",
+                    help="the game's own move at each ply: the same plies, on the game line")
+    ap.add_argument("--own", default=None, help="one of our checkpoints, for --own-head")
+    ap.add_argument("--own-head", choices=["policy", "value"], default=None,
+                    help="take this head's targets from --own's bare output, not from the teacher")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default=None)
     a = ap.parse_args()
+    if bool(a.own) != bool(a.own_head):
+        ap.error("--own and --own-head go together")
 
     rng = random.Random(a.seed)
     device = a.device or ("mps" if torch.backends.mps.is_available() else (
@@ -145,6 +166,19 @@ def main() -> None:
         teacher.eval()
         teach = lambda positions: label_by_search(teacher, positions, device, a.nodes)
         said = f"{a.teacher} with a search of {a.nodes} nodes"
+    if a.own:
+        own, _ = net_from_checkpoint(a.own, core.OBS_PLANES, (8, 8), core.POLICY_LEN, device)
+        own.eval()
+        whole = teach
+
+        def teach(positions):
+            idx, prob, wdl = whole(positions)
+            ours = label(own, positions, device)
+            return (ours[0], ours[1], wdl) if a.own_head == "policy" else (idx, prob, ours[2])
+
+        said += f", the {a.own_head} from {a.own}"
+    if a.stay:
+        said += ", on the game line"
     a.batch = a.batch or (1024 if a.teacher.endswith(".onnx") else 512)
     os.makedirs(a.out, exist_ok=True)
 
@@ -172,7 +206,7 @@ def main() -> None:
         lines += len(part["lines"])
         written += 1
         v = np.stack(part["wdl"])
-        print(f"{path}: {len(part['lines']):,} lines, {100 * np.mean(part['kind']):.0f} % tried, "
+        print(f"{path}: {len(part['lines']):,} lines, {100 * np.mean(np.array(part['kind']) == TRIED):.0f} % tried, "
               f"mean |value| {np.abs(v[:, 0] - v[:, 2]).mean():.2f}; {lines:,} in all, "
               f"{lines / (time.time() - t0):.0f} a second", flush=True)
         for value in part.values():
@@ -183,7 +217,7 @@ def main() -> None:
         if a.games is not None:
             games = rng.sample(games, min(a.games, len(games)))
         for g in games:
-            for item in branches(shard, g, a.per_game, rng):
+            for item in branches(shard, g, a.per_game, rng, stay=a.stay):
                 wait.append(item)
                 if len(wait) == a.batch:
                     flush_wait()
