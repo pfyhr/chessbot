@@ -178,6 +178,10 @@ class OnnxGraph(torch.nn.Module):
             attrs = {a.name: onnx.helper.get_attribute_value(a) for a in node.attribute}
             if node.op_type == "Split":
                 attrs["pieces"] = len(node.output)  # equal parts, one per output
+            if node.op_type == "Gather":  # the indices are a constant: keep them as a tensor
+                table = self.shapes.pop(node.input[1])
+                self.register_buffer(f"g{len(self.nodes)}", torch.tensor(table, dtype=torch.long))
+                self.names[node.input[1]] = f"g{len(self.nodes)}"
             self.nodes.append((node.op_type.lower(), list(node.input), list(node.output), attrs))
 
     def forward(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
@@ -236,6 +240,10 @@ class OnnxGraph(torch.nn.Module):
     @staticmethod
     def _split(x, axis=0, pieces=2, **_):
         return torch.chunk(x, pieces, dim=axis)
+
+    @staticmethod
+    def _gather(x, index, axis=0):
+        return x.index_select(axis, index)
 
 
 def heads(graph: OnnxGraph, path: Path) -> tuple[str, str | None, str]:

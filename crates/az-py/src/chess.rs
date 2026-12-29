@@ -972,6 +972,24 @@ impl PyChessSearch {
             .collect()
     }
 
+    /// Visits of every root move, per position, as `(uci, visits)`.
+    ///
+    /// A move's share of the visits is the policy target a search gives its
+    /// position, so this labels many positions from one search object.
+    fn root_visits(&self) -> Vec<Vec<(String, u32)>> {
+        self.searches
+            .iter()
+            .map(|s| {
+                s.root_detail()
+                    .into_iter()
+                    .map(|(mv, _, _, visits, _, _)| {
+                        (UciMove::from_standard(mv).to_string(), visits)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
     /// Simulations actually spent, per position.
     fn simulations(&self) -> Vec<u32> {
         self.searches.iter().map(|s| s.simulations()).collect()

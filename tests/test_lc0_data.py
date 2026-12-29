@@ -128,3 +128,83 @@ def test_sampler_takes_on_new_shards(tmp_path):
     sampler.batch(256)  # draws from both without error
     known = {s.path for s in sampler.shards}
     assert gamestore.open_shards([str(tmp_path)], skip=known, allow_empty=True) == []
+
+
+def test_a_shard_of_lines_trains_on_where_each_line_ends(tmp_path):
+    import torch
+    from chessbot.pipeline import unpack_obs
+
+    rng = random.Random(9)
+    lines, ends, idx, p = [], [], [], []
+    for _ in range(12):
+        pos, line = core.Position(), []
+        for _ in range(rng.randrange(1, 40)):
+            if pos.outcome() is not None or not pos.legal_moves():
+                break
+            mv = rng.choice(pos.legal_moves())
+            line.append(pos.policy_index(mv))
+            pos = pos.after(mv)
+        lines.append(np.array(line, np.uint16))
+        ends.append(np.asarray(pos.encode()))
+        idx.append(np.array([7, 9], np.uint16))
+        p.append(np.array([0.25, 0.75], np.float16))
+    # Each line's value target names the line, so a row can be traced to it.
+    wdl = np.array([[g / 16, 1 - g / 16, 0] for g in range(12)], np.float16)
+    gamestore.write_lines(str(tmp_path / "lines"), [chess.STARTING_FEN] * 12, lines, idx, p, wdl)
+    shard = gamestore.open_shards([str(tmp_path)])[0]
+    assert shard.games == 12 and shard.positions == 12
+    for g in (0, 5, 11):
+        _, played, lo, hi = shard.game(g)
+        assert (lo, hi) == (g, g + 1) and list(played) == list(lines[g])
+
+    sampler = gamestore.Sampler([shard], capacity=64, seed=0)
+    b = sampler.batch(64)
+    x = unpack_obs(torch.from_numpy(b["bits"]), torch.from_numpy(b["scale"]), core.OBS_SHAPE).numpy()
+    seen = set()
+    for row in range(64):
+        g = int(round(float(b["wdl"][row, 0]) * 16))
+        seen.add(g)
+        np.testing.assert_allclose(x[row], ends[g], atol=1e-6)
+        np.testing.assert_allclose(b["search_wdl"][row], b["wdl"][row])
+        assert list(b["idx"][row, :2]) == [7, 9] and abs(b["p"][row, 1] - 0.75) < 1e-3
+    assert len(seen) > 6
+
+    # Lines and whole games go into one sampler.
+    tables = lc0_data.Tables()
+    gamestore.write_shard(str(tmp_path / "games"), [lc0_data.convert_game(_random_game(rng)[0], tables)])
+    both = gamestore.Sampler(gamestore.open_shards([str(tmp_path)]), capacity=128, seed=1)
+    assert both.batch(32)["bits"].shape == (32, core.OBS_PLANES)
+
+
+def test_lines_off_a_game_and_on_it_use_the_same_plies(tmp_path):
+    import importlib.util
+    import os
+
+    spec = importlib.util.spec_from_file_location(
+        "offline_shard", os.path.join(os.path.dirname(__file__), "..", "bench", "offline_shard.py"))
+    off_shard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(off_shard)
+
+    rng = random.Random(21)
+    tables = lc0_data.Tables()
+    games = [lc0_data.convert_game(_random_game(rng)[0], tables) for _ in range(8)]
+    gamestore.write_shard(str(tmp_path / "s0"), games)
+    shard = gamestore.open_shards([str(tmp_path)])[0]
+
+    plies = {False: set(), True: set()}
+    for stay in (False, True):
+        draw = random.Random(4)
+        for g in range(shard.games):
+            played = [int(m) for m in shard.game(g)[1]]
+            for line, _, after, kind in off_shard.branches(shard, g, 5, draw, stay=stay):
+                at = len(line) - 1
+                assert list(line[:at]) == played[:at] and at >= 6
+                if stay:
+                    assert kind == off_shard.STAYED and int(line[at]) == played[at]
+                else:
+                    assert kind in (off_shard.RANDOM, off_shard.TRIED) and int(line[at]) != played[at]
+                assert after.outcome() is None and after.legal_moves()
+                plies[stay].add((g, at))
+    # Only a game that ends right after the move can drop a ply from one and not the other.
+    both = plies[False] & plies[True]
+    assert len(both) >= 30 and len(plies[False] ^ plies[True]) <= 4

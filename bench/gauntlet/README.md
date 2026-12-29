@@ -18,6 +18,24 @@ refuses to run against anything else.
 
 The pool spans about 1,200 Elo with a member every 200 or so in the middle, where our nets are.
 
+## Nets rated against it
+
+`bench/gauntlet.sh rate`, PUCT with 8 leaves a call, 100 games against each of the eight members
+(`runs/<tag>.tsv`, `ratings.tsv`).
+
+| net | nodes | rating | ± | against Lc0 96x8 at the same nodes |
+|---|---:|---:|---:|---:|
+| warm-A2 | 200 | −391 | 28 | −144 by the ratings; 17.5 % head to head |
+| warm-A2 | 800 | −133 | 29 | −133 by the ratings; 41.5 % head to head |
+| warm-A2 | 3,200 | +106 | 39 | −101 by the ratings; 39.2 % head to head |
+
+The row at 3,200 nodes is from 60 games against each of four members (Lc0 at 800 and 3,200,
+Stockfish at 1,000 and 4,000), the ones near enough to it to tell.
+
+warm-A2 is 100 to 145 Elo below Lc0's net of the same size at equal nodes, and the intervals do not
+say whether the distance changes with nodes. A factor of four in nodes is worth 258 Elo to it between
+200 and 800 and 239 between 800 and 3,200. Lc0's net gains 247 and 207 over the same steps.
+
 ## How well one number fits
 
 The fit puts every member on one line. Against the 28 pairings its expected scores are off by 3.8
