@@ -314,6 +314,28 @@ def test_a_puct_clock_search_runs_to_the_deadline(engine):
     assert engine.last["done"] > 150
 
 
+def test_early_stop_leaves_a_settled_move_and_keeps_the_time(engine):
+    """With EarlyStop a clock search ends once the leader cannot be caught."""
+    assert uci.settled([10], 1e9) and uci.settled([3, 40, 9], 30.5)
+    assert not uci.settled([3, 40, 9], 31) and not uci.settled([5, 5], 0)
+
+    engine.handle("setoption name Search value puct")
+    engine.handle("setoption name EarlyStop value 1")  # a hundred times the visits to come
+    took = go(engine, "go movetime 2000")
+    assert engine.last["cut"] == "clock" and took >= 1.8
+
+    # One legal move: the search ends by itself, as it did before.
+    engine.handle("setoption name EarlyStop value 133")
+    engine.handle("position fen k7/8/8/8/8/8/6q1/7K w - - 0 1")
+    took = go(engine, "go movetime 2000")
+    assert engine.last["cut"] in (None, "settled") and took < 0.5
+
+    # A search for a number of nodes is never cut short.
+    engine.handle("position startpos")
+    engine.handle("go nodes 300")
+    assert engine.last["done"] == 300 and engine.last["cut"] is None
+
+
 def test_the_puct_constants_change_the_search():
     weights = np.random.default_rng(0).standard_normal(cc.OBS_SHAPE).astype(np.float32)
 

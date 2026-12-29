@@ -68,6 +68,7 @@ ENGINE_AUTHOR = "pontus"
 MOVE_OVERHEAD = 0.02  # seconds held back for picking the move and writing it
 CLOCK_SHARE = 0.5  # never plan to spend more than this share of the clock on one move
 MAX_TIMED_SIMS = 500_000  # about 1 KB a node; this is where memory, not time, decides
+EARLY_STOP_EVERY = 8  # network calls between two looks at whether the move is settled
 INFO_EVERY = 1.0  # seconds between progress reports during a clock search
 # Batch sizes the network is called with. A search asks for anything from 1 to
 # `Leaves` positions, and MPS builds a graph for every new input shape: about
@@ -129,6 +130,12 @@ def halving_spend(sims: int, legal: int, considered: int) -> int:
         used += min(max(sims // (phases * m), 1) * m, sims - used)
         m = (m + 1) // 2
     return used
+
+
+def settled(visits: list[int], to_come: float) -> bool:
+    """Whether the most visited root move stays that if `to_come` more visits all go to another."""
+    top = sorted(visits, reverse=True)[:2]
+    return len(top) == 1 or top[0] - top[1] > to_come
 
 
 def budget_for(target: int, legal: int, considered: int) -> int:
@@ -225,6 +232,12 @@ class Engine:
         # current one. Graphs and PUCT only; up to two calls' leaves are then
         # in flight, so it is a wider search at equal nodes.
         self.overlap = False
+        # Stop a clock search once the most visited move cannot be overtaken in
+        # the time left, and keep the rest of the time for later moves. The
+        # value is a percentage: the visits still to come are taken as the
+        # speed so far times the time left, divided by this over 100 (Lc0's
+        # smart pruning, which divides by 1.33). 0 is off. PUCT only.
+        self.early_stop = 0
         # `torch.compile` the network before the graphs are captured: a
         # cheaper call, for a few seconds of start-up per batch size.
         self.compile = False
@@ -384,6 +397,7 @@ class Engine:
             out(f"option name Precision type combo default {self.precision} "
                 "var fp32 var fp16 var bf16")
             out(f"option name Overlap type check default {str(self.overlap).lower()}")
+            out(f"option name EarlyStop type spin default {self.early_stop} min 0 max 1000")
             out(f"option name Compile type check default {str(self.compile).lower()}")
             out(f"option name NNCacheSize type spin default {self.cache_size} "
                 "min 0 max 100000000")
@@ -452,6 +466,8 @@ class Engine:
             self.precision = value.lower()
         elif name == "Overlap":
             self.overlap = value.lower() in ("true", "1", "on", "yes")
+        elif name == "EarlyStop":
+            self.early_stop = max(0, int(value))
         elif name == "Compile":
             self.compile = value.lower() in ("true", "1", "on", "yes")
         elif name == "NNCacheSize":
@@ -716,6 +732,13 @@ class Engine:
                 if stop:
                     cut = "stop"
                     break
+                if (self.early_stop and self.search == "puct" and batches
+                        and batches % EARLY_STOP_EVERY == 0 and t > started):
+                    to_come = ((deadline - t) * int(search.simulations()[0]) / (t - started)
+                               * 100.0 / self.early_stop)
+                    if settled([v for _, v in search.root_visits()[0]], to_come):
+                        cut = "settled"
+                        break
                 if t - last_info >= INFO_EVERY:
                     last_info = t
                     if detail := search.root_detail():
