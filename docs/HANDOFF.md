@@ -22,7 +22,20 @@ short Metal runs may, at most 6 heavy processes at a time.
   (`A2ckpt/step340000..600000.pt`) and `chessbot-fixes/target` were deleted from mercury on
   2026-12-27; the checkpoints are on jupiter.
   Originals and the 48 GB Lc0 game store are on jupiter (`~/repos/chessbot/runs/lc0-data/store`,
-  `~/repos/chessbot-warm/runs/warm-A2`). Jupiter is busy with FEA until about 2026-12-29.
+  `~/repos/chessbot-warm/runs/warm-A2`). Jupiter (M2 Max, 12 cores, 96 GB) is free for
+  chessbot since 2026-12-29 and is used like mercury: training arms, labelling, matches,
+  value references. My folders there: `~/repos/chessbot-n1` (a copy of the tree with the
+  extension built, nets under `runs/n0/`, log `runs/j.log`, scripts `j1.sh`, `j3.sh`,
+  `jmatch.sh`, `jchain.sh`), `~/repos/chessbot-gauntlet` (the match engine),
+  `~/repos/chessbot-engines`. Its venv is `~/repos/chessbot/.venv` (Python 3.14,
+  python-chess 2.1.0 as on mercury since that day).
+- **Reference engines** are two files of our own in `~/repos/chessbot-engines/bin` on
+  mercury and jupiter (identical; `README.md` and `SHA256` beside them): Stockfish 19
+  and Lc0 v0.32.1 built from source. `bench/gauntlet.sh` and `bench/engines.py` take
+  them before PATH (branch `pinned-engines`, PR #18). Homebrew's copies are still
+  installed on both and no longer the ones to rate with; jupiter's Stockfish was
+  upgraded 18 to 19 the same day. Ratings started before PR #18 used Homebrew's Lc0,
+  which is the same commit.
 - Mercury disk: ~21 GB free. Prune checkpoints you no longer need.
 
 ## Running unattended on mercury (in this order)
@@ -87,9 +100,12 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   A priced training run may now go ahead before the gate once a free test shows a
   gain; state its price and target and ask first. Vast spend that day: $1.50 + $0.92
   of a $3 allowance for engine measurements; the next rental is a new ask.
-- Open PRs, to merge in number order: #7 to #11 as before, #12 `lc0-fast-path`, #13
-  `net-diagnosis` (on #12), #14 `eval-cache` (on #11), #15 `gauntlet` (on #11), #16
-  `gate-match` (on #12, #14, #15), #17 `lc0-tensorrt` (on #16).
+- **PRs #7 to #17 are merged** (2026-12-29, in number order, after Pontus said the
+  queue could be merged; the merged tree passed 253 Python and 80 Rust tests on
+  jupiter first). Open: #18 `pinned-engines`. New work branches off `main`:
+  `off-line-controls` in `~/repos/chessbot-lc0fast` for the net line's results still
+  to come. `~/repos/chessbot-clock` stays on `gauntlet` while ratings write there;
+  commit their files on a new branch off `main` afterwards.
 - **The pool is played and committed** (2026-12-29, `gauntlet`, `bench/gauntlet/`):
   sf19@250 -670, lc0@50 -480, sf19@1000 -297, lc0@200 -247, lc0@800 0, lc0@3200 +207,
   sf19@4000 +207, sf19@16000 +547. One number does not fit every pairing: a step in
@@ -150,10 +166,23 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
     (200 games). By the rules this arm is a test, since its labels are an Lc0 net's.
   - Our own search labels those positions as well as Lc0's bare 96x8 does: warm-A2 at
     50 nodes reads 0.169, and more nodes do not improve it. The arm with those labels
-    (`runs/n0/self50`, scratchpad `n2/run.sh`, ends `N2_DONE` in `n0.log`) was running
-    on 2026-12-29: labelling about two hours, training 75 minutes, then 200 games
-    against the control. After warm-A2's rating ends, `n1/after.sh` rates the
-    `offline` arm and the control against four pool members.
+    (`runs/n0/self50`) reads 0.205 after a random move, a bit over half the teacher's
+    gain, and **in play it is level with the control**: 74 wins, 94 draws, 76 losses
+    after 244 of 400 games (mercury `n2/run.sh`, jupiter `jmatch.sh`, different seeds).
+    So the value error off the line does not by itself say how a net plays. A second
+    own-search round on jupiter was stopped for that reason.
+  - Running on jupiter to tell the arms apart (`j3.sh`, `jchain.sh`; everything logs to
+    `~/repos/chessbot-n1/runs/j.log`): the teacher's labels on the game line
+    (`t40-online`), its policy alone (`t40-policy`), its value alone (`t40-value`);
+    the teacher arm with 5.2M lines and 36,000 steps (`t40-long`, `j1.sh`); matches of
+    200 games on CPU cores (off-line arm against control on another seed, on-line
+    control against control, long arm against the short one).
+  - `bench/move_loss.py` has Stockfish price the move each net picks on the same
+    positions, with paired intervals: meant as a faster reading than a match. Tried on
+    60 positions only; the first full run (control, `offline`, `self50` at 0, 200 and
+    800 nodes) says whether it tells `offline` from the control.
+  - On mercury `n1/after.sh` rates the `offline` arm and the control against four pool
+    members (log `scratchpad/n1/after.log`, ends `AFTER_DONE`).
   - Tools, all on `net-diagnosis`: `bench/offline_shard.py` (teacher: an Lc0 `.onnx`,
     or one of our checkpoints with `--nodes`), `gamestore.write_lines` (a shard of
     lines, each ending in one training position), `train_supervised --extra`,
@@ -162,10 +191,11 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
     shards, 29M positions), `store-val`, `store-early79`, `store-offline-t40` (the
     1.3M lines, 631 MB), `store-offline-self50`. The teacher's ONNX file is made with
     `lc0 leela2onnx` from `runs/lc0-ladder/nets/t40-42850.pb.gz` (15 blocks of 192).
-  - What this means for the route: self-play has to visit positions off its own best
-    line and label them, which a small search does well enough. If the own-search arm
-    holds most of the +60, the next priced run is that at scale; state its price and
-    stage and ask first.
+  - What this means for the route: positions off the game line with a strong teacher's
+    labels are worth about 60 Elo; the same positions with our own 50-node labels have
+    shown nothing in play. The priced run of own-search labels at scale is therefore
+    not proposed. Next is to find which part of the teacher's labels carries the gain
+    (the controls above), then decide.
 - Hourly Vast price snapshots run on saturn until 2027-01-04
   (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
