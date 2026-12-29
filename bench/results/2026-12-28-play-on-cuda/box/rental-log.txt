@@ -1,0 +1,49 @@
+== 13:38:14 offer: 58762125 155819 0.401 1xRTX_5090 32 SouthKorea,KR 511 16.0 500W AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores card-power-limit cpu)
+== 13:38:15 instance 68536055
+== 13:40:45 egress
+egress: 3 Mbps (35 MB in 90s)
+== 13:42:20 egress below 5 Mbps
+== 13:42:20 turning this box away and trying another offer
+== 13:42:27 destroyed instance 68536055
+== 13:42:28 offer: 68448993 144971 0.401 1xRTX_5090 32 SouthKorea,KR 577 16.0 500W AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores card-power-limit cpu)
+== 13:42:29 instance 68536613
+== 13:43:23 egress
+egress: 4 Mbps (40 MB in 83s)
+== 13:44:50 egress below 5 Mbps
+== 13:44:50 turning this box away and trying another offer
+== 13:44:57 destroyed instance 68536613
+== 13:44:58 offer: 50134982 142841 0.401 1xRTX_5090 32 SouthKorea,KR 551 16.0 500W AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores card-power-limit cpu)
+== 13:44:59 instance 68536892
+== 13:45:37 egress
+egress: 27 Mbps (40 MB in 12s)
+== 13:45:54 up: <host>
+NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04, 500.00 W, 600.00 W
+Model name: AMD Ryzen 7 7800X3D 8-Core Processor
+16 threads on the host, cpu quota 1536000 100000, 30 GB RAM
+== 13:45:59 shipping source
+== 13:46:15 building
+torch 2.14.1+cu130 cuda 13.0 NVIDIA GeForce RTX 5090 policy 4672
+== 13:46:45 tree speed (CPU, one thread)
+{"cpu": "AMD Ryzen 7 7800X3D 8-Core Processor", "threads": 16, "selfplay_evals_per_s": 624837, "search_evals_per_s": 447734}
+== 13:47:13 play engine: shipping ~/repos/chessbot-clock and ~/repos/chessbot/runs/mA/A2
+{"search": "gumbel", "leaves": 8, "nodes_per_s": 20486, "per_call": 7.6, "ms_per_call": 0.335, "net_share": 0.902, "tree_us_per_node": 4.8}
+{"search": "gumbel", "leaves": 32, "nodes_per_s": 42051, "per_call": 19.4, "ms_per_call": 0.383, "net_share": 0.833, "tree_us_per_node": 4.0}
+{"search": "gumbel", "leaves": 128, "nodes_per_s": 48786, "per_call": 22.5, "ms_per_call": 0.38, "net_share": 0.825, "tree_us_per_node": 3.6}
+{"search": "gumbel", "leaves": 256, "nodes_per_s": 47671, "per_call": 22.2, "ms_per_call": 0.382, "net_share": 0.82, "tree_us_per_node": 3.8}
+{"search": "puct", "leaves": 8, "nodes_per_s": 22625, "per_call": 7.9, "ms_per_call": 0.333, "net_share": 0.95, "tree_us_per_node": 2.2}
+{"search": "puct", "leaves": 32, "nodes_per_s": 62146, "per_call": 30.0, "ms_per_call": 0.422, "net_share": 0.874, "tree_us_per_node": 2.0}
+{"search": "puct", "leaves": 128, "nodes_per_s": 136804, "per_call": 96.0, "ms_per_call": 0.51, "net_share": 0.727, "tree_us_per_node": 2.0}
+{"search": "puct", "leaves": 256, "nodes_per_s": 150737, "per_call": 140.2, "ms_per_call": 0.623, "net_share": 0.67, "tree_us_per_node": 2.2}
+{"network_alone": 1, "pos_per_s": 3172, "ms_per_call": 0.315}
+{"network_alone": 8, "pos_per_s": 24257, "ms_per_call": 0.33}
+{"network_alone": 32, "pos_per_s": 75678, "ms_per_call": 0.423}
+{"network_alone": 128, "pos_per_s": 235012, "ms_per_call": 0.545}
+{"network_alone": 256, "pos_per_s": 319437, "ms_per_call": 0.801}
+== 13:52:21 Lc0 on the box
+LC0 default: 2233414 nodes, 767760 nodes/s
+LC0 default: 1678834 nodes, 651468 nodes/s
+LC0 default: 2338459 nodes, 1144620 nodes/s
+LC0 threads 4, minibatch 512: 2185075 nodes, 742970 nodes/s
+LC0 threads 4, minibatch 512: 2009542 nodes, 808668 nodes/s
+LC0 threads 4, minibatch 512: 2094032 nodes, 1026486 nodes/s
+== 13:54:54 holding instance 68536892 until ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-e3/release exists (watchdog at 240 min)

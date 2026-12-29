@@ -1,0 +1,292 @@
+Indexing opening suite...
+Started game 1 of 120 (l32 vs l64-overlap)
+Finished game 1 (l32 vs l64-overlap): 1-0 {White mates}
+Started game 2 of 120 (l64-overlap vs l32)
+Finished game 2 (l64-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 3 of 120 (l32 vs l128)
+Finished game 3 (l32 vs l128): 0-1 {Black mates}
+Started game 4 of 120 (l128 vs l32)
+Finished game 4 (l128 vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5 of 120 (l32 vs l128-overlap)
+Finished game 5 (l32 vs l128-overlap): 1-0 {White mates}
+Started game 6 of 120 (l128-overlap vs l32)
+Finished game 6 (l128-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 7 of 120 (l32 vs l256-overlap)
+Finished game 7 (l32 vs l256-overlap): 1-0 {White mates}
+Started game 8 of 120 (l256-overlap vs l32)
+Finished game 8 (l256-overlap vs l32): 1-0 {White mates}
+Started game 9 of 120 (l64-overlap vs l128)
+Finished game 9 (l64-overlap vs l128): 0-1 {Black mates}
+Started game 10 of 120 (l128 vs l64-overlap)
+Finished game 10 (l128 vs l64-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 11 of 120 (l64-overlap vs l128-overlap)
+Finished game 11 (l64-overlap vs l128-overlap): 0-1 {Black mates}
+Started game 12 of 120 (l128-overlap vs l64-overlap)
+Finished game 12 (l128-overlap vs l64-overlap): 0-1 {Black mates}
+Started game 13 of 120 (l64-overlap vs l256-overlap)
+Finished game 13 (l64-overlap vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 120 (l256-overlap vs l64-overlap)
+Finished game 14 (l256-overlap vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 120 (l128 vs l128-overlap)
+Finished game 15 (l128 vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 120 (l128-overlap vs l128)
+Finished game 16 (l128-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 120 (l128 vs l256-overlap)
+Finished game 17 (l128 vs l256-overlap): 0-1 {Black mates}
+Started game 18 of 120 (l256-overlap vs l128)
+Finished game 18 (l256-overlap vs l128): 0-1 {Black mates}
+Started game 19 of 120 (l128-overlap vs l256-overlap)
+Finished game 19 (l128-overlap vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 120 (l256-overlap vs l128-overlap)
+Finished game 20 (l256-overlap vs l128-overlap): 0-1 {Black mates}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                           88.74      93.40     245.67     240.76          8      62.5%      50.0%      [0, 0, 2, 2, 0]
+   2 l32                            43.66     153.04      74.07     240.76          8      56.2%      25.0%      [0, 1, 1, 2, 0]
+   3 l128-overlap                   -0.00     125.57       0.00     240.76          8      50.0%      50.0%      [0, 1, 2, 1, 0]
+   4 l256-overlap                  -43.66      76.14    -141.84     240.76          8      43.8%      75.0%      [0, 1, 3, 0, 0]
+   5 l64-overlap                   -88.74      93.40    -245.67     240.76          8      37.5%      50.0%      [0, 2, 2, 0, 0]
+--------------------------------------------------
+Started game 21 of 120 (l32 vs l64-overlap)
+Finished game 21 (l32 vs l64-overlap): 0-1 {Black mates}
+Started game 22 of 120 (l64-overlap vs l32)
+Finished game 22 (l64-overlap vs l32): 1-0 {White mates}
+Started game 23 of 120 (l32 vs l128)
+Finished game 23 (l32 vs l128): 0-1 {Black mates}
+Started game 24 of 120 (l128 vs l32)
+Finished game 24 (l128 vs l32): 1-0 {White mates}
+Started game 25 of 120 (l32 vs l128-overlap)
+Finished game 25 (l32 vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 120 (l128-overlap vs l32)
+Finished game 26 (l128-overlap vs l32): 0-1 {Black mates}
+Started game 27 of 120 (l32 vs l256-overlap)
+Finished game 27 (l32 vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 120 (l256-overlap vs l32)
+Finished game 28 (l256-overlap vs l32): 1/2-1/2 {Draw by stalemate}
+Started game 29 of 120 (l64-overlap vs l128)
+Finished game 29 (l64-overlap vs l128): 1-0 {White mates}
+Started game 30 of 120 (l128 vs l64-overlap)
+Finished game 30 (l128 vs l64-overlap): 1-0 {White mates}
+Started game 31 of 120 (l64-overlap vs l128-overlap)
+Finished game 31 (l64-overlap vs l128-overlap): 1-0 {White mates}
+Started game 32 of 120 (l128-overlap vs l64-overlap)
+Finished game 32 (l128-overlap vs l64-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 33 of 120 (l64-overlap vs l256-overlap)
+Finished game 33 (l64-overlap vs l256-overlap): 1-0 {White mates}
+Started game 34 of 120 (l256-overlap vs l64-overlap)
+Finished game 34 (l256-overlap vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 120 (l128 vs l128-overlap)
+Finished game 35 (l128 vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 120 (l128-overlap vs l128)
+Finished game 36 (l128-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 37 of 120 (l128 vs l256-overlap)
+Finished game 37 (l128 vs l256-overlap): 1-0 {White mates}
+Started game 38 of 120 (l256-overlap vs l128)
+Finished game 38 (l256-overlap vs l128): 1-0 {White mates}
+Started game 39 of 120 (l128-overlap vs l256-overlap)
+Finished game 39 (l128-overlap vs l256-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 40 of 120 (l256-overlap vs l128-overlap)
+Finished game 40 (l256-overlap vs l128-overlap): 0-1 {Black mates}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                           88.74      93.40     173.72     170.24         16      62.5%      62.5%      [0, 0, 5, 2, 1]
+   2 l64-overlap                    43.66     123.61      63.43     170.24         16      56.2%      37.5%      [0, 2, 3, 2, 1]
+   3 l128-overlap                  -21.74      96.80     -39.34     170.24         16      46.9%      37.5%      [0, 3, 3, 2, 0]
+   4 l32                           -43.66     157.00     -51.23     170.24         16      43.8%      25.0%      [2, 1, 2, 3, 0]
+   5 l256-overlap                  -65.92      61.09    -190.30     170.24         16      40.6%      62.5%      [0, 3, 5, 0, 0]
+--------------------------------------------------
+Started game 41 of 120 (l32 vs l64-overlap)
+Finished game 41 (l32 vs l64-overlap): 0-1 {Black mates}
+Started game 42 of 120 (l64-overlap vs l32)
+Finished game 42 (l64-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 120 (l32 vs l128)
+Finished game 43 (l32 vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 120 (l128 vs l32)
+Finished game 44 (l128 vs l32): 1-0 {White mates}
+Started game 45 of 120 (l32 vs l128-overlap)
+Finished game 45 (l32 vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 120 (l128-overlap vs l32)
+Finished game 46 (l128-overlap vs l32): 1-0 {White mates}
+Started game 47 of 120 (l32 vs l256-overlap)
+Finished game 47 (l32 vs l256-overlap): 1-0 {White mates}
+Started game 48 of 120 (l256-overlap vs l32)
+Finished game 48 (l256-overlap vs l32): 1-0 {White mates}
+Started game 49 of 120 (l64-overlap vs l128)
+Finished game 49 (l64-overlap vs l128): 0-1 {Black mates}
+Started game 50 of 120 (l128 vs l64-overlap)
+Finished game 50 (l128 vs l64-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 51 of 120 (l64-overlap vs l128-overlap)
+Finished game 51 (l64-overlap vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 120 (l128-overlap vs l64-overlap)
+Finished game 52 (l128-overlap vs l64-overlap): 0-1 {Black mates}
+Started game 53 of 120 (l64-overlap vs l256-overlap)
+Finished game 53 (l64-overlap vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 120 (l256-overlap vs l64-overlap)
+Finished game 54 (l256-overlap vs l64-overlap): 0-1 {Black mates}
+Started game 55 of 120 (l128 vs l128-overlap)
+Finished game 55 (l128 vs l128-overlap): 1-0 {White mates}
+Started game 56 of 120 (l128-overlap vs l128)
+Finished game 56 (l128-overlap vs l128): 1/2-1/2 {Draw by fifty moves rule}
+Started game 57 of 120 (l128 vs l256-overlap)
+Finished game 57 (l128 vs l256-overlap): 1-0 {White mates}
+Started game 58 of 120 (l256-overlap vs l128)
+Finished game 58 (l256-overlap vs l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 59 of 120 (l128-overlap vs l256-overlap)
+Finished game 59 (l128-overlap vs l256-overlap): 1-0 {White mates}
+Started game 60 of 120 (l256-overlap vs l128-overlap)
+Finished game 60 (l256-overlap vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                          120.41      70.21     262.64     139.00         24      66.7%      41.7%      [0, 0, 5, 6, 1]
+   2 l64-overlap                    58.45      98.05      86.86     139.00         24      58.3%      25.0%      [0, 3, 3, 5, 1]
+   3 l128-overlap                  -14.48      86.63     -23.75     139.00         24      47.9%      25.0%      [0, 5, 3, 4, 0]
+   4 l32                           -73.46     110.68     -98.67     139.00         24      39.6%      25.0%      [2, 4, 3, 3, 0]
+   5 l256-overlap                  -88.74      52.90    -245.67     139.00         24      37.5%      50.0%      [0, 6, 6, 0, 0]
+--------------------------------------------------
+Started game 61 of 120 (l32 vs l64-overlap)
+Finished game 61 (l32 vs l64-overlap): 1-0 {White mates}
+Started game 62 of 120 (l64-overlap vs l32)
+Finished game 62 (l64-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 120 (l32 vs l128)
+Finished game 63 (l32 vs l128): 1-0 {White mates}
+Started game 64 of 120 (l128 vs l32)
+Finished game 64 (l128 vs l32): 1-0 {White mates}
+Started game 65 of 120 (l32 vs l128-overlap)
+Finished game 65 (l32 vs l128-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 66 of 120 (l128-overlap vs l32)
+Finished game 66 (l128-overlap vs l32): 0-1 {Black mates}
+Started game 67 of 120 (l32 vs l256-overlap)
+Finished game 67 (l32 vs l256-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 68 of 120 (l256-overlap vs l32)
+Finished game 68 (l256-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 120 (l64-overlap vs l128)
+Finished game 69 (l64-overlap vs l128): 0-1 {Black mates}
+Started game 70 of 120 (l128 vs l64-overlap)
+Finished game 70 (l128 vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 71 of 120 (l64-overlap vs l128-overlap)
+Finished game 71 (l64-overlap vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 120 (l128-overlap vs l64-overlap)
+Finished game 72 (l128-overlap vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 73 of 120 (l64-overlap vs l256-overlap)
+Finished game 73 (l64-overlap vs l256-overlap): 0-1 {Black mates}
+Started game 74 of 120 (l256-overlap vs l64-overlap)
+Finished game 74 (l256-overlap vs l64-overlap): 1-0 {White mates}
+Started game 75 of 120 (l128 vs l128-overlap)
+Finished game 75 (l128 vs l128-overlap): 1-0 {White mates}
+Started game 76 of 120 (l128-overlap vs l128)
+Finished game 76 (l128-overlap vs l128): 0-1 {Black mates}
+Started game 77 of 120 (l128 vs l256-overlap)
+Finished game 77 (l128 vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 120 (l256-overlap vs l128)
+Finished game 78 (l256-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 79 of 120 (l128-overlap vs l256-overlap)
+Finished game 79 (l128-overlap vs l256-overlap): 1-0 {White mates}
+Started game 80 of 120 (l256-overlap vs l128-overlap)
+Finished game 80 (l256-overlap vs l128-overlap): 1/2-1/2 {Draw by fifty moves rule}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                          124.50      66.92     247.73     120.38         32      67.2%      43.8%      [0, 0, 7, 7, 2]
+   2 l64-overlap                    -0.00      92.40       0.00     120.38         32      50.0%      25.0%      [1, 5, 4, 5, 1]
+   3 l32                           -32.67      88.99     -45.45     120.38         32      45.3%      31.2%      [2, 4, 5, 5, 0]
+   4 l128-overlap                  -32.67      83.17     -48.49     120.38         32      45.3%      25.0%      [1, 6, 4, 5, 0]
+   5 l256-overlap                  -54.74      67.92     -99.96     120.38         32      42.2%      50.0%      [0, 7, 8, 0, 1]
+--------------------------------------------------
+Started game 81 of 120 (l32 vs l64-overlap)
+Finished game 81 (l32 vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 120 (l64-overlap vs l32)
+Finished game 82 (l64-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 83 of 120 (l32 vs l128)
+Finished game 83 (l32 vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 84 of 120 (l128 vs l32)
+Finished game 84 (l128 vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 120 (l32 vs l128-overlap)
+Finished game 85 (l32 vs l128-overlap): 1-0 {White mates}
+Started game 86 of 120 (l128-overlap vs l32)
+Finished game 86 (l128-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 120 (l32 vs l256-overlap)
+Finished game 87 (l32 vs l256-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 88 of 120 (l256-overlap vs l32)
+Finished game 88 (l256-overlap vs l32): 1-0 {White mates}
+Started game 89 of 120 (l64-overlap vs l128)
+Finished game 89 (l64-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 120 (l128 vs l64-overlap)
+Finished game 90 (l128 vs l64-overlap): 0-1 {Black mates}
+Started game 91 of 120 (l64-overlap vs l128-overlap)
+Finished game 91 (l64-overlap vs l128-overlap): 1-0 {White mates}
+Started game 92 of 120 (l128-overlap vs l64-overlap)
+Finished game 92 (l128-overlap vs l64-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 93 of 120 (l64-overlap vs l256-overlap)
+Finished game 93 (l64-overlap vs l256-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 120 (l256-overlap vs l64-overlap)
+Finished game 94 (l256-overlap vs l64-overlap): 0-1 {Black mates}
+Started game 95 of 120 (l128 vs l128-overlap)
+Finished game 95 (l128 vs l128-overlap): 1-0 {White mates}
+Started game 96 of 120 (l128-overlap vs l128)
+Finished game 96 (l128-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 97 of 120 (l128 vs l256-overlap)
+Finished game 97 (l128 vs l256-overlap): 1-0 {White mates}
+Started game 98 of 120 (l256-overlap vs l128)
+Finished game 98 (l256-overlap vs l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 99 of 120 (l128-overlap vs l256-overlap)
+Finished game 99 (l128-overlap vs l256-overlap): 1-0 {White mates}
+Started game 100 of 120 (l256-overlap vs l128-overlap)
+Finished game 100 (l256-overlap vs l128-overlap): 1-0 {White mates}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                          107.54      62.32     200.59     107.67         40      65.0%      40.0%      [0, 1, 8, 9, 2]
+   2 l64-overlap                    26.11      78.97      36.35     107.67         40      53.8%      25.0%      [1, 5, 5, 8, 1]
+   3 l32                           -26.11      74.90     -38.26     107.67         40      46.2%      35.0%      [2, 5, 7, 6, 0]
+   4 l128-overlap                  -52.51      71.14     -81.89     107.67         40      42.5%      25.0%      [1, 9, 5, 5, 0]
+   5 l256-overlap                  -52.51      61.51     -94.37     107.67         40      42.5%      45.0%      [0, 9, 9, 1, 1]
+--------------------------------------------------
+Started game 101 of 120 (l32 vs l64-overlap)
+Finished game 101 (l32 vs l64-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 102 of 120 (l64-overlap vs l32)
+Finished game 102 (l64-overlap vs l32): 1-0 {White mates}
+Started game 103 of 120 (l32 vs l128)
+Finished game 103 (l32 vs l128): 0-1 {Black mates}
+Started game 104 of 120 (l128 vs l32)
+Finished game 104 (l128 vs l32): 0-1 {Black mates}
+Started game 105 of 120 (l32 vs l128-overlap)
+Finished game 105 (l32 vs l128-overlap): 1/2-1/2 {Draw by stalemate}
+Started game 106 of 120 (l128-overlap vs l32)
+Finished game 106 (l128-overlap vs l32): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 107 of 120 (l32 vs l256-overlap)
+Finished game 107 (l32 vs l256-overlap): 1-0 {White mates}
+Started game 108 of 120 (l256-overlap vs l32)
+Finished game 108 (l256-overlap vs l32): 1/2-1/2 {Draw by insufficient mating material}
+Started game 109 of 120 (l64-overlap vs l128)
+Finished game 109 (l64-overlap vs l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 110 of 120 (l128 vs l64-overlap)
+Finished game 110 (l128 vs l64-overlap): 1-0 {White mates}
+Started game 111 of 120 (l64-overlap vs l128-overlap)
+Finished game 111 (l64-overlap vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 120 (l128-overlap vs l64-overlap)
+Finished game 112 (l128-overlap vs l64-overlap): 1-0 {White mates}
+Started game 113 of 120 (l64-overlap vs l256-overlap)
+Finished game 113 (l64-overlap vs l256-overlap): 1/2-1/2 {Draw by insufficient mating material}
+Started game 114 of 120 (l256-overlap vs l64-overlap)
+Finished game 114 (l256-overlap vs l64-overlap): 0-1 {Black mates}
+Started game 115 of 120 (l128 vs l128-overlap)
+Finished game 115 (l128 vs l128-overlap): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 120 (l128-overlap vs l128)
+Finished game 116 (l128-overlap vs l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 117 of 120 (l128 vs l256-overlap)
+Finished game 117 (l128 vs l256-overlap): 1-0 {White mates}
+Started game 118 of 120 (l256-overlap vs l128)
+Finished game 118 (l256-overlap vs l128): 1-0 {White mates}
+Started game 119 of 120 (l128-overlap vs l256-overlap)
+Finished game 119 (l128-overlap vs l256-overlap): 1-0 {White mates}
+Started game 120 of 120 (l256-overlap vs l128-overlap)
+Finished game 120 (l256-overlap vs l128-overlap): 1-0 {White mates}
+--------------------------------------------------
+Rank Name                             Elo        +/-       nElo        +/-      Games      Score       Draw           Ptnml(0-2)
+   1 l128                           96.50      53.45     188.52      98.29         48      63.5%      45.8%    [0, 1, 11, 10, 2]
+   2 l64-overlap                    21.74      71.69      30.32      98.29         48      53.1%      20.8%     [1, 7, 5, 10, 1]
+   3 l32                           -21.74      65.45     -33.13      98.29         48      46.9%      37.5%      [2, 6, 9, 7, 0]
+   4 l128-overlap                  -36.32      61.43     -59.17      98.29         48      44.8%      33.3%      [1, 9, 8, 6, 0]
+   5 l256-overlap                  -58.45      53.74    -109.87      98.29         48      41.7%      45.8%    [0, 11, 11, 1, 1]
+--------------------------------------------------
+Finished match
+Total Time: 00:28:45 (hours:minutes:seconds)
+

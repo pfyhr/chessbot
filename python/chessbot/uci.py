@@ -70,7 +70,7 @@ INFO_EVERY = 1.0  # seconds between progress reports during a clock search
 # `Leaves` positions, and MPS builds a graph for every new input shape: about
 # 0.1 s each, on the clock, the first time a size turns up. So batches are
 # padded up to one of these, and `warm_up` builds them all before the game.
-BATCH_SIZES = (1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256)
+BATCH_SIZES = (1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024)
 
 
 def padded_size(n: int) -> int:
@@ -207,6 +207,20 @@ class Engine:
         self.fpu_reduction: float | None = None
         self.policy_temperature: float | None = None
         self.multipv = 1
+        # How the network is called. "eager": plain PyTorch, float planes up,
+        # every logit down. "graphs": `play_forward.PlayForward`, CUDA only.
+        # "tensorrt": `play_forward.TrtForward`, CUDA with TensorRT installed.
+        # "auto" takes graphs wherever they exist.
+        self.inference = "auto"
+        self.precision = "fp16"  # of the graphs; the eager call is always fp32
+        # Walk the tree for the next network call while the card works on the
+        # current one. Graphs and PUCT only; up to two calls' leaves are then
+        # in flight, so it is a wider search at equal nodes.
+        self.overlap = False
+        # `torch.compile` the network before the graphs are captured: a
+        # cheaper call, for a few seconds of start-up per batch size.
+        self.compile = False
+        self.forwards: dict = {}
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
         # back to back, and swallowing the last two desyncs it permanently.
@@ -247,6 +261,32 @@ class Engine:
             self.cache[self.generation] = n.eval()
         return self.cache[self.generation]
 
+    def forward(self):
+        """The graphed network call for this net and call width, or None where
+        the eager call is used: off CUDA, on request, and for an Lc0 net.
+
+        Graphs are captured for every batch size up to the widest call the
+        search may make, so asking for wider calls later captures them again.
+        """
+        if (self.lc0_net is not None or self.inference == "eager"
+                or not self.device.startswith("cuda")):
+            return None
+        cap = padded_size(self.leaves)
+        key = (self.generation, self.inference == "tensorrt", self.precision, self.compile)
+        fwd = self.forwards.get(key)
+        if fwd is None or fwd.cap < cap:
+            from .play_forward import TRT_SIZES, PlayForward, TrtForward
+
+            if self.inference == "tensorrt":
+                sizes = [b for b in TRT_SIZES if b < cap] + [cap]
+                fwd = TrtForward(self.net(), self.device, sizes)
+            else:
+                sizes = [b for b in BATCH_SIZES if b < cap] + [cap]
+                fwd = PlayForward(self.net(), self.device, sizes, precision=self.precision,
+                                  compile_=self.compile)
+            self.forwards[key] = fwd
+        return fwd
+
     # --- protocol -----------------------------------------------------------
 
     def handle(self, line: str) -> bool:
@@ -265,7 +305,7 @@ class Engine:
             out(f"option name Sims type spin default {self.sims} min 1 max 100000")
             out(f"option name RootActions type spin default {self.root_actions} min 2 max 256")
             out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
-            out(f"option name Leaves type spin default {self.leaves} min 1 max 256")
+            out(f"option name Leaves type spin default {self.leaves} min 1 max 1024")
             out(f"option name LeavesPerMove type spin default {self.per_move} min 1 max 256")
             out("option name CVisit type string default 50")
             out("option name CScale type string default 0.1")
@@ -274,12 +314,19 @@ class Engine:
             out("option name FpuReduction type string default 0.33")
             out("option name PolicyTemperature type string default 1.359")
             out("option name Device type string default " + self.device)
+            out(f"option name Inference type combo default {self.inference} "
+                "var auto var eager var graphs var tensorrt")
+            out(f"option name Precision type combo default {self.precision} "
+                "var fp32 var fp16 var bf16")
+            out(f"option name Overlap type check default {str(self.overlap).lower()}")
+            out(f"option name Compile type check default {str(self.compile).lower()}")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
         elif cmd == "isready":
             fresh = self.generation not in self.cache
             self.net()  # pay the load cost here, where the GUI expects to wait
+            self.forward()  # and the graphs, if an option changed what they must cover
             if fresh:
                 self.warm_up()
             out("readyok")
@@ -331,7 +378,15 @@ class Engine:
         elif name == "PolicyTemperature":
             self.policy_temperature = float(value)
         elif name == "Device":
-            self.device, self.cache = value, {}
+            self.device, self.cache, self.forwards = value, {}, {}
+        elif name == "Inference" and value.lower() in ("auto", "eager", "graphs", "tensorrt"):
+            self.inference = value.lower()
+        elif name == "Precision" and value.lower() in ("fp32", "fp16", "bf16"):
+            self.precision = value.lower()
+        elif name == "Overlap":
+            self.overlap = value.lower() in ("true", "1", "on", "yes")
+        elif name == "Compile":
+            self.compile = value.lower() in ("true", "1", "on", "yes")
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -365,9 +420,10 @@ class Engine:
         pos, self.pos = self.pos, cc.Position()
         try:
             planes, h, w = cc.OBS_SHAPE
-            for b in BATCH_SIZES:
-                if b <= padded_size(self.leaves):
-                    self.evaluate(np.zeros((b, planes, h, w), np.float32))
+            if self.forward() is None:  # the graphs were warmed as they were captured
+                for b in BATCH_SIZES:
+                    if b <= padded_size(self.leaves):
+                        self.evaluate(np.zeros((b, planes, h, w), np.float32))
             self.run_search(16)
             # With several leaves per call the speed depends on the mix of
             # halving phases, so time a search long enough to have every phase
@@ -564,7 +620,15 @@ class Engine:
             fpu_reduction=self.fpu_reduction,
             policy_temperature=self.policy_temperature,
         )
+        fwd = self.forward()
+        # With `overlap`, `flying` is the call on the card while the tree is
+        # walked for the next one. The core allows that under PUCT with
+        # several leaves a call.
+        overlap = (fwd is not None and self.overlap and self.search == "puct"
+                   and self.leaves > 1)
+        flying = None
         batches, worst, cut, quitting = 0, 0.0, None, False
+        rows, in_net = 0, 0.0
         last_info = started
         while True:
             if deadline is not None and batches:
@@ -581,12 +645,44 @@ class Engine:
                     if detail := search.root_detail():
                         self.report(detail, t - started, int(search.simulations()[0]),
                                     int(search.nodes()[0]), None)
-            obs = search.next_batch()
-            if obs is None:
-                break
+            batch = search.next_batch() if fwd is None else search.next_batch_packed()
             t0 = self.now()
-            search.submit(*self.evaluate(obs))
+            if overlap:
+                # Send this batch off, then take in the one before it. No
+                # batch means nothing can start until a result is in, or, with
+                # nothing on the card either, that the search is done.
+                ticket = None if batch is None else fwd.launch(*batch)
+                if flying is None:
+                    if ticket is None:
+                        break
+                    flying = ticket
+                    in_net += self.now() - t0
+                    continue
+                result = fwd.collect(flying)
+                flying = ticket
+            elif batch is None:
+                break
+            else:
+                result = self.evaluate(batch) if fwd is None else fwd(*batch)
+            t1 = self.now()
+            if fwd is None:
+                search.submit(*result)
+            else:
+                search.submit_packed(*result)
             batches += 1
+            rows += len(result[1])
+            in_net += t1 - t0
+            worst = max(worst, self.now() - t0)
+        if flying is not None:
+            # Cut by the clock or by `stop` with a call on the card. Its
+            # results are paid for, and the wait is the one the cut left
+            # room for.
+            t0 = self.now()
+            result = fwd.collect(flying)
+            search.submit_packed(*result)
+            batches += 1
+            rows += len(result[1])
+            in_net += self.now() - t0
             worst = max(worst, self.now() - t0)
         elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
@@ -596,7 +692,7 @@ class Engine:
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
-                         worst=worst, cut=cut, quit=quitting)
+                         worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net)
         return (
             search.moves()[0],
             search.root_detail(),

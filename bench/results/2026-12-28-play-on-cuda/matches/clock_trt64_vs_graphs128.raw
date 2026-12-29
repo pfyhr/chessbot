@@ -1,0 +1,98 @@
+Indexing opening suite...
+Started game 1 of 40 (trt-l64 vs graphs-l128)
+Finished game 1 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 2 of 40 (graphs-l128 vs trt-l64)
+Finished game 2 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 3 of 40 (trt-l64 vs graphs-l128)
+Finished game 3 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 4 of 40 (graphs-l128 vs trt-l64)
+Finished game 4 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 5 of 40 (trt-l64 vs graphs-l128)
+Finished game 5 (trt-l64 vs graphs-l128): 0-1 {Black mates}
+Started game 6 of 40 (graphs-l128 vs trt-l64)
+Finished game 6 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 7 of 40 (trt-l64 vs graphs-l128)
+Finished game 7 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 8 of 40 (graphs-l128 vs trt-l64)
+Finished game 8 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 9 of 40 (trt-l64 vs graphs-l128)
+Finished game 9 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 40 (graphs-l128 vs trt-l64)
+Finished game 10 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 11 of 40 (trt-l64 vs graphs-l128)
+Finished game 11 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 12 of 40 (graphs-l128 vs trt-l64)
+Finished game 12 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 13 of 40 (trt-l64 vs graphs-l128)
+Finished game 13 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 14 of 40 (graphs-l128 vs trt-l64)
+Finished game 14 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 15 of 40 (trt-l64 vs graphs-l128)
+Finished game 15 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 16 of 40 (graphs-l128 vs trt-l64)
+Finished game 16 (graphs-l128 vs trt-l64): 0-1 {Black mates}
+Started game 17 of 40 (trt-l64 vs graphs-l128)
+Finished game 17 (trt-l64 vs graphs-l128): 0-1 {Black mates}
+Started game 18 of 40 (graphs-l128 vs trt-l64)
+Finished game 18 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by fifty moves rule}
+Started game 19 of 40 (trt-l64 vs graphs-l128)
+Finished game 19 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 20 of 40 (graphs-l128 vs trt-l64)
+Finished game 20 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of trt-l64 vs graphs-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: -0.00 +/- 122.82, nElo: 0.00 +/- 152.27
+LOS: 50.00 %, DrawRatio: 40.00 %, PairsRatio: 1.00
+Games: 20, Wins: 7, Losses: 7, Draws: 6, Points: 10.0 (50.00 %)
+Ptnml(0-2): [1, 2, 4, 2, 1], WL/DD Ratio: 3.00
+--------------------------------------------------
+Started game 21 of 40 (trt-l64 vs graphs-l128)
+Finished game 21 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 22 of 40 (graphs-l128 vs trt-l64)
+Finished game 22 (graphs-l128 vs trt-l64): 0-1 {Black mates}
+Started game 23 of 40 (trt-l64 vs graphs-l128)
+Finished game 23 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 24 of 40 (graphs-l128 vs trt-l64)
+Finished game 24 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 25 of 40 (trt-l64 vs graphs-l128)
+Finished game 25 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 40 (graphs-l128 vs trt-l64)
+Finished game 26 (graphs-l128 vs trt-l64): 0-1 {Black mates}
+Started game 27 of 40 (trt-l64 vs graphs-l128)
+Finished game 27 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 28 of 40 (graphs-l128 vs trt-l64)
+Finished game 28 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by insufficient mating material}
+Started game 29 of 40 (trt-l64 vs graphs-l128)
+Finished game 29 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 40 (graphs-l128 vs trt-l64)
+Finished game 30 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 31 of 40 (trt-l64 vs graphs-l128)
+Finished game 31 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 32 of 40 (graphs-l128 vs trt-l64)
+Finished game 32 (graphs-l128 vs trt-l64): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 40 (trt-l64 vs graphs-l128)
+Finished game 33 (trt-l64 vs graphs-l128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 34 of 40 (graphs-l128 vs trt-l64)
+Finished game 34 (graphs-l128 vs trt-l64): 0-1 {Black mates}
+Started game 35 of 40 (trt-l64 vs graphs-l128)
+Finished game 35 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 36 of 40 (graphs-l128 vs trt-l64)
+Finished game 36 (graphs-l128 vs trt-l64): 0-1 {Black mates}
+Started game 37 of 40 (trt-l64 vs graphs-l128)
+Finished game 37 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 38 of 40 (graphs-l128 vs trt-l64)
+Finished game 38 (graphs-l128 vs trt-l64): 1-0 {White mates}
+Started game 39 of 40 (trt-l64 vs graphs-l128)
+Finished game 39 (trt-l64 vs graphs-l128): 1-0 {White mates}
+Started game 40 of 40 (graphs-l128 vs trt-l64)
+Finished game 40 (graphs-l128 vs trt-l64): 1-0 {White mates}
+--------------------------------------------------
+Results of trt-l64 vs graphs-l128 (5+0.05, NULL, NULL, openings-4ply.epd):
+Elo: 61.43 +/- 81.19, nElo: 84.83 +/- 107.67
+LOS: 93.87 %, DrawRatio: 30.00 %, PairsRatio: 2.50
+Games: 40, Wins: 17, Losses: 10, Draws: 13, Points: 23.5 (58.75 %)
+Ptnml(0-2): [1, 3, 6, 8, 2], WL/DD Ratio: 5.00
+--------------------------------------------------
+Finished match
+Total Time: 00:09:54 (hours:minutes:seconds)
+

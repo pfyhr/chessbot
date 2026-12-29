@@ -37,7 +37,7 @@
 //! the board is mirrored vertically, so the side to move always advances up the
 //! board. Move encodings are mirrored to match.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use shakmaty::zobrist::Zobrist64;
 use shakmaty::{
@@ -238,6 +238,37 @@ impl Default for ChessPos {
 /// No position is needed, which is what lets another engine's move table be
 /// translated into ours once, up front.
 pub fn relative_move_index(from: Square, to: Square, promotion: Option<Role>) -> Option<usize> {
+    // Nearly every move promotes nothing, and its plane depends on the two
+    // squares alone: one table read instead of two searches. The search
+    // reads this once for every legal move of every position it meets.
+    if promotion.is_none() {
+        let plane = plain_planes()[usize::from(from) * 64 + usize::from(to)];
+        return (plane != NO_PLANE).then(|| usize::from(plane) * 64 + usize::from(from));
+    }
+    geometric_move_index(from, to, promotion)
+}
+
+const NO_PLANE: u8 = u8::MAX;
+
+/// The plane of a move without promotion, by `from * 64 + to`; `NO_PLANE`
+/// where no piece moves that way. Filled from [`geometric_move_index`].
+fn plain_planes() -> &'static [u8; 4096] {
+    static PLANES: OnceLock<[u8; 4096]> = OnceLock::new();
+    PLANES.get_or_init(|| {
+        let mut table = [NO_PLANE; 4096];
+        for from in Square::ALL {
+            for to in Square::ALL {
+                if let Some(index) = geometric_move_index(from, to, None) {
+                    table[usize::from(from) * 64 + usize::from(to)] = (index / 64) as u8;
+                }
+            }
+        }
+        table
+    })
+}
+
+/// [`relative_move_index`] worked out from the squares' geometry.
+fn geometric_move_index(from: Square, to: Square, promotion: Option<Role>) -> Option<usize> {
     let df = i32::from(to.file()) - i32::from(from.file());
     let dr = i32::from(to.rank()) - i32::from(from.rank());
     let plane = match promotion {

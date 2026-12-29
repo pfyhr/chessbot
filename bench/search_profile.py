@@ -9,7 +9,10 @@ tree: selection, move generation, encoding the positions, the backup.
 The last rows are the network alone at fixed batch sizes through the same
 call, which is the most positions per second the engine could be fed.
 
-Usage: python bench/search_profile.py --run RUN [--device cuda]
+`--inference eager` forces the plain PyTorch call on a CUDA card, where the
+default is the graphed one (`chessbot.play_forward`).
+
+Usage: python bench/search_profile.py --run RUN [--device cuda] [--inference eager]
 """
 
 from __future__ import annotations
@@ -37,49 +40,47 @@ POSITIONS = (
 
 def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
     engine.search, engine.leaves = search, leaves
-    spent = dict(net=0.0, calls=0, rows=0)
-    inner = type(engine).evaluate
-
-    def timed(obs):
-        t0 = time.perf_counter()
-        out = inner(engine, obs)
-        spent["net"] += time.perf_counter() - t0
-        spent["calls"] += 1
-        spent["rows"] += len(obs)
-        return out
-
-    engine.evaluate = timed
-    try:
-        engine.pos = cc.Position()
-        engine.run_search(max(64, nodes // 8))  # the call sizes this width uses, once
-        spent.update(net=0.0, calls=0, rows=0)
-        total = done = 0.0
-        for fen in POSITIONS:
-            engine.pos = cc.Position.from_fen(fen)
-            _, _, elapsed, _, n = engine.run_search(nodes)
-            total += elapsed
-            done += n
-    finally:
-        del engine.evaluate
+    engine.pos = cc.Position()
+    engine.run_search(max(64, nodes // 8))  # the call sizes this width uses, once
+    total = done = net = 0.0
+    calls = rows = 0
+    for fen in POSITIONS:
+        engine.pos = cc.Position.from_fen(fen)
+        _, _, elapsed, _, n = engine.run_search(nodes)
+        total += elapsed
+        done += n
+        net += engine.last["net"]
+        calls += engine.last["batches"]
+        rows += engine.last["rows"]
     return dict(
         search=search, leaves=leaves, nodes_per_s=round(done / total),
-        per_call=round(spent["rows"] / spent["calls"], 1),
-        ms_per_call=round(1e3 * spent["net"] / spent["calls"], 2),
-        net_share=round(spent["net"] / total, 3),
-        tree_us_per_node=round(1e6 * (total - spent["net"]) / done, 1),
+        per_call=round(rows / calls, 1),
+        ms_per_call=round(1e3 * net / calls, 3),
+        net_share=round(net / total, 3),
+        tree_us_per_node=round(1e6 * (total - net) / done, 1),
     )
 
 
 def network_alone(engine: Engine, batch: int, seconds: float = 3.0) -> dict:
+    """Positions per second through the engine's own network call, nothing else."""
     planes, h, w = cc.OBS_SHAPE
-    obs = np.zeros((batch, planes, h, w), np.float32)
+    fwd = engine.forward()
+    if fwd is None:
+        obs = np.zeros((batch, planes, h, w), np.float32)
+        call = lambda: engine.evaluate(obs)
+    else:
+        packed = (np.zeros((batch, planes), np.uint64), np.zeros((batch, planes), np.float32),
+                  np.zeros((batch, 35), np.int32))
+        call = lambda: fwd(*packed)
     for _ in range(3):
-        engine.evaluate(obs)
+        call()
     n, t0 = 0, time.perf_counter()
     while time.perf_counter() - t0 < seconds:
-        engine.evaluate(obs)
+        call()
         n += batch
-    return dict(network_alone=batch, pos_per_s=round(n / (time.perf_counter() - t0)))
+    took = time.perf_counter() - t0
+    return dict(network_alone=batch, pos_per_s=round(n / took),
+                ms_per_call=round(1e3 * took * batch / n, 3))
 
 
 def main():
@@ -92,20 +93,36 @@ def main():
     ap.add_argument("--nodes", type=int, default=3200)
     ap.add_argument("--searches", default="gumbel,puct")
     ap.add_argument("--leaves", default="8,32,128,256")
+    ap.add_argument("--inference", default="auto",
+                    choices=["auto", "eager", "graphs", "tensorrt"])
+    ap.add_argument("--precision", default="fp16", choices=["fp32", "fp16", "bf16"])
+    ap.add_argument("--overlap", action="store_true",
+                    help="walk the tree for the next call while the card works on this one")
+    ap.add_argument("--compile", action="store_true", help="torch.compile the graphed network")
     a = ap.parse_args()
 
     engine = Engine(a.run, a.blocks, a.channels, a.device, lc0_net=a.lc0_net)
     engine.root_noise = False
+    engine.inference, engine.precision, engine.overlap = a.inference, a.precision, a.overlap
+    engine.compile = a.compile
     widths = [int(x) for x in a.leaves.split(",")]
+    engine.leaves = max(widths)
     planes, h, w = cc.OBS_SHAPE
-    for b in sorted({padded_size(x) for x in range(1, max(widths) + 1)}):
-        engine.evaluate(np.zeros((b, planes, h, w), np.float32))
-    print(json.dumps(dict(device=a.device, nodes=a.nodes, positions=len(POSITIONS))), flush=True)
+    path = "eager"
+    if engine.forward() is not None:  # captures every graph the widths below need
+        path = "tensorrt fp16" if a.inference == "tensorrt" else f"graphs {a.precision}"
+    else:
+        for b in sorted({padded_size(x) for x in range(1, max(widths) + 1)}):
+            engine.evaluate(np.zeros((b, planes, h, w), np.float32))
+    print(json.dumps(dict(device=a.device, nodes=a.nodes, positions=len(POSITIONS),
+                          inference=path, overlap=a.overlap, compile=a.compile)), flush=True)
     for search in a.searches.split(","):
         for leaves in widths:
             print(json.dumps(profile(engine, search, leaves, a.nodes)), flush=True)
-    for batch in (1, 32, 128, 256):
-        print(json.dumps(network_alone(engine, batch)), flush=True)
+    engine.leaves = max(widths)
+    for batch in (1, 8, 32, 128, 256):
+        if batch <= padded_size(max(widths)):
+            print(json.dumps(network_alone(engine, batch)), flush=True)
 
 
 if __name__ == "__main__":
