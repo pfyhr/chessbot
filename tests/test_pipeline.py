@@ -111,10 +111,12 @@ def _devices():
 
 @pytest.mark.parametrize("device", _devices())
 def test_unpack_obs_is_exact_on_every_device(device):
-    """int64 shifts and `& 1` must be exact wherever the packed bridge runs.
+    """Shifts and `& 1` must be exact wherever the packed bridge runs.
 
     Masks are random with bit 63 set on about half of them, the case an
     arithmetic shift could get wrong; the reference is a plain numpy unpack.
+    The chess board is unpacked by bytes; a 4x16 board of the same 64 squares
+    takes the 64-bit way, and both must give the same squares.
     """
     rng = np.random.default_rng(0)
     planes, h, w = cc.OBS_SHAPE
@@ -123,8 +125,14 @@ def test_unpack_obs_is_exact_on_every_device(device):
     scale = rng.random((64, planes)).astype(np.float32)
     u = bits.view(np.uint64)[..., None] >> np.arange(h * w, dtype=np.uint64)
     ref = ((u & np.uint64(1)).astype(np.float32) * scale[..., None]).reshape(64, planes, h, w)
-    got = pipeline.unpack_obs(torch.from_numpy(bits).to(device),
-                              torch.from_numpy(scale).to(device), cc.OBS_SHAPE)
+    for shape in (cc.OBS_SHAPE, (planes, 4, 16)):
+        got = pipeline.unpack_obs(torch.from_numpy(bits).to(device),
+                                  torch.from_numpy(scale).to(device), shape)
+        assert got.dtype == torch.float32 and tuple(got.shape) == (64, *shape)
+        np.testing.assert_array_equal(got.cpu().numpy().reshape(ref.shape), ref)
+    # A slice of a larger buffer, as the graphed call hands it over.
+    wide = torch.from_numpy(np.concatenate([bits, bits], axis=1)).to(device)
+    got = pipeline.unpack_obs(wide[:, planes:], torch.from_numpy(scale).to(device), cc.OBS_SHAPE)
     np.testing.assert_array_equal(got.cpu().numpy(), ref)
 
 

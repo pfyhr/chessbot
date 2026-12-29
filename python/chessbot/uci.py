@@ -16,8 +16,11 @@ Options exposed to the GUI:
 
     Generation   which checkpoint to play (default: the latest)
     Sims         search simulations per move when no clock is given
-    RootActions  root actions considered; 16 was the training default and is
-                 worth about 160 Elo less than 32
+    RootActions  root moves the Gumbel search considers (32 by default; the
+                 PUCT search does not read it). Whether 16 or 32 plays better
+                 depends on the net and the nodes: warm-A2 at 400 nodes gains
+                 89 ± 41 Elo from 16 (bench/results/2026-12-29-search-
+                 constants-at-400-nodes.md)
     Leaves       positions one search sends to the network per call (32 by
                  default). The search hands out one leaf per root contender
                  at a time, which gives the same result as one at a time in
@@ -292,17 +295,11 @@ class Engine:
     def forward_kind(self) -> str | None:
         """ "graphs" or "tensorrt" where the network is called through
         `play_forward`, None where it is called eagerly: off CUDA and on
-        request.
-
-        An Lc0 net takes the graphs whichever of the two is asked for. Its
-        translation of planes and policy would have to be split around a
-        TensorRT engine, and that is not built.
+        request. An Lc0 net takes the same paths as ours.
         """
         if self.inference == "eager" or not self.device.startswith("cuda"):
             return None
-        if self.inference == "tensorrt" and self.lc0_net is None:
-            return "tensorrt"
-        return "graphs"
+        return "tensorrt" if self.inference == "tensorrt" else "graphs"
 
     def module(self) -> torch.nn.Module:
         """The network as `play_forward` takes it: our planes in, our policy

@@ -1,0 +1,10 @@
+2026-12-29 07:35:55 gate_trt128: Elo: -159.78 +/- 41.24, nElo: -304.83 +/- 68.10 | Games: 100, Wins: 0, Losses: 43, Draws: 57, Points: 28.5 (28.50 %) | on time: 0
+2026-12-29 07:35:55 DONE gate trt128
+2026-12-29 08:00:20 gate_trtov128: Elo: -159.78 +/- 37.61, nElo: -333.90 +/- 68.10 | Games: 100, Wins: 0, Losses: 43, Draws: 57, Points: 28.5 (28.50 %) | on time: 0
+2026-12-29 08:00:20 DONE gate trtov128
+2026-12-29 08:25:27 gate_trtov64: Elo: -190.85 +/- 42.97, nElo: -370.37 +/- 68.10 | Games: 100, Wins: 0, Losses: 50, Draws: 50, Points: 25.0 (25.00 %) | on time: 0
+2026-12-29 08:25:27 DONE gate trtov64
+2026-12-29 08:25:27 CHAIN_DONE
+2026-12-29 08:51:28 offline_vs_a2: Elo: 56.07 +/- 43.82, nElo: 89.15 +/- 68.10 | Games: 100, Wins: 25, Losses: 9, Draws: 66, Points: 58.0 (58.00 %) | on time: 0
+2026-12-29 09:02:10 offline_vs_lc0: Elo: -284.85 +/- 83.72, nElo: -579.55 +/- 107.67 | Games: 40, Wins: 0, Losses: 27, Draws: 13, Points: 6.5 (16.25 %) | on time: 0
+2026-12-29 09:02:10 OWN_DONE

@@ -43,7 +43,9 @@ these networks. Reading the file needs the `onnx` package.
 Two forms of the same thing. `Lc0Net` translates in NumPy around the network
 and is what the eager call uses. `Lc0Module` is a torch module with our
 network's interface and the translation inside it, which the graphed call on
-CUDA captures like our own network (`play_forward`).
+CUDA captures like our own network (`play_forward`). For TensorRT the module
+comes apart again: `Lc0Core` is the network alone, and the module's `planes`
+and `finish` are the translation either side of it.
 """
 
 from __future__ import annotations
@@ -61,6 +63,7 @@ from .lc0_data import lc0_moves
 HISTORY = 8
 OUR_STEP = 14  # 6 own + 6 opponent pieces + 2 repetition planes
 LC0_STEP = 13  # 6 own + 6 opponent pieces + 1 repetition plane
+LC0_PLANES = HISTORY * LC0_STEP + 8  # and eight planes about the game
 KING = 5  # pawn, knight, bishop, rook, queen, king in both encodings
 META = HISTORY * OUR_STEP  # our planes: black, move number, 4 castling, halfmove clock
 # Policy value for entries Lc0 has no move for. The search reads legal moves
@@ -319,33 +322,67 @@ class Lc0Module(torch.nn.Module):
         return torch.cat([torch.cat([pieces, seen], dim=2).reshape(n, HISTORY * LC0_STEP, 8, 8),
                           meta], dim=1)
 
+    def marks(self, obs: torch.Tensor) -> torch.Tensor:
+        """What the policy's translation reads off the position, `(N, 9)` of
+        true and false: our pawns on the seventh rank by file, then whether
+        our king is on e1."""
+        return torch.cat([obs[:, 0, 6], obs[:, KING, 0, 4].unsqueeze(1)], dim=1) > 0.5
+
     def to_ours(self, policy: torch.Tensor, obs: torch.Tensor) -> torch.Tensor:
         """`PolicyMap.to_ours`, on the device."""
+        return self.translate(policy, self.marks(obs))
+
+    def translate(self, policy: torch.Tensor, marks: torch.Tensor) -> torch.Tensor:
+        """Lc0's policy at our indices, given `marks` of the same positions."""
         floor = policy.new_full((policy.shape[0], 1), FLOOR)
         out = torch.cat([policy, floor], dim=1).index_select(1, self.table)
         # Our pawns on the seventh rank, by file: there a move to the eighth
         # is a promotion, the queen at the shared index and the knight at its own.
-        pawn = (obs[:, 0, 6] > 0.5).index_select(1, self.promo_file)
+        pawn = marks.index_select(1, self.promo_file)
         queen = torch.where(pawn, policy.index_select(1, self.promo_queen),
                             out.index_select(1, self.our_queen))
         knight = torch.where(pawn, policy.index_select(1, self.promo_plain),
                              out.index_select(1, self.our_knight))
         out = out.index_copy(1, self.our_queen, queen).index_copy(1, self.our_knight, knight)
-        king = (obs[:, KING, 0, 4] > 0.5).unsqueeze(1)  # our king on e1
+        king = marks[:, 8:9]  # our king on e1
         castle = torch.where(king, policy.index_select(1, self.lc0_castle),
                              out.index_select(1, self.our_castle))
         return out.index_copy(1, self.our_castle, castle)
 
+    def finish(self, policy: torch.Tensor, value: torch.Tensor,
+               marks: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """The network's two outputs as ours: policy logits at our indices and
+        win/draw/loss logits."""
+        logits = self.translate(policy.float(), marks)
+        if self.wdl:
+            p = value.float()
+        else:
+            v = value.float()[:, :1]
+            p = torch.cat([(1 + v) / 2, torch.zeros_like(v), (1 - v) / 2], dim=1)
+        return logits, torch.log(p.clamp_min(1e-30))
+
     def forward(self, obs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         # The planes in the weights' type, so that the module may be halved.
         out = self.graph(self.planes(obs).to(self.start.dtype))
-        logits = self.to_ours(out[self.policy].float(), obs)
-        if self.wdl:
-            p = out[self.wdl].float()
-        else:
-            v = out[self.value].float()[:, :1]
-            p = torch.cat([(1 + v) / 2, torch.zeros_like(v), (1 - v) / 2], dim=1)
-        return logits, torch.log(p.clamp_min(1e-30))
+        return self.finish(out[self.policy], out[self.value], self.marks(obs))
+
+
+class Lc0Core(torch.nn.Module):
+    """The network inside an `Lc0Module` and nothing else: Lc0's planes in,
+    its policy and its value output out.
+
+    This is the part TensorRT can run (`play_forward.TrtForward`); `planes`
+    before it and `finish` after it stay in PyTorch. It shares the module's
+    weights.
+    """
+
+    def __init__(self, module: Lc0Module):
+        super().__init__()
+        self.graph, self.policy, self.value = module.graph, module.policy, module.value
+
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        out = self.graph(x)
+        return out[self.policy], out[self.value]
 
 
 class Lc0Net:

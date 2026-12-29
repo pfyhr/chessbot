@@ -113,7 +113,7 @@ def test_an_lc0_net_drives_the_packed_search_as_it_does_the_dense_one(tmp_path):
         assert np.allclose(list(packed.values()), list(dense.values()), atol=1e-4)
 
 
-def test_an_lc0_net_takes_the_graphs_on_cuda(tmp_path):
+def test_an_lc0_net_takes_the_fast_paths_on_cuda(tmp_path):
     """Which path an Lc0 net takes is decided without touching a card."""
     from chessbot import uci
     from chessbot.lc0_net import Lc0Module
@@ -123,10 +123,64 @@ def test_an_lc0_net_takes_the_graphs_on_cuda(tmp_path):
     assert isinstance(eng.module(), Lc0Module)
     eng.device = "cuda"
     assert eng.forward_kind() == "graphs" and eng.width() == 128
-    eng.inference = "tensorrt"  # not built for an Lc0 net: the graphs again
-    assert eng.forward_kind() == "graphs"
+    eng.inference = "tensorrt"
+    assert eng.forward_kind() == "tensorrt" and eng.width() == 64
     eng.inference = "eager"
     assert eng.forward_kind() is None and eng.width() == 32
+
+
+def nets_to_cut(tmp_path):
+    """Our own net and an Lc0 one with each value head, as `Cut` takes them."""
+    pytest.importorskip("onnx")
+    from chessbot.lc0_net import Lc0Module
+    from test_lc0_net import tiny_lc0_network
+
+    out = [small_net()]
+    for wdl in (False, True):
+        path = tmp_path / f"tiny-{wdl}.onnx"
+        tiny_lc0_network(path, wdl=wdl)
+        out.append(Lc0Module(path).eval())
+    return out
+
+
+def test_a_cut_network_is_the_whole_one(tmp_path):
+    """TensorRT runs the middle of three parts. Put together again they are
+    the network the graphs run."""
+    from chessbot.play_forward import Cut
+
+    obs = torch.from_numpy(real_batch(40)[0])
+    for net in nets_to_cut(tmp_path):
+        cut = Cut(net)
+        with torch.no_grad():
+            want = net(obs)
+            planes, marks = cut.before(obs)
+            assert planes.shape[1] == cut.planes
+            got = cut.after(*cut.core(planes), marks)
+        for g, w in zip(got, want):
+            assert g.shape == w.shape
+            assert torch.allclose(g, w, atol=1e-4, rtol=1e-4)
+
+
+def test_the_core_goes_to_onnx_whole(tmp_path):
+    """The file TensorRT is built from computes what the core computes, for
+    any number of rows."""
+    ort = pytest.importorskip("onnxruntime")
+    from chessbot.play_forward import Cut, onnx_of
+
+    obs = torch.from_numpy(real_batch(5)[0])
+    for net in nets_to_cut(tmp_path):
+        cut = Cut(net)
+        planes, _ = cut.before(obs)
+        blob = onnx_of(cut.core, torch.zeros(2, cut.planes, 8, 8))
+        session = ort.InferenceSession(blob, providers=["CPUExecutionProvider"])
+        assert [i.name for i in session.get_inputs()] == ["planes"]
+        assert [o.name for o in session.get_outputs()] == ["policy", "value"]
+        got = session.run(None, {"planes": planes.numpy()})
+        with torch.no_grad():
+            want = cut.core(planes)
+        for g, w in zip(got, want):
+            assert g.shape == tuple(w.shape)
+            assert np.abs(g - w.numpy()).max() < 1e-3 * max(1.0, float(w.abs().max()))
 
 
 def test_the_legal_indices_are_the_legal_moves():
@@ -440,3 +494,47 @@ def test_the_engine_plays_through_tensorrt(tmp_path, monkeypatch):
     assert type(eng.forward()).__name__ == "TrtForward"
     eng.overlap = True
     assert eng.run_search(1000)[3] == 1000
+
+
+@tensorrt
+@pytest.mark.parametrize("wdl", [False, True])
+def test_tensorrt_runs_an_lc0_net(tmp_path, monkeypatch, wdl):
+    from chessbot.lc0_net import Lc0Module, Lc0Net
+    from chessbot.play_forward import TrtForward
+    from test_lc0_net import tiny_lc0_network
+
+    monkeypatch.setenv("CHESSBOT_CACHE", str(tmp_path))
+    path = tmp_path / "tiny.onnx"
+    tiny_lc0_network(path, wdl=wdl)
+    adapter = Lc0Net(path, "cuda")
+    fwd = TrtForward(Lc0Module(path).to("cuda").eval(), "cuda", [4, 16, 64])
+    assert len(list((tmp_path / "trt").glob("*.plan"))) == 3
+    for n in (1, 3, 16, 50):
+        obs, legal, lens = real_batch(n)
+        logits, want_v = adapter(obs)
+        want = np.take_along_axis(logits, legal.astype(np.int64), axis=1)
+        compact, values = fwd.dense(obs, legal)
+        for r, k in enumerate(lens):
+            scale = max(1.0, float(np.abs(want[r, :k]).max()))
+            assert np.abs(compact[r, :k] - want[r, :k]).max() < 0.15 * scale
+        assert np.abs(values - want_v).max() < 0.08
+    # Two calls on the card: the second must not write what the first reads.
+    obs, legal, _ = real_batch(16)
+    want_a, want_b = fwd.dense(obs[:3], legal[:3]), fwd.dense(obs[3:], legal[3:])
+    a = fwd.launch(*packed_of(obs[:3], legal[:3]))
+    b = fwd.launch(*packed_of(obs[3:], legal[3:]))
+    got_a, got_b = fwd.collect(a), fwd.collect(b)
+    assert np.array_equal(got_a[0], want_a[0]) and np.array_equal(got_b[0], want_b[0])
+
+
+@tensorrt
+def test_the_engine_plays_an_lc0_net_through_tensorrt(tmp_path, monkeypatch):
+    from chessbot import uci
+
+    monkeypatch.setenv("CHESSBOT_CACHE", str(tmp_path / "cache"))
+    eng = uci.Engine(None, 6, 96, "cuda", lc0_net=tiny_lc0(tmp_path))
+    eng.root_noise, eng.search, eng.leaves, eng.inference = False, "puct", 32, "tensorrt"
+    move, _, _, done, _ = eng.run_search(1000)
+    assert done == 1000 and move in cc.Position().legal_moves()
+    assert type(eng.forward()).__name__ == "TrtForward"
+    assert eng.last["rows"] + eng.last["cached"] >= 1000

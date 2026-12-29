@@ -22,6 +22,7 @@ changes. `pools=1` reproduces the single-driver loop exactly, seed included.
 from __future__ import annotations
 
 import contextlib
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -114,13 +115,25 @@ def unpack_obs(bits: torch.Tensor, scale: torch.Tensor, shape) -> torch.Tensor:
     """`(N, C)` int64 masks and `(N, C)` scales -> `(N, C, H, W)` float planes.
 
     Bit i of a mask is square i of its plane, as `SelfPlay::next_batch_packed`
-    writes it. An arithmetic right shift is fine for bit 63: `& 1` keeps only
-    the bit asked for.
+    writes it.
+
+    On an 8x8 board a mask is read as its eight bytes, one per rank, and each
+    byte is shifted out into its eight squares. That moves an eighth of the
+    memory the 64-bit shifts did, and it is the same answer: byte j of a
+    little-endian word holds bits 8j to 8j+7. (Every machine this runs on is
+    little-endian; another board size takes the 64-bit way.)
     """
     c, h, w = shape
+    n = len(bits)
+    if (h, w) == (8, 8) and sys.byteorder == "little":
+        ranks = bits.contiguous().view(torch.uint8).view(n, c, h, 1)
+        files = torch.arange(w, device=bits.device, dtype=torch.uint8)
+        return ((ranks >> files) & 1) * scale.view(n, c, 1, 1)
+    # An arithmetic right shift is fine for bit 63: `& 1` keeps only the bit
+    # asked for.
     shifts = torch.arange(h * w, device=bits.device, dtype=torch.int64)
     planes = ((bits.unsqueeze(-1) >> shifts) & 1).to(scale.dtype) * scale.unsqueeze(-1)
-    return planes.view(len(bits), c, h, w)
+    return planes.view(n, c, h, w)
 
 
 def make_forward(infer, device: str, bucket: int = 1, cap: int | None = None, amp=None,
