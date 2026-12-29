@@ -24,6 +24,7 @@ import subprocess
 import numpy as np
 
 import chessbot_core as cc
+import engines
 from chessbot.lc0_net import Lc0Net
 
 FENS = [
@@ -133,7 +134,8 @@ def main() -> None:
 
     cases = random_games(args.games, args.plies, args.seed)
     cases += [(f"fen {f}", cc.Position.from_fen(f)) for f in FENS]
-    reference = lc0_reference(args.lc0, args.weights, [c[0] for c in cases])
+    reference = lc0_reference(engines.find("lc0") if args.lc0 == "lc0" else args.lc0, args.weights,
+                              [c[0] for c in cases])
     net = Lc0Net(args.onnx)
 
     worst_p, worst_v, checked, castles, promotions = 0.0, 0.0, 0, 0, 0

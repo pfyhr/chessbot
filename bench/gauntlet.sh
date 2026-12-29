@@ -20,8 +20,11 @@
 # Environment: GAMES a pairing (100), CONC (2), LEAVES (8), OPTS (more engine options,
 # `option.Name=value ...`), AGAINST (the members a net meets, default all of them; one that is far
 # stronger or weaker tells little), TAG, PY, FC, NETS, BOOK, OUT, GAUNTLET_DIR (where the
-# results are kept, bench/gauntlet).
+# results are kept, bench/gauntlet), CHESSBOT_ENGINES (a folder holding `lc0` and `stockfish`,
+# ~/repos/chessbot-engines/bin: our own copies, taken before the ones on PATH).
 setopt err_exit no_unset pipe_fail
+ENGINES=${CHESSBOT_ENGINES:-$HOME/repos/chessbot-engines/bin}
+[[ -d $ENGINES ]] && path=($ENGINES $path)
 ROOT=${0:A:h:h}
 G=${GAUNTLET_DIR:-$ROOT/bench/gauntlet}
 PY=${PY:-python3}
