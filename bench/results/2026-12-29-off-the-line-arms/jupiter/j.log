@@ -9,3 +9,15 @@
 ours - Lc0       -0.021 [-0.027, -0.015]   -0.015 [-0.024, -0.006]   -0.052 [-0.061, -0.043]   -0.032 [-0.044, -0.021]
 2026-12-29 15:11:20 t40-online off the line: ours                   MSE 0.075 r 0.813         MSE 0.206 r 0.703         MSE 0.282 r 0.704         MSE 0.290 r 0.709
 ours - Lc0       -0.020 [-0.027, -0.014]   +0.029 [+0.018, +0.040]   +0.107 [+0.090, +0.124]   +0.101 [+0.085, +0.119]
+2026-12-29 15:28:29 t40-policy lines: done: 1,312,965 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-t40-policy, teacher nets/t40-42850.onnx, the value from runs/mA/A2/gen1.pt, 631M
+2026-12-29 15:48:22 offline against mix0.0 at 800, seed 7302: Elo: 81.37 +/- 38.02, nElo: 107.34 +/- 48.15 Games: 200, Wins: 84, Losses: 38, Draws: 78, Points: 123.0 (61.50 %) ; faults 0
+2026-12-29 16:39:25 t40-policy trained: kind=main step=12000 positions=18432000 hours=1.177 lr=1.713e-12 val_policy=2.075 val_value=0.6845 val_top1=0.4712 pos_per_s=4351
+2026-12-29 16:55:38 t40-policy off the line: ours                   MSE 0.073 r 0.816         MSE 0.205 r 0.706         MSE 0.290 r 0.698         MSE 0.301 r 0.696
+ours - Lc0       -0.021 [-0.028, -0.015]   +0.033 [+0.023, +0.044]   +0.114 [+0.097, +0.131]   +0.111 [+0.094, +0.128]
+2026-12-29 17:15:57 t40-value lines: done: 1,312,965 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-t40-value, teacher nets/t40-42850.onnx, the policy from runs/mA/A2/gen1.pt, 631M
+2026-12-29 18:26:32 t40-value trained: kind=main step=12000 positions=18432000 hours=1.169 lr=1.713e-12 val_policy=2.071 val_value=0.6945 val_top1=0.4725 pos_per_s=4378
+2026-12-29 18:43:04 t40-value off the line: ours                   MSE 0.075 r 0.811         MSE 0.152 r 0.765         MSE 0.129 r 0.827         MSE 0.169 r 0.806
+ours - Lc0       -0.020 [-0.026, -0.014]   -0.015 [-0.024, -0.006]   -0.046 [-0.055, -0.037]   -0.019 [-0.031, -0.007]
+2026-12-29 18:43:04 J3_DONE t40-online t40-policy t40-value
+2026-12-29 18:43:33 t40-online against mix0.0 at 800, seed 7302: Elo: 8.69 +/- 34.99, nElo: 12.00 +/- 48.15 Games: 200, Wins: 65, Losses: 60, Draws: 75, Points: 102.5 (51.25 %) ; faults 0
+2026-12-29 18:44:54 j2 restarted after the controls: move loss says the own-search arm carries about half the teacher gain

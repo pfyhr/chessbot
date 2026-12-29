@@ -200,9 +200,32 @@ The off-line arm's match against the control was repeated on jupiter with other
 openings: 84 wins, 78 draws, 38 losses, +81 ± 38. With mercury's 200 games (74, 86, 40)
 that is 158 wins, 164 draws and 78 losses over 400, **+70 ± 26**.
 
-Still to come: the teacher's policy alone and its value alone (`t40-policy`,
-`t40-value`), the second own-search round, and each arm's moves by
-`bench/move_loss.py` and in matches.
+### One head's labels at a time
+
+The same off-line positions, with the teacher's labels for one head and our own bare
+net's output (warm-A2) as the target for the other:
+
+| arm | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| teacher's policy only (`t40-policy`) | 0.073 | 0.205 | 0.290 | 0.301 |
+| teacher's value only (`t40-value`) | 0.075 | 0.152 | 0.129 | 0.169 |
+| both (`offline`) | 0.075 | 0.159 | 0.126 | 0.170 |
+
+- **The value fix is the teacher's value labels and nothing else.** The value-only arm
+  ends where the full arm does; the policy-only arm ends where the control does.
+- **The moves gain from both heads.** Move loss at 800 nodes on game positions, against
+  the control (`2026-12-29-move-loss.md`): policy only −0.19 [−0.33, −0.05], value only
+  −0.15 [−0.32, +0.01], both −0.29 [−0.47, −0.12]. The two parts roughly add.
+
+### The on-line arm in play
+
+`t40-online` against the control at 800 nodes, 200 games on jupiter (seed 7302): 65
+wins, 75 draws, 60 losses, **+9 ± 35**. Its move loss said −0.16; the match cannot tell
+that from zero or from half the off-line arm's gain.
+
+Still to come: the long arm against the short one in a match, and the second own-search
+round.
 
 ## Reading
 
