@@ -1,0 +1,84 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+tensorrt 11.5.0.63 torch 2.14.1+cu130
+== tests
+...............................................................          [100%]
+63 passed in 43.04s
+== profile, Lc0's net, graphs, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "graphs fp16", "overlap": false, "compile": false}
+{"search": "puct", "leaves": 32, "nodes_per_s": 81069, "per_call": 31.8, "ms_per_call": 0.593, "from_cache": 0.431, "net_share": 0.858, "tree_us_per_node": 1.8}
+{"search": "puct", "leaves": 64, "nodes_per_s": 126306, "per_call": 63.3, "ms_per_call": 0.707, "from_cache": 0.43, "net_share": 0.804, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 128, "nodes_per_s": 183864, "per_call": 124.4, "ms_per_call": 0.856, "from_cache": 0.428, "net_share": 0.723, "tree_us_per_node": 1.5}
+{"search": "puct", "leaves": 256, "nodes_per_s": 235047, "per_call": 241.0, "ms_per_call": 1.148, "from_cache": 0.425, "net_share": 0.644, "tree_us_per_node": 1.5}
+{"network_alone": 1, "pos_per_s": 2087, "ms_per_call": 0.479}
+{"network_alone": 8, "pos_per_s": 15800, "ms_per_call": 0.506}
+{"network_alone": 32, "pos_per_s": 54904, "ms_per_call": 0.583}
+{"network_alone": 128, "pos_per_s": 150180, "ms_per_call": 0.852}
+{"network_alone": 256, "pos_per_s": 219101, "ms_per_call": 1.168}
+== profile, Lc0's net, tensorrt, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": false, "compile": false}
+{"search": "puct", "leaves": 32, "nodes_per_s": 118580, "per_call": 31.8, "ms_per_call": 0.368, "from_cache": 0.431, "net_share": 0.781, "tree_us_per_node": 1.8}
+{"search": "puct", "leaves": 64, "nodes_per_s": 182068, "per_call": 63.2, "ms_per_call": 0.421, "from_cache": 0.43, "net_share": 0.691, "tree_us_per_node": 1.7}
+{"search": "puct", "leaves": 128, "nodes_per_s": 261413, "per_call": 124.5, "ms_per_call": 0.48, "from_cache": 0.429, "net_share": 0.575, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 256, "nodes_per_s": 326049, "per_call": 241.4, "ms_per_call": 0.614, "from_cache": 0.425, "net_share": 0.477, "tree_us_per_node": 1.6}
+{"network_alone": 1, "pos_per_s": 3602, "ms_per_call": 0.278}
+{"network_alone": 8, "pos_per_s": 23447, "ms_per_call": 0.341}
+{"network_alone": 32, "pos_per_s": 89081, "ms_per_call": 0.359}
+{"network_alone": 128, "pos_per_s": 271400, "ms_per_call": 0.472}
+{"network_alone": 256, "pos_per_s": 420231, "ms_per_call": 0.609}
+== profile, Lc0's net, tensorrt with overlap, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": true, "compile": false}
+{"search": "puct", "leaves": 32, "nodes_per_s": 169286, "per_call": 31.6, "ms_per_call": 0.227, "from_cache": 0.429, "net_share": 0.692, "tree_us_per_node": 1.8}
+{"search": "puct", "leaves": 64, "nodes_per_s": 275337, "per_call": 62.2, "ms_per_call": 0.218, "from_cache": 0.427, "net_share": 0.554, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 128, "nodes_per_s": 379922, "per_call": 120.7, "ms_per_call": 0.222, "from_cache": 0.423, "net_share": 0.403, "tree_us_per_node": 1.6}
+{"network_alone": 1, "pos_per_s": 3602, "ms_per_call": 0.278}
+{"network_alone": 8, "pos_per_s": 23844, "ms_per_call": 0.336}
+{"network_alone": 32, "pos_per_s": 89483, "ms_per_call": 0.358}
+{"network_alone": 128, "pos_per_s": 272030, "ms_per_call": 0.471}
+== profile, our net, tensorrt, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": false, "compile": false}
+{"search": "puct", "leaves": 64, "nodes_per_s": 218186, "per_call": 61.9, "ms_per_call": 0.3, "from_cache": 0.402, "net_share": 0.634, "tree_us_per_node": 1.7}
+{"search": "puct", "leaves": 128, "nodes_per_s": 308854, "per_call": 122.9, "ms_per_call": 0.341, "from_cache": 0.415, "net_share": 0.501, "tree_us_per_node": 1.6}
+{"network_alone": 1, "pos_per_s": 4664, "ms_per_call": 0.214}
+{"network_alone": 8, "pos_per_s": 32113, "ms_per_call": 0.249}
+{"network_alone": 32, "pos_per_s": 129016, "ms_per_call": 0.248}
+{"network_alone": 128, "pos_per_s": 395677, "ms_per_call": 0.323}
+== the tree alone
+{"leaves": 64, "cache": 1000000, "nodes": 307203, "calls": 2934, "core_us_per_node": 1.456}
+{"leaves": 128, "cache": 1000000, "nodes": 307201, "calls": 1458, "core_us_per_node": 1.369}
+== speed: ours with Lc0's net, graphs, 128 leaves
+start        first  nodes    499996  nps   183208
+start        again  nodes    499995  nps   458399
+middlegame   first  nodes    409438  nps   137775
+middlegame   again  nodes    499901  nps   292350
+rook ending  first  nodes    499805  nps   405425
+rook ending  again  nodes    499805  nps   729368
+== speed: ours with Lc0's net, tensorrt, 128 leaves
+start        first  nodes    499995  nps   237249
+start        again  nodes    499995  nps   463613
+middlegame   first  nodes    499876  nps   187714
+middlegame   again  nodes    499890  nps   348871
+rook ending  first  nodes    499807  nps   478287
+rook ending  again  nodes    499807  nps   724896
+== speed: ours with Lc0's net, tensorrt, overlap, 64 leaves
+start        first  nodes    499995  nps   241358
+start        again  nodes    499995  nps   460171
+middlegame   first  nodes    499878  nps   190555
+middlegame   again  nodes    499898  nps   389742
+rook ending  first  nodes    499812  nps   475115
+rook ending  again  nodes    499812  nps   732907
+== speed: ours with Lc0's net, tensorrt, overlap, 128 leaves
+start        first  nodes    499996  nps   298759
+start        again  nodes    499995  nps   457538
+middlegame   first  nodes    499888  nps   251895
+middlegame   again  nodes    499909  nps   379081
+rook ending  first  nodes    499807  nps   557420
+rook ending  again  nodes    499807  nps   713426
+== speed: Lc0 with its net
+start        first  nodes   1380426  nps   770327
+start        again  nodes   2154347  nps   747427
+middlegame   first  nodes   1069872  nps   602744
+middlegame   again  nodes   1633369  nps   663333
+rook ending  first  nodes   1175357  nps   976210
+rook ending  again  nodes   1657040  nps   955660
+SETUP_DONE

@@ -1,0 +1,6 @@
+start        first  nodes    116570  nps   417932
+start        again  nodes    148990  nps   538670
+middlegame   first  nodes     61961  nps   222603
+middlegame   again  nodes     97922  nps   352393
+rook ending  first  nodes    144404  nps   521405
+rook ending  again  nodes    135173  nps   947683
