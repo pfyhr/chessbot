@@ -1,0 +1,4 @@
+stockfish: id name Stockfish 19
+lc0: id name Lc0 v0.32.1+git.dirty
+net: f4f0a630e1f9792b6281220fc24406bb3b8ea58dfba3263bc3ddfbebd179bde8 11258-96x8-se-5.pb.gz
+book: 57ebb28494d812efc8eb0905f42d6f2be2858024e5458fab7963d1fa1807a6f8 openings-8moves-4000.epd
