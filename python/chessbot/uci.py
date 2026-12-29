@@ -16,8 +16,11 @@ Options exposed to the GUI:
 
     Generation   which checkpoint to play (default: the latest)
     Sims         search simulations per move when no clock is given
-    RootActions  root actions considered; 16 was the training default and is
-                 worth about 160 Elo less than 32
+    RootActions  root moves the Gumbel search considers (32 by default; the
+                 PUCT search does not read it). Whether 16 or 32 plays better
+                 depends on the net and the nodes: warm-A2 at 400 nodes gains
+                 89 ± 41 Elo from 16 (bench/results/2026-12-29-search-
+                 constants-at-400-nodes.md)
     Leaves       positions one search sends to the network per call (32 by
                  default). The search hands out one leaf per root contender
                  at a time, which gives the same result as one at a time in
