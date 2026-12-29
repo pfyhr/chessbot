@@ -52,12 +52,13 @@ with the fewest cores that still feeds two cards is the kindest to us. Measure b
 choosing the box: Lc0 with two cards against Stockfish on that CPU, as in P0a.
 
 **What the competitions do (read 2026-12-29 from the TCEC wiki, the Fishtest wiki and
-CCRL's conditions page; the Chess.com championship's rules could not be read):**
+CCRL's conditions page; the Chess.com championship only from its front page):**
 
 | event | hardware | clock | notes |
 |---|---|---|---|
 | TCEC, season 30 | Organiser's. CPU engines: 2x EPYC 9754, 512 threads, 768 GiB. Network engines: **8x RTX 5090** under 2x EPYC 9175F (64 threads). From season 30 an engine may use both machines on its move | Leagues 30+3, Premier Division 60+6, Superfinal 120+12 over 100 games | Organiser's book, each opening played with both colours; no pondering; own books disabled; 6-men Scorpio and 7-men Syzygy tablebases. Draw adjudicated at six or fewer pieces with the evaluation inside ±0.25 for 8 plies |
 | Fishtest (Stockfish's own testing) | Volunteers' CPUs, Stockfish against itself, running continuously | 10+0.1 and 60+0.6 on one thread; 8 threads for the multi-thread tests | Sequential test (SPRT) on normalised Elo decides when a test stops |
+| Chess.com CCC | Organiser's: "128 cores of AMD EPYC" by its own page (text pasted by Pontus, 2026-12-29); the cards for network engines are not stated there | Varies by event, one event after another | Formats and clocks change per event; no rules page was readable |
 | CCRL 40/15 | Testers' PCs scaled to an i7-4770k | 40 moves in 15 minutes, repeating | No pondering, generic books of 12 moves, 4- to 6-piece tablebases, 256 or 512 MB hash |
 
 No event puts both kinds of engine on the same CPU. TCEC's network engines play on
