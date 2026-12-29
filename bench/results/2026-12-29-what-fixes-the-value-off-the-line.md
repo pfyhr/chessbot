@@ -173,6 +173,31 @@ and its value alone (`offline_shard.py --stay`, `--own-head`), and
 `bench/move_loss.py`, which has Stockfish price the moves each net picks on the same
 positions. Their results are not in this file yet.
 
+## 5. Controls: it is the positions, and more of the teacher adds nothing by this measure
+
+Run on jupiter the same day (`2026-12-29-off-the-line-arms/jupiter/`; its value test
+reproduces mercury's for the control to the third decimal). Value error against
+Stockfish:
+
+| arm | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| teacher's labels **on** the game line (`t40-online`) | 0.075 | 0.206 | 0.282 | 0.290 |
+| teacher's labels off the line (`offline`, section 3) | 0.075 | 0.159 | 0.126 | 0.170 |
+| the same with 5.2M lines, 36,000 steps, all 88 shards (`t40-long`) | 0.076 | 0.155 | 0.123 | 0.160 |
+
+- **The teacher's labels on the game's own positions do next to nothing** (0.304 to
+  0.282, hardly outside the ±0.018 of the measure). The same games, the same plies, the
+  same teacher and schedule, one move off the line: 0.126. What the net lacked was the
+  positions.
+- **Four times the lines and three times the steps end where the short arm did**
+  (0.123 against 0.126). The student reads these positions about as well as it is going
+  to from this teacher, whose own error there is 0.096.
+
+Still to come: the teacher's policy alone and its value alone (`t40-policy`,
+`t40-value`), the second own-search round, and each arm's moves by
+`bench/move_loss.py` and in matches.
+
 ## Reading
 
 The value head was never bad at chess; it had not been shown the positions a search
