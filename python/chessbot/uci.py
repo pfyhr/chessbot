@@ -174,16 +174,22 @@ def out(line: str) -> None:
 
 
 class Engine:
-    def __init__(self, run: Path, blocks: int, channels: int, device: str):
+    def __init__(self, run: Path | None, blocks: int, channels: int, device: str,
+                 lc0_net: Path | None = None):
         self.run, self.blocks, self.channels = run, blocks, channels
         self.device = device
+        # An Lc0 network exported to ONNX, in place of ours: see `lc0_net`.
+        self.lc0_net = lc0_net
         self.paths = {}
-        for p in sorted(run.glob("gen*.pt")):
-            m = re.search(r"gen(\d+)\.pt$", p.name)
-            if m:
-                self.paths[int(m.group(1))] = p
-        if not self.paths:
-            raise SystemExit(f"no gen*.pt checkpoints in {run}")
+        if lc0_net is not None:
+            self.paths[0] = lc0_net
+        else:
+            for p in sorted(run.glob("gen*.pt")):
+                m = re.search(r"gen(\d+)\.pt$", p.name)
+                if m:
+                    self.paths[int(m.group(1))] = p
+            if not self.paths:
+                raise SystemExit(f"no gen*.pt checkpoints in {run}")
 
         self.generation = max(self.paths)
         self.sims = 128
@@ -222,6 +228,10 @@ class Engine:
     # --- network ------------------------------------------------------------
 
     def net(self) -> Net:
+        if self.generation not in self.cache and self.lc0_net is not None:
+            from .lc0_net import Lc0Net
+
+            self.cache[self.generation] = Lc0Net(self.lc0_net, self.device)
         if self.generation not in self.cache:
             planes, h, w = cc.OBS_SHAPE
             n, _ = net_from_checkpoint(
@@ -494,6 +504,9 @@ class Engine:
         n = len(obs)
         if (size := padded_size(n)) != n:
             obs = np.concatenate([obs, np.zeros((size - n, *obs.shape[1:]), obs.dtype)])
+        if self.lc0_net is not None:
+            logits, values = self.net()(obs)
+            return np.ascontiguousarray(logits[:n]), np.ascontiguousarray(values[:n])
         with torch.no_grad():
             logits, wdl = self.net()(torch.from_numpy(obs).to(self.device))
             p = torch.softmax(wdl.float(), dim=-1)
@@ -676,12 +689,17 @@ def main() -> None:
     ap.add_argument("--blocks", type=int, default=6)
     ap.add_argument("--channels", type=int, default=96)
     ap.add_argument("--device", default=default_device())
+    ap.add_argument("--lc0-net", type=Path, default=None,
+                    help="search with an Lc0 network (ONNX from `lc0 leela2onnx`) instead of ours")
     args = ap.parse_args()
 
-    from .serve import newest_run
+    if args.lc0_net is not None:
+        run = None
+    else:
+        from .serve import newest_run
 
-    run = args.run or newest_run(Path(__file__).resolve().parents[2] / "runs")
-    engine = Engine(run, args.blocks, args.channels, args.device)
+        run = args.run or newest_run(Path(__file__).resolve().parents[2] / "runs")
+    engine = Engine(run, args.blocks, args.channels, args.device, args.lc0_net)
 
     for line in commands(engine):
         if not engine.handle(line):
