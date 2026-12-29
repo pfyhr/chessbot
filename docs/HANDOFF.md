@@ -38,6 +38,39 @@ short Metal runs may, at most 6 heavy processes at a time.
   which is the same commit.
 - Mercury disk: ~21 GB free. Prune checkpoints you no longer need.
 
+## After the tmux restart of 2026-12-29 (about 15:25)
+
+Mercury's tmux server was restarted that afternoon; this session's local jobs and
+watchers stopped with it. Nothing on jupiter was affected. To pick up:
+
+1. **Control's pool rating** (two of four pairings were played; the script skips those):
+   `cd ~/repos/chessbot-clock && NETS=~/repos/chessbot/runs/lc0-ladder/nets
+   PY=~/repos/chessbot-page/.venv/bin/python CONC=2 GAMES=100
+   AGAINST="lc0-96x8@200 lc0-96x8@800 sf19@1000 sf19@4000"
+   bench/gauntlet.sh rate ~/repos/chessbot/runs/n0/mix0.0 1 800`.
+   That worktree is still on the old `gauntlet` branch (Homebrew's engines, as for the
+   pairings already played). Afterwards commit `bench/gauntlet/runs/offline-g1@800.tsv`,
+   `mix0.0-g1@800.tsv` and `ratings.tsv` on a new branch off `main` and add both rows to
+   the README table. The off-line arm's row is in: **−60 ± 33** over 400 games.
+2. **Move loss** (`scratchpad/ml/run2.sh TAG name=checkpoint ...`, cache
+   `scratchpad/ml/sf-cache.json`; a copy of the scratchpad's working folders is in
+   `~/repos/chessbot/runs/session-2026-12-29/scratchpad/`). Scored so far: control,
+   `offline`, `self50` (`bench/results/2026-12-29-move-loss.md`); `t40-long` was running
+   (`ml/move_loss-long.txt`). Each new arm: copy its `gen1.pt` from jupiter to
+   `~/repos/chessbot/runs/n0/<arm>/` and add it to the list.
+3. **Jupiter** (`ssh jupiter.tail1472fc.ts.net`, log `~/repos/chessbot-n1/runs/j.log`):
+   `j3.sh` trains and scores `t40-online`, `t40-policy`, `t40-value` (ends `J3_DONE`,
+   about 18:30), then `j2.sh` runs the second own-search round (ends `J2_DONE`, late
+   evening). `jchain.sh` plays 200-game matches on CPU cores: `offline` against the
+   control (seed 7302), `t40-online` against the control, `t40-long` against `offline`
+   (ends `JCHAIN_DONE`). `t40-long` is trained: value error off the line 0.076 / 0.155 /
+   0.123 / 0.160, no better than the short arm (0.075 / 0.159 / 0.126 / 0.170).
+4. Results go into `bench/results/2026-12-29-what-fixes-the-value-off-the-line.md` and
+   `2026-12-29-move-loss.md` on branch `off-line-controls` (`~/repos/chessbot-lc0fast`),
+   then a PR.
+5. Open with Pontus: whether to add a `uv.lock`, move both machines to Python 3.14 and
+   rebuild the venvs with uv once the jobs are done (asked 2026-12-29, not answered).
+
 ## Running unattended on mercury (in this order)
 
 1. `runs/mA/chain3.sh`: noise-off A2 vs A at 128 nodes (`q128`), at 1 node (`q1`),
