@@ -95,9 +95,11 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   sf19@4000 +207, sf19@16000 +547. One number does not fit every pairing: a step in
   nodes reads up to 100 Elo larger inside one engine than across engines
   (`bench/gauntlet/README.md`), so compare nets by their rating against the whole pool.
-  warm-A2's ratings at 800, 200 and 3,200 nodes were playing that night (session
-  scratchpad `cache/rate.sh`, log `cache/rate.log`); their files land in
-  `bench/gauntlet/runs/` and `ratings.tsv` and are to be committed on `gauntlet`.
+  **warm-A2 in the pool: -133 ± 29 at 800 nodes and -391 ± 28 at 200** (800 games
+  each). 3,200 nodes against four members was playing on 2026-12-29 until about 11:00
+  (session scratchpad `cache/rate.sh`, log `cache/rate.log`, ends `RATE_DONE`). The
+  files are in `~/repos/chessbot-clock/bench/gauntlet/runs/` and `ratings.tsv` and are
+  still to be committed on `gauntlet` with the README's table.
 - **`lc0-tensorrt`** (`~/repos/chessbot-gate`, on `gate-match`, pushed, no PR yet
   because none of it has run on a card): an Lc0 net through TensorRT
   (`play_forward.Cut`: the translation sits in the two small graphs either side of
@@ -107,8 +109,11 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
 - The tree itself has no cheap win: 1.4 to 1.5 µs a node on the 7800X3D with Python,
   a third of it the walk down the tree, 6 % allocation. Per thread that is where Lc0
   is; Lc0 runs two search threads.
-- On saturn the halving search's sweep read +89 ± 41 for 16 root actions against 32
-  at 400 nodes (warm-A2). That is the search self-play uses; 64 was still playing.
+- The halving search's constants at 400 nodes with warm-A2 (saturn, on `search-params`,
+  `bench/results/2026-12-29-search-constants-at-400-nodes.md`): CVisit 50 and CScale
+  0.1 hold, 16 root actions read +89 ± 41 against 32, and 64 the same as 32. That is
+  the search self-play uses, so start self-play at 16. The note in `uci.py` that 16
+  costs 160 Elo is from the old net at a large budget; fix it at the top of the stack.
 - Stockfish at fixed nodes is far above our net: warm-A2 under PUCT at 800 nodes scored
   10 % against Stockfish 19 at 4,000 nodes, 5 % at 16,000 and 2.5 % at 64,000 (20 games
   each), and beat it 4-0 at 1,000.
@@ -124,25 +129,37 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   with the cache on. Scripts: `bench/results/2026-12-28-clock-gate/box/`;
   `rent_bench.sh` with `PARTS="engine lc0 hold" ENGINE=~/repos/chessbot-gate`, and
   `MINEGRESS=1` when only logs come back.
-- **Why our net loses to Lc0's of the same size** (`net-diagnosis`, stacked on
-  `lc0-fast-path`; `bench/results/2026-12-28-value-off-the-game-line.md`): on held-out
-  Lc0 positions ours is the better net (policy cross-entropy 2.073 against 2.168, value
-  error lower), but against Stockfish as reference its value is a fifth worse on the
-  moves a search tries next to its first choice and 1.7 times worse after a random
-  move. test80 holds few positions after a bad move. `bench/value_offline.py` measures
-  it in seven minutes; read every new net on it as well as on held-out loss.
-- The value-mix test (N0) is therefore worth more than the plan assumed. Six shards of
-  the Lc0 store (20M positions) and the validation shard are on mercury in
-  `~/repos/chessbot/runs/lc0-data/`. Three arms (mix 0, 0.5, 1.0; 12,000 steps each
-  from warm-A2, lr 1e-4) were queued for the night of 2026-12-28 with
-  `value_offline.py` after each: `~/repos/chessbot/runs/n0/n0.log`, checkpoints in
-  `runs/n0/mix*/gen1.pt`, script in the session scratchpad `n0/run.sh`. Owed: matches
-  of the mix arms against the mix-0 arm at 800 nodes, the write-up on `net-diagnosis`,
-  the PR.
-- Order of the night's jobs on mercury (six processes at most): pool round robin and
-  the call-width stream first; N0 training when the stream ends; cache matches and
-  then `gauntlet.sh rate` for warm-A2 at 800 nodes when the pool ends
-  (scratchpad `cache/matches.sh`, log `cache/matches.log`).
+- **Why our net loses to Lc0's of the same size, and what fixes it** (`net-diagnosis`,
+  PR #13; `bench/results/2026-12-28-value-off-the-game-line.md` and
+  `2026-12-29-what-fixes-the-value-off-the-line.md`). On held-out Lc0 positions ours
+  is the better net, but against Stockfish as reference its value has 1.7 times the
+  error after a random move. `bench/value_offline.py` measures it in seven minutes;
+  read every new net on it as well as on held-out loss. Continuations of warm-A2
+  (12,000 steps, lr 1e-4, mercury, `~/repos/chessbot/runs/n0/`, log `n0.log`), error
+  after a random move:
+  - control 0.304; search value as the target 0.332 (worse); early test79 games mixed
+    in 0.297 (noise). Neither the target nor early games is the cause.
+  - **1.3M positions one move off the games, labelled by Lc0's 15x192 net: 0.126**
+    (Lc0 96x8 reads 0.173), **and +60 ± 39 Elo against the control at 800 nodes**
+    (200 games). By the rules this arm is a test, since its labels are an Lc0 net's.
+  - Our own search labels those positions as well as Lc0's bare 96x8 does: warm-A2 at
+    50 nodes reads 0.169, and more nodes do not improve it. The arm with those labels
+    (`runs/n0/self50`, scratchpad `n2/run.sh`, ends `N2_DONE` in `n0.log`) was running
+    on 2026-12-29: labelling about two hours, training 75 minutes, then 200 games
+    against the control. After warm-A2's rating ends, `n1/after.sh` rates the
+    `offline` arm and the control against four pool members.
+  - Tools, all on `net-diagnosis`: `bench/offline_shard.py` (teacher: an Lc0 `.onnx`,
+    or one of our checkpoints with `--nodes`), `gamestore.write_lines` (a shard of
+    lines, each ending in one training position), `train_supervised --extra`,
+    `value_offline.py --search`, `ChessSearch.root_visits()`.
+  - Data on mercury under `~/repos/chessbot/runs/lc0-data/`: `store` (six test80
+    shards, 29M positions), `store-val`, `store-early79`, `store-offline-t40` (the
+    1.3M lines, 631 MB), `store-offline-self50`. The teacher's ONNX file is made with
+    `lc0 leela2onnx` from `runs/lc0-ladder/nets/t40-42850.pb.gz` (15 blocks of 192).
+  - What this means for the route: self-play has to visit positions off its own best
+    line and label them, which a small search does well enough. If the own-search arm
+    holds most of the +60, the next priced run is that at scale; state its price and
+    stage and ask first.
 - Hourly Vast price snapshots run on saturn until 2027-01-04
   (`~/repos/chessbot-tools/vast-prices/`, `bench/vast_prices.py`); plots are owed after.
 - Literature numbers are unchecked: verify a figure at its source before relying on it.
