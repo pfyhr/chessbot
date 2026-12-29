@@ -28,6 +28,11 @@ Options exposed to the GUI:
                  per second from a wider search that is worth less per node.
                  1 is the exact search, for measurements that must not
                  depend on batching
+    CVisit, CScale  constants of the search's value transform: a move's value
+                 counts as (CVisit + most visits of any sibling) x CScale
+                 against its policy logit. 50 and 0.1 by default, chosen for
+                 tens of simulations a move; exposed so they can be measured
+                 at hundreds and thousands
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
@@ -186,6 +191,8 @@ class Engine:
         self.root_noise = True
         self.leaves = 32
         self.per_move = 16
+        self.c_visit: float | None = None  # None: the core's default
+        self.c_scale: float | None = None
         self.multipv = 1
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
@@ -243,6 +250,8 @@ class Engine:
             out(f"option name RootNoise type check default {str(self.root_noise).lower()}")
             out(f"option name Leaves type spin default {self.leaves} min 1 max 256")
             out(f"option name LeavesPerMove type spin default {self.per_move} min 1 max 256")
+            out("option name CVisit type string default 50")
+            out("option name CScale type string default 0.1")
             out("option name Device type string default " + self.device)
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
@@ -288,6 +297,10 @@ class Engine:
             self.leaves = max(1, int(value))
         elif name == "LeavesPerMove":
             self.per_move = max(1, int(value))
+        elif name == "CVisit":
+            self.c_visit = float(value)
+        elif name == "CScale":
+            self.c_scale = float(value)
         elif name == "Device":
             self.device, self.cache = value, {}
         elif name == "MultiPV":
@@ -508,6 +521,8 @@ class Engine:
             root_noise=self.root_noise,
             leaves=self.leaves,
             per_move=self.per_move,
+            c_visit=self.c_visit,
+            c_scale=self.c_scale,
         )
         batches, worst, cut, quitting = 0, 0.0, None, False
         last_info = started

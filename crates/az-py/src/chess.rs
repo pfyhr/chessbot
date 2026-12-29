@@ -589,7 +589,11 @@ impl PyChessSearch {
     /// which fills the batches of the late phases, where few moves are left.
     /// That is a wider search than the one-leaf search, not the same one.
     #[new]
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1))]
+    ///
+    /// `c_visit` and `c_scale` are the constants of the sigma transform
+    /// (`az_core::mcts::Config`); `None` keeps the defaults.
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         positions: Vec<PyPosition>,
         sims: u32,
@@ -598,12 +602,16 @@ impl PyChessSearch {
         root_noise: bool,
         leaves: usize,
         per_move: usize,
+        c_visit: Option<f32>,
+        c_scale: Option<f32>,
     ) -> Self {
+        let base = Config::default();
         let cfg = Config {
             sims,
             max_considered,
             root_noise,
-            ..Config::default()
+            c_visit: c_visit.unwrap_or(base.c_visit),
+            c_scale: c_scale.unwrap_or(base.c_scale),
         };
         let mut rng = Rng::new(seed);
         let searches = positions
