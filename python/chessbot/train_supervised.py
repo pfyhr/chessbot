@@ -174,6 +174,9 @@ def main(argv=None):
     ap.add_argument("--max-hours", type=float, default=None,
                     help="stop at this wall clock (checkpointing first)")
     ap.add_argument("--value-mix", type=float, default=0.0)
+    ap.add_argument("--extra", nargs="+", default=None,
+                    help="--data: more shards, drawn apart from the rest (e.g. lines labelled by a teacher)")
+    ap.add_argument("--extra-share", type=float, default=0.25, help="the part of each batch taken from --extra")
     ap.add_argument("--buffer", type=int, default=500_000)
     ap.add_argument("--workers", type=int, default=0, help="--stream: sampler processes (0 = in-process)")
     ap.add_argument("--window", type=int, default=4, help="--stream: shards open per sampler")
@@ -245,6 +248,16 @@ def main(argv=None):
     if a.data:
         sampler = gamestore.Sampler(train, capacity=a.buffer, seed=a.seed)
         next_batch = lambda: sampler.batch_raw(a.batch)
+        if a.extra:
+            more = gamestore.open_shards(a.extra)
+            n_more = round(a.batch * a.extra_share)
+            print(f"extra: {len(more)} shards, {sum(s.positions for s in more):,} positions, "
+                  f"{n_more} of each batch of {a.batch}", flush=True)
+            side = gamestore.Sampler(more, capacity=min(a.buffer, 100_000), seed=a.seed + 2)
+
+            def next_batch():
+                main, extra = sampler.batch_raw(a.batch - n_more), side.batch_raw(n_more)
+                return {k: np.concatenate([main[k], extra[k]]) for k in main}
     elif a.workers:
         from chessbot.batch_workers import WorkerBatches
         wb = WorkerBatches(a.stream, a.workers, a.batch, a.buffer, window=a.window, seed=a.seed + step)

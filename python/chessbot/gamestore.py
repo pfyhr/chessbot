@@ -18,6 +18,12 @@ A shard is a directory of .npy files, memory-mapped on read:
 - `pol_p`       (E,)     its target probability (float16)
 - `wdl`         (P, 3)   game result, side to move, as win/draw/loss
 - `search_wdl`  (P, 3)   the search's root value at that position, same form
+
+A shard of lines (`write_lines`) has one more file, `line_off` (G+1,). There a
+game is a line of moves that ends in the one position worth training on: a
+position next to a game, say, labelled by a teacher. `played[line_off[g]:
+line_off[g+1]]` is the whole line, the game holds one position in `game_off`
+and the per-position fields, and replaying keeps only the line's end.
 """
 
 from __future__ import annotations
@@ -76,18 +82,53 @@ def write_shard(path: str, games: list[Game]) -> None:
     os.rename(tmp, path)
 
 
+def write_lines(path: str, fens, lines: list[np.ndarray], pol_idx: list[np.ndarray],
+                pol_p: list[np.ndarray], wdl: np.ndarray, search_wdl: np.ndarray | None = None) -> None:
+    """A shard of lines: line g is `lines[g]` played from `fens[g]`, and the
+    targets given are for the position it ends in. Written atomically."""
+    tmp = path + ".tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    n = len(lines)
+    off = lambda xs: np.concatenate([[0], np.cumsum([len(x) for x in xs])]).astype(np.int64)
+    cat = lambda xs, dt: np.concatenate(xs).astype(dt) if xs else np.zeros(0, dt)
+    wdl = np.asarray(wdl, np.float16).reshape(n, 3)
+    arrays = {
+        "fens": np.array(list(fens)),
+        "game_off": np.arange(n + 1, dtype=np.int64),
+        "line_off": off(lines),
+        "played": cat(lines, np.uint16),
+        "pol_off": off(pol_idx),
+        "pol_idx": cat(pol_idx, np.uint16),
+        "pol_p": cat(pol_p, np.float16),
+        "wdl": wdl,
+        "search_wdl": wdl if search_wdl is None else np.asarray(search_wdl, np.float16).reshape(n, 3),
+    }
+    for k, v in arrays.items():
+        np.save(os.path.join(tmp, k + ".npy"), v)
+    shutil.rmtree(path, ignore_errors=True)
+    os.rename(tmp, path)
+
+
 class Shard:
     def __init__(self, path: str):
         self.path = path
         for k in FIELDS:
             mode = None if k == "fens" else "r"
             setattr(self, k, np.load(os.path.join(path, k + ".npy"), mmap_mode=mode))
+        lines = os.path.join(path, "line_off.npy")
+        self.line_off = np.load(lines, mmap_mode="r") if os.path.exists(lines) else None
         self.games = len(self.fens)
         self.positions = int(self.game_off[-1])
 
     def game(self, g: int) -> tuple[str, np.ndarray, int, int]:
+        """Start FEN, the moves to replay, and the game's rows [lo, hi) in the
+        per-position fields: the last hi - lo positions of the replay."""
         lo, hi = int(self.game_off[g]), int(self.game_off[g + 1])
-        played = np.asarray(self.played[lo - g: hi - g - 1])
+        if self.line_off is None:
+            played = np.asarray(self.played[lo - g: hi - g - 1])
+        else:
+            played = np.asarray(self.played[int(self.line_off[g]): int(self.line_off[g + 1])])
         return str(self.fens[g]), played, lo, hi
 
 
@@ -168,6 +209,7 @@ class Sampler:
         fen, played, lo, hi = s.game(g)
         bits, scale = core.replay_packed(fen, played)
         n = hi - lo
+        bits, scale = bits[len(bits) - n:], scale[len(scale) - n:]  # all of a game, the end of a line
         if fill:
             k = min(n, self.cap - self.filled)
             slots = np.arange(self.filled, self.filled + k)
