@@ -151,12 +151,18 @@ on mercury at 224 lines a second), then the same continuation:
   0.88: what Lc0's 15x192 net reads bare. A second round would train on better labels
   than the first.
 
-**In play the gain has not shown.** Against the control at 800 nodes, 244 of 400 games
-in (two matches with different openings, one on mercury and one on jupiter): 74 wins,
-94 draws, 76 losses, −3 ± 34 Elo. The teacher's arm scored +60 ± 39 over 200. So half
-the fall in value error has bought no strength that 244 games can see, and the error
-off the line does not by itself say how a net plays. The second round was stopped for
-that reason.
+**In play the gain is not there to see.** Against the control at 800 nodes, two matches
+of 200 games with different openings:
+
+| | won | drawn | lost | Elo |
+|---|---:|---:|---:|---:|
+| mercury, seed 7301 | 67 | 77 | 56 | +19 ± 38 |
+| jupiter, seed 7302 | 65 | 76 | 59 | +10 ± 36 |
+| together | 132 | 153 | 115 | +15 ± 27 |
+
+The teacher's arm scored +60 ± 39 over 200 games. So a bit over half the fall in value
+error has bought between nothing and 40 Elo, and the error off the line does not by
+itself say how a net plays. The second round was stopped for that reason.
 
 What is running to tell the two arms apart (`2026-12-29-off-the-line-arms/jupiter/`):
 the teacher's labels on the game line instead of off it, the teacher's policy alone
