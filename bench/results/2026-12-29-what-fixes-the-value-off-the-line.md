@@ -198,7 +198,7 @@ Stockfish:
 
 The off-line arm's match against the control was repeated on jupiter with other
 openings: 84 wins, 78 draws, 38 losses, +81 ± 38. With mercury's 200 games (74, 86, 40)
-that is 158 wins, 164 draws and 78 losses over 400, **+70 ± 27**.
+that is 158 wins, 164 draws and 78 losses over 400, **+70 ± 26**.
 
 Still to come: the teacher's policy alone and its value alone (`t40-policy`,
 `t40-value`), the second own-search round, and each arm's moves by
