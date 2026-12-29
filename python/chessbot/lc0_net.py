@@ -3,7 +3,9 @@
 A measuring instrument, not a way to play. With Lc0's own network in our
 search, a match against Lc0 at equal nodes compares the two searches and
 nothing else; with ours in ours, the same match compares search and network
-together. The difference between the two says which one to work on.
+together. The difference between the two says which one to work on. At a
+clock the same match compares the two engines whole: search, and how fast
+each gets positions through the network.
 
     lc0 leela2onnx --input=NET.pb.gz --output=NET.onnx
     chess-uci --lc0-net NET.onnx
@@ -37,6 +39,11 @@ priors and root values for the same positions agree to the digits Lc0 prints.
 The network runs in torch, on whatever device the engine uses, through a
 small interpreter for the dozen ONNX operations Lc0's exporter writes for
 these networks. Reading the file needs the `onnx` package.
+
+Two forms of the same thing. `Lc0Net` translates in NumPy around the network
+and is what the eager call uses. `Lc0Module` is a torch module with our
+network's interface and the translation inside it, which the graphed call on
+CUDA captures like our own network (`play_forward`).
 """
 
 from __future__ import annotations
@@ -228,19 +235,117 @@ class OnnxGraph(torch.nn.Module):
         return torch.chunk(x, pieces, dim=axis)
 
 
+def heads(graph: OnnxGraph, path: Path) -> tuple[str, str | None, str]:
+    """The names of the policy output, the win/draw/loss output if there is
+    one, and the output the value is read from."""
+    if graph.inputs[0][1][1] != 112:
+        raise ValueError(f"{path}: not a 112-plane Lc0 network")
+    names = [name for name, _ in graph.outputs]
+    policy = next(n for n in names if n.endswith("policy"))
+    if dict(graph.outputs)[policy][1] != 1858:
+        raise ValueError(f"{path}: not an 1858-move policy")
+    wdl = next((n for n in names if n.endswith("wdl")), None)
+    return policy, wdl, wdl or next(n for n in names if n.endswith("value"))
+
+
+class Lc0Module(torch.nn.Module):
+    """An Lc0 network with our network's interface, the translation included.
+
+    Our planes in; policy logits at our indices and win/draw/loss logits out.
+    It computes what `Lc0Net` computes, as tensor operations of fixed shape
+    with no branch on the data, so it runs where our own network runs:
+    `play_forward.PlayForward` captures it in a CUDA graph like any other. A
+    match at a clock between our engine with this and Lc0 with the same file
+    then compares the two engines and nothing else.
+
+    The value comes out as the logarithm of Lc0's win, draw and loss
+    probabilities, which our softmax turns back into them. A network with a
+    scalar value head has no draw probability: it gets zero, and the win and
+    loss that give its value.
+    """
+
+    def __init__(self, path: Path, fill: bool = True):
+        super().__init__()
+        self.graph = OnnxGraph(path)
+        self.policy, self.wdl, self.value = heads(self.graph, path)
+        self.fill = fill
+        m = PolicyMap()
+        # Our index -> Lc0's entry, or one past the end: a column of FLOOR.
+        table = np.full(core.POLICY_LEN, len(lc0_moves()), np.int64)
+        table[m.plain_ours] = m.plain_lc0
+        promo = np.array(m.promotions, np.int64)  # file, lc0 plain, lc0 queen, our queen, our knight
+        castle = np.array(m.castles, np.int64)  # lc0, ours
+        for name, value in dict(table=table, promo_file=promo[:, 0], promo_plain=promo[:, 1],
+                                promo_queen=promo[:, 2], our_queen=promo[:, 3],
+                                our_knight=promo[:, 4], lc0_castle=castle[:, 0],
+                                our_castle=castle[:, 1]).items():
+            self.register_buffer(name, torch.from_numpy(np.ascontiguousarray(value)))
+        self.register_buffer("start", torch.from_numpy(START))
+
+    def planes(self, obs: torch.Tensor) -> torch.Tensor:
+        """`to_lc0_planes`, on the device."""
+        n = obs.shape[0]
+        hist = obs[:, :META].reshape(n, HISTORY, OUR_STEP, 8, 8)
+        pieces, seen = hist[:, :, :12], hist[:, :, 12:13]
+        if self.fill:
+            # A step with no king of ours on it is a step before the game began.
+            present = pieces[:, :, KING].reshape(n, HISTORY, 64).amax(dim=2) > 0.5
+            last = present.sum(dim=1) - 1
+            at = last.clamp(min=0).view(n, 1, 1, 1, 1).expand(n, 1, 12, 8, 8)
+            first = pieces.gather(1, at)
+            from_fen = (first.squeeze(1) != self.start).reshape(n, -1).any(dim=1)
+            steps = torch.arange(HISTORY, device=obs.device)
+            before = (steps[None, :] > last[:, None]) & (from_fen & (last >= 0))[:, None]
+            pieces = torch.where(before.view(n, HISTORY, 1, 1, 1), first, pieces)
+        one = obs[:, META : META + 1]
+        meta = torch.cat([
+            obs[:, META + 3 : META + 4],  # we can castle queenside
+            obs[:, META + 2 : META + 3],  # we can castle kingside
+            obs[:, META + 5 : META + 6],  # they can castle queenside
+            obs[:, META + 4 : META + 5],  # they can castle kingside
+            one,  # black to move
+            torch.round(obs[:, META + 6 : META + 7] * 100.0),  # halfmove clock, as a count
+            torch.zeros_like(one),  # Lc0's old move count
+            torch.ones_like(one),
+        ], dim=1)
+        return torch.cat([torch.cat([pieces, seen], dim=2).reshape(n, HISTORY * LC0_STEP, 8, 8),
+                          meta], dim=1)
+
+    def to_ours(self, policy: torch.Tensor, obs: torch.Tensor) -> torch.Tensor:
+        """`PolicyMap.to_ours`, on the device."""
+        floor = policy.new_full((policy.shape[0], 1), FLOOR)
+        out = torch.cat([policy, floor], dim=1).index_select(1, self.table)
+        # Our pawns on the seventh rank, by file: there a move to the eighth
+        # is a promotion, the queen at the shared index and the knight at its own.
+        pawn = (obs[:, 0, 6] > 0.5).index_select(1, self.promo_file)
+        queen = torch.where(pawn, policy.index_select(1, self.promo_queen),
+                            out.index_select(1, self.our_queen))
+        knight = torch.where(pawn, policy.index_select(1, self.promo_plain),
+                             out.index_select(1, self.our_knight))
+        out = out.index_copy(1, self.our_queen, queen).index_copy(1, self.our_knight, knight)
+        king = (obs[:, KING, 0, 4] > 0.5).unsqueeze(1)  # our king on e1
+        castle = torch.where(king, policy.index_select(1, self.lc0_castle),
+                             out.index_select(1, self.our_castle))
+        return out.index_copy(1, self.our_castle, castle)
+
+    def forward(self, obs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        # The planes in the weights' type, so that the module may be halved.
+        out = self.graph(self.planes(obs).to(self.start.dtype))
+        logits = self.to_ours(out[self.policy].float(), obs)
+        if self.wdl:
+            p = out[self.wdl].float()
+        else:
+            v = out[self.value].float()[:, :1]
+            p = torch.cat([(1 + v) / 2, torch.zeros_like(v), (1 - v) / 2], dim=1)
+        return logits, torch.log(p.clamp_min(1e-30))
+
+
 class Lc0Net:
     """Evaluate our observations with an Lc0 network exported to ONNX."""
 
     def __init__(self, path: Path, device: str = "cpu", fill: bool = True):
         graph = OnnxGraph(path)
-        if graph.inputs[0][1][1] != 112:
-            raise ValueError(f"{path}: not a 112-plane Lc0 network")
-        names = [name for name, _ in graph.outputs]
-        self.policy = next(n for n in names if n.endswith("policy"))
-        if dict(graph.outputs)[self.policy][1] != 1858:
-            raise ValueError(f"{path}: not an 1858-move policy")
-        self.wdl = next((n for n in names if n.endswith("wdl")), None)
-        self.value = self.wdl or next(n for n in names if n.endswith("value"))
+        self.policy, self.wdl, self.value = heads(graph, path)
         self.graph = graph.to(device).eval()
         self.device = device
         self.fill = fill

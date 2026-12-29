@@ -78,6 +78,57 @@ def test_the_packed_bridge_drives_the_same_search(leaves, puct):
         assert finished(packed) == finished(dense)
 
 
+def tiny_lc0(tmp_path):
+    """A small random network with Lc0's interface, as an ONNX file."""
+    pytest.importorskip("onnx")
+    from test_lc0_net import tiny_lc0_network
+
+    tiny_lc0_network(tmp_path / "tiny.onnx")
+    return tmp_path / "tiny.onnx"
+
+
+def test_an_lc0_net_drives_the_packed_search_as_it_does_the_dense_one(tmp_path):
+    """The two forms of an Lc0 net: the adapter around the dense bridge, and
+    the module the graphed call captures, fed from the packed one."""
+    from chessbot.lc0_net import Lc0Module, Lc0Net
+
+    path = tiny_lc0(tmp_path)
+    adapter, module = Lc0Net(path), Lc0Module(path).eval()
+    for fen in FENS:
+        dense, packed = search(fen, 16, True), search(fen, 16, True)
+        while (obs := dense.next_batch()) is not None:
+            bits, scale, legal = packed.next_batch_packed()
+            dense.submit(*adapter(obs))
+            planes = unpack_obs(
+                torch.from_numpy(bits.view(np.int64)), torch.from_numpy(scale), cc.OBS_SHAPE
+            )
+            with torch.no_grad():
+                logits, wdl = module(planes)
+            compact = logits.gather(1, torch.from_numpy(legal).long())
+            packed.submit_packed(np.ascontiguousarray(compact.numpy()),
+                                 wdl_to_scalar(wdl).numpy().astype(np.float32))
+        assert packed.next_batch_packed() is None
+        assert packed.moves() == dense.moves()
+        assert packed.simulations() == dense.simulations()
+        assert np.allclose(list(packed.values()), list(dense.values()), atol=1e-4)
+
+
+def test_an_lc0_net_takes_the_graphs_on_cuda(tmp_path):
+    """Which path an Lc0 net takes is decided without touching a card."""
+    from chessbot import uci
+    from chessbot.lc0_net import Lc0Module
+
+    eng = uci.Engine(None, 6, 96, "cpu", lc0_net=tiny_lc0(tmp_path))
+    assert eng.forward_kind() is None and eng.forward() is None
+    assert isinstance(eng.module(), Lc0Module)
+    eng.device = "cuda"
+    assert eng.forward_kind() == "graphs" and eng.width() == 128
+    eng.inference = "tensorrt"  # not built for an Lc0 net: the graphs again
+    assert eng.forward_kind() == "graphs"
+    eng.inference = "eager"
+    assert eng.forward_kind() is None and eng.width() == 32
+
+
 def test_the_legal_indices_are_the_legal_moves():
     pos = cc.Position.from_fen(FENS[1])
     s = cc.ChessSearch([pos], sims=8, leaves=1, root_noise=False)
@@ -197,6 +248,44 @@ def test_the_engine_plays_through_the_graphs(tmp_path):
     assert eng.run_search(200)[3] == 200
     assert eng.forward().cap == 64
     eng.inference = "eager"
+    assert eng.forward() is None
+    assert eng.run_search(200)[3] == 200
+
+
+@cuda
+@pytest.mark.parametrize("precision,tol", [("fp32", 2e-3), ("fp16", 0.15)])
+def test_an_lc0_net_runs_through_the_graphs(tmp_path, precision, tol):
+    from chessbot.lc0_net import Lc0Module, Lc0Net
+
+    path = tiny_lc0(tmp_path)
+    adapter = Lc0Net(path, "cuda")
+    fwd = PlayForward(Lc0Module(path).to("cuda").eval(), "cuda", [1, 4, 16, 64],
+                      precision=precision)
+    for n in (1, 3, 16, 50):
+        obs, legal, lens = real_batch(n)
+        logits, want_v = adapter(obs)
+        want = np.take_along_axis(logits, legal.astype(np.int64), axis=1)
+        compact, values = fwd.dense(obs, legal)
+        for r, k in enumerate(lens):
+            # The random network's logits run to tens, and the two paths differ
+            # in the last digits the card keeps: the tolerance is on that scale.
+            scale = max(1.0, float(np.abs(want[r, :k]).max()))
+            assert np.abs(compact[r, :k] - want[r, :k]).max() < tol * scale
+        assert np.abs(values - want_v).max() < tol * 5
+
+
+@cuda
+def test_the_engine_plays_an_lc0_net_through_the_graphs(tmp_path):
+    from chessbot import uci
+
+    eng = uci.Engine(None, 6, 96, "cuda", lc0_net=tiny_lc0(tmp_path))
+    eng.root_noise, eng.search, eng.leaves = False, "puct", 8
+    assert eng.forward() is not None
+    move, _, _, done, _ = eng.run_search(200)
+    assert done == 200 and move in cc.Position().legal_moves()
+    # Every simulation got an answer: from the network, or kept from before.
+    assert eng.last["rows"] + eng.last.get("cached", 0) >= 200
+    eng.inference = "eager"  # the adapter, with the same net
     assert eng.forward() is None
     assert eng.run_search(200)[3] == 200
 
