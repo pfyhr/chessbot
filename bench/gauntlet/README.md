@@ -29,6 +29,14 @@ The pool spans about 1,200 Elo with a member every 200 or so in the middle, wher
 | warm-A2 | 800 | −133 | 29 | −133 by the ratings; 41.5 % head to head |
 | warm-A2 | 3,200 | +106 | 39 | −101 by the ratings; 39.2 % head to head |
 
+| control (warm-A2 continued 12,000 steps) | 800 | −171 | 33 | 27.0 % head to head |
+| off-line arm (the same with 1.3M positions off the games, a teacher's labels) | 800 | −60 | 33 | 46.5 % head to head |
+
+The last two rows are from 100 games against each of four members (Lc0 at 200 and 800,
+Stockfish at 1,000 and 4,000), played with Homebrew's engines before the folder below was
+made. By the ratings the off-line arm is 111 above its control; head to head it is +70 ± 26
+over 400 games (`bench/results/2026-12-29-what-fixes-the-value-off-the-line.md`).
+
 The row at 3,200 nodes is from 60 games against each of four members (Lc0 at 800 and 3,200,
 Stockfish at 1,000 and 4,000), the ones near enough to it to tell.
 
