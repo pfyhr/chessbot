@@ -196,6 +196,10 @@ Stockfish:
   (0.123 against 0.126). The student reads these positions about as well as it is going
   to from this teacher, whose own error there is 0.096.
 
+The off-line arm's match against the control was repeated on jupiter with other
+openings: 84 wins, 78 draws, 38 losses, +81 ± 38. With mercury's 200 games (74, 86, 40)
+that is 158 wins, 164 draws and 78 losses over 400, **+70 ± 27**.
+
 Still to come: the teacher's policy alone and its value alone (`t40-policy`,
 `t40-value`), the second own-search round, and each arm's moves by
 `bench/move_loss.py` and in matches.
