@@ -151,8 +151,18 @@ on mercury at 224 lines a second), then the same continuation:
   0.88: what Lc0's 15x192 net reads bare. A second round would train on better labels
   than the first.
 
-In play: its games against the control at 800 nodes are being played; the result
-goes here.
+**In play the gain has not shown.** Against the control at 800 nodes, 244 of 400 games
+in (two matches with different openings, one on mercury and one on jupiter): 74 wins,
+94 draws, 76 losses, −3 ± 34 Elo. The teacher's arm scored +60 ± 39 over 200. So half
+the fall in value error has bought no strength that 244 games can see, and the error
+off the line does not by itself say how a net plays. The second round was stopped for
+that reason.
+
+What is running to tell the two arms apart (`2026-12-29-off-the-line-arms/jupiter/`):
+the teacher's labels on the game line instead of off it, the teacher's policy alone
+and its value alone (`offline_shard.py --stay`, `--own-head`), and
+`bench/move_loss.py`, which has Stockfish price the moves each net picks on the same
+positions. Their results are not in this file yet.
 
 ## Reading
 
@@ -166,7 +176,8 @@ What this arm is and is not:
 - It is a distillation: the labels are an Lc0 net's. By the project's rules that makes
   it a test, not a net to pass a stage with. What it shows is which data is missing.
 - The same positions can be labelled by our own search, which is what self-play does.
-  Section 4 asks how good that label is.
+  Section 4 asks how good that label is: good by the value error, and not yet worth
+  anything in play.
 - It is short. 12,000 steps at a learning rate of 1e-4 from a finished net, 1.3M
   lines seen about five times each. How much more a longer run, deeper lines or a larger
   share buys is not measured.
