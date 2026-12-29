@@ -52,6 +52,29 @@ one member can differ from the rating difference by up to about 100 Elo (Lc0 at 
 Lc0 at 800: −354 head to head, −247 by the ratings). Two nets are compared by their
 ratings against the whole pool, not by one pairing.
 
+## The engines
+
+The pool is frozen only while its two engines are, and Homebrew replaces a binary when it likes
+(its Lc0 bottle is rebuilt with every change of the abseil it links). So the engines are files of
+our own keeping in `~/repos/chessbot-engines/bin` (or `$CHESSBOT_ENGINES`), the same two on every
+machine that rates, and `gauntlet.sh` and the benches take them before anything on PATH
+(`bench/engines.py`):
+
+- `stockfish`: Stockfish 19, the file out of Homebrew's bottle; it links only system libraries.
+- `lc0`: Lc0 v0.32.1 built from source at the commit Homebrew builds (`fd71a2d`), with its own
+  abseil and eigen:
+  `meson setup build --buildtype=release -Dgtest=false -Ddefault_library=static --force-fallback-for=abseil-cpp,eigen`,
+  then `ninja -C build`. The folder's `README.md` and `SHA256` say the rest.
+
+The pool itself was played with Homebrew's Lc0 0.32.1 (`Lc0 v0.32.1+git.dirty`: the same commit
+with one patch that takes abseil from the system). The two were compared on jupiter at fixed nodes
+with the pool's net and one thread, 2026-12-29. As the first search of a process, four positions
+(800 and 3,200 nodes) gave the same last line, node count and move from both, run after run. As the
+third search of a process a drawn rook ending gave one of two moves (the search stops near 3,544
+or near 3,800 nodes), and each binary gave both in ten runs (Homebrew's six times one and four
+the other, ours four and six): what Lc0 does at a node limit depends a little on timing. `pool.versions` names the source build since then, so `rate` asks
+for the folder.
+
 ## Files
 
 - `pool.tsv`: the round robin, `a b wins draws losses` for `a`.

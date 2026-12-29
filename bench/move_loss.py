@@ -45,6 +45,7 @@ import numpy as np
 import torch
 
 import chessbot_core as core
+import engines
 from chessbot import gamestore
 from chessbot.net import net_from_checkpoint, wdl_to_scalar
 
@@ -105,7 +106,7 @@ class Reference:
         shares = [todo[k::self.workers] for k in range(self.workers)]
 
         def work(share):
-            sf = chess.engine.SimpleEngine.popen_uci("stockfish")
+            sf = chess.engine.SimpleEngine.popen_uci(engines.find("stockfish"))
             sf.configure({"Threads": 1, "Hash": 64})
             self.name = sf.id.get("name", "Stockfish")
             got = {}
@@ -113,7 +114,7 @@ class Reference:
                 board = chess.Board(fen)
                 held = [board.parse_uci(move)] if move else None
                 info = sf.analyse(board, chess.engine.Limit(nodes=self.nodes), root_moves=held)
-                got[self.key(fen, move)] = info["score"].relative.wdl(model="sf").expectation()
+                got[self.key(fen, move)] = engines.wdl(info["score"]).expectation()
             sf.quit()
             return got
 
