@@ -40,7 +40,16 @@ thread, equal time.** The ceiling check showed Lc0 itself reaches S3 on such a b
 | S3 | Stockfish full strength, 1 thread, equal time | fixed time | **the intermediate goal**; Lc0's two large nets score 47 % here |
 | S4 | Stockfish full strength, all cores of the box, equal time (10+0.1 and 60+0.6) | fixed time | the goal beyond S3; Lc0 scores 31-36 % here |
 
+| S4x | the same as S4 on a box with two RTX 5090s under a Zen 6, Threadripper or used Epyc CPU | fixed time | **stretch goal (Pontus, 2026-12-29)**: more cards against the same CPU counts as fair |
+
 A stage is passed at 50 % or better over at least 400 paired games.
+
+_S4x, 2026-12-29:_ Lc0 gains strength with nodes, so a second card shifts the match
+without new research. Two things follow. The play engine uses one card today and has to
+drive two (Lc0 does it by sending calls to the cards in turn). And the CPU cuts both
+ways: Stockfish on "all cores" gets every core of a Threadripper or Epyc, so the box
+with the fewest cores that still feeds two cards is the kindest to us. Measure before
+choosing the box: Lc0 with two cards against Stockfish on that CPU, as in P0a.
 
 **The box, pinned (2026-12-28):** an RTX 5090 under a current desktop CPU, as rented for
 the ceiling check (Ryzen 7 7800X3D, 16 threads, $0.40/h). Stockfish's strength depends on
