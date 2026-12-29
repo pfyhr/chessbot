@@ -108,6 +108,30 @@ leaves a call, 200 games from the gauntlet's book: 74 wins, 86 draws, 40 losses
 (58.5 %), no faults. The gap to Lc0's net of our size was about 160 Elo at equal
 nodes.
 
+## 4. Our own search as the teacher
+
+`value_offline.py --search N` scores the root value of a PUCT search of N nodes with
+warm-A2 on the same four sets (correlation with the reference in brackets):
+
+| | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| warm-A2, bare | 0.072 (0.82) | 0.207 (0.70) | 0.293 (0.69) | 0.298 (0.70) |
+| warm-A2, 50 nodes | 0.064 (0.85) | 0.153 (0.81) | 0.169 (0.84) | 0.155 (0.87) |
+| warm-A2, 200 nodes | 0.066 (0.85) | 0.154 (0.82) | 0.177 (0.84) | 0.159 (0.88) |
+| warm-A2, 800 nodes | 0.069 (0.85) | 0.158 (0.82) | 0.182 (0.84) | 0.166 (0.88) |
+| Lc0 96x8, bare | 0.095 (0.76) | 0.172 (0.76) | 0.174 (0.81) | 0.189 (0.82) |
+
+- **Fifty nodes of our own search are as good a label off the line as Lc0's bare net
+  of our size**, and most of the way from our bare net to the 15x192 teacher by
+  correlation (0.69, 0.84, 0.87).
+- More nodes do not help by this measure: the correlation creeps up and the error
+  does not fall. What the bare net misses there is mostly one move deep, and a small
+  search sees it.
+
+So the positions can be labelled without an Lc0 net, at fifty network calls a
+position. An arm with the same 1.3M lines labelled that way is training; its numbers
+go here.
+
 ## Reading
 
 The value head was never bad at chess; it had not been shown the positions a search
