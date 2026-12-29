@@ -58,6 +58,7 @@ set -u
 CARD=$1; EXTRA=${2:-}; MAXMIN=${MAXMIN:-90}
 PARTS=${PARTS:-train head selfplay}; MINTREE=${MINTREE:-200000}; MINEGRESS=${MINEGRESS:-5}
 ATTACH=${ATTACH:-}
+DISK=${DISK:-40}   # GB of disk on the box; a training run with the 48 GB store needs 150
 ENGINE=${ENGINE:-}; RUN=${RUN:-}; LC0NET=${LC0NET:-}; GPUS=${GPUS:-1}; MINPOWER=${MINPOWER:-0}
 R=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$R/runs/rentbench/${CARD// /_}$([ $GPUS -gt 1 ] && print x$GPUS)${TAG:+-$TAG}; mkdir -p $OUT
@@ -72,7 +73,7 @@ if has engine; then
 fi
 if has lc0; then [ -s "$LC0NET" ] || { print "lc0 needs LC0NET (a .pb.gz)"; exit 1; }; fi
 
-Q="gpu_name=\"$CARD\" num_gpus=$GPUS rentable=true verified=true reliability>0.98 cuda_max_good>=12.8 inet_up>=100 inet_down>=200 disk_space>=40 cpu_cores_effective>=8 geolocation notin [CN] $EXTRA"
+Q="gpu_name=\"$CARD\" num_gpus=$GPUS rentable=true verified=true reliability>0.98 cuda_max_good>=12.8 inet_up>=100 inet_down>=200 disk_space>=$DISK cpu_cores_effective>=8 geolocation notin [CN] $EXTRA"
 [ $MINPOWER -gt 0 ] && Q="$Q gpu_max_power>=$MINPOWER"
 ID=""; WD=""; BAD=""
 destroy () {
@@ -99,7 +100,7 @@ x=o[0]; print(x['id'], x['machine_id'], round(x['dph_total'],3), str(x['num_gpus
   say "offer: $OFFER  (id machine \$/h card GiB location up-Mbps cores card-power-limit cpu)"
   print "$OFFER" > $OUT/offer.txt
   OID=${OFFER%% *}; MID=${${OFFER#* }%% *}; BAD="$BAD $MID"
-  ID=$(vastai create instance $OID --template_hash $TEMPLATE --disk 40 --ssh --direct --raw 2>&1 | python3 -c "import sys,json; print(json.load(sys.stdin)['new_contract'])" 2>/dev/null)
+  ID=$(vastai create instance $OID --template_hash $TEMPLATE --disk $DISK --ssh --direct --raw 2>&1 | python3 -c "import sys,json; print(json.load(sys.stdin)['new_contract'])" 2>/dev/null)
   [ -z "$ID" ] && { say "create failed on $OID"; return 1; }
   say "instance $ID"
   ( sleep $((MAXMIN*60)); vastai destroy instance -y $ID >/dev/null 2>&1; print "== watchdog destroyed $ID" >> $LOG ) &
