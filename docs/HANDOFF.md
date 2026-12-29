@@ -117,6 +117,13 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
 - Stockfish at fixed nodes is far above our net: warm-A2 under PUCT at 800 nodes scored
   10 % against Stockfish 19 at 4,000 nodes, 5 % at 16,000 and 2.5 % at 64,000 (20 games
   each), and beat it 4-0 at 1,000.
+- **A BOX IS UP (2026-12-29 07:54, approved by Pontus that morning: one 5090, about two
+  hours, up to $2):** Vast instance 68701489 ($0.40/h, 7800X3D), held by
+  `rent_bench.sh` (TAG=trt, results `~/repos/chessbot-headbench/runs/rentbench/RTX_5090-trt/`,
+  watchdog at 150 minutes, so 10:24). To end it: `touch` the `release` file there, then
+  check `vastai show instances` is empty. If this line is still here after 10:30, check
+  that the instance is gone and delete the line. Scripts and logs of the session:
+  `~/repos/chessbot-gate/bench/results/2026-12-29-trt-gate/`.
 - **The next card session** (a new rental ask), in this order, with the tree on
   `lc0-tensorrt`: install TensorRT and run `tests/test_play_forward.py` (four TensorRT
   tests for an Lc0 net have never run); `bench/search_profile.py --lc0-net ...
