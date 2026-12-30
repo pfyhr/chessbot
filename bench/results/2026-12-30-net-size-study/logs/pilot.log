@@ -1,0 +1,7 @@
+pilot-res-6x96-1e-3: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.0168, "val_policy": 2.4810843467712402, "val_value": 0.7501090094447136, "val_top1": 0.35302734375}
+pilot-res-6x96-2e-3: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.0137, "val_policy": 2.4608496725559235, "val_value": 0.7414179667830467, "val_top1": 0.35107421875}
+pilot-res-6x96-4e-3: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.0135, "val_policy": 2.4423633813858032, "val_value": 0.7488645166158676, "val_top1": 0.3624267578125}
+pilot-attn-10x256-5e-4: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.1013, "val_policy": 2.5248990654945374, "val_value": 0.7688864544034004, "val_top1": 0.3302001953125}
+pilot-attn-10x256-1e-3: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.0972, "val_policy": 2.526968389749527, "val_value": 0.7794767394661903, "val_top1": 0.33740234375}
+pilot-attn-10x256-2e-3: {"kind": "branch", "branch": 8000000, "step": 2150, "positions": 8806400, "hours": 0.0972, "val_policy": 2.536322146654129, "val_value": 0.7947907000780106, "val_top1": 0.33349609375}
+PILOT_DONE

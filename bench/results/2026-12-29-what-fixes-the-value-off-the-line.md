@@ -151,18 +151,104 @@ on mercury at 224 lines a second), then the same continuation:
   0.88: what Lc0's 15x192 net reads bare. A second round would train on better labels
   than the first.
 
-**In play the gain has not shown.** Against the control at 800 nodes, 244 of 400 games
-in (two matches with different openings, one on mercury and one on jupiter): 74 wins,
-94 draws, 76 losses, −3 ± 34 Elo. The teacher's arm scored +60 ± 39 over 200. So half
-the fall in value error has bought no strength that 244 games can see, and the error
-off the line does not by itself say how a net plays. The second round was stopped for
-that reason.
+**In play the gain is not there to see.** Against the control at 800 nodes, two matches
+of 200 games with different openings:
+
+| | won | drawn | lost | Elo |
+|---|---:|---:|---:|---:|
+| mercury, seed 7301 | 67 | 77 | 56 | +19 ± 38 |
+| jupiter, seed 7302 | 65 | 76 | 59 | +10 ± 36 |
+| together | 132 | 153 | 115 | +15 ± 27 |
+
+The teacher's arm scored +60 ± 39 over 200 games. So a bit over half the fall in value
+error has bought between nothing and 40 Elo. `2026-12-29-move-loss.md` prices the moves
+of the three nets on 8,000 positions and finds the same: at 800 nodes the teacher's arm
+loses a tenth less than the control, the own-search arm about half of that with zero
+still inside its interval. The second round follows.
+
+**A second round lowers the value error again and does not show in play.** The
+first-round net labelled new lines (3,000 games from each of the 88 shards, another
+seed, 1,306,397 lines) with its own 50-node search, and training went on from it for
+another 12,000 steps (`jupiter/j2.sh`):
+
+| | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| own search, round one | 0.075 | 0.190 | 0.205 | 0.220 |
+| own search, round two | 0.075 | 0.178 | 0.163 | 0.183 |
+| lines labelled by Lc0's 15x192 net | 0.075 | 0.159 | 0.126 | 0.170 |
+
+At 800 nodes on jupiter, 200 games each: round two against round one 58 wins, 88 draws,
+54 losses, **+7 ± 32**; round two against the control 60, 88, 52, **+14 ± 34** (round
+one against the control: +15 ± 27 over 400). Two thirds of the teacher arm's fall in
+value error, and no more Elo than round one. The value error off the line is not what
+the teacher arm's +70 was made of; `2026-12-29-move-loss.md` finds half of that gain in
+the teacher's policy labels.
 
 What is running to tell the two arms apart (`2026-12-29-off-the-line-arms/jupiter/`):
 the teacher's labels on the game line instead of off it, the teacher's policy alone
 and its value alone (`offline_shard.py --stay`, `--own-head`), and
 `bench/move_loss.py`, which has Stockfish price the moves each net picks on the same
 positions. Their results are not in this file yet.
+
+## 5. Controls: it is the positions, and more of the teacher adds nothing by this measure
+
+Run on jupiter the same day (`2026-12-29-off-the-line-arms/jupiter/`; its value test
+reproduces mercury's for the control to the third decimal). Value error against
+Stockfish:
+
+| arm | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| teacher's labels **on** the game line (`t40-online`) | 0.075 | 0.206 | 0.282 | 0.290 |
+| teacher's labels off the line (`offline`, section 3) | 0.075 | 0.159 | 0.126 | 0.170 |
+| the same with 5.2M lines, 36,000 steps, all 88 shards (`t40-long`) | 0.076 | 0.155 | 0.123 | 0.160 |
+
+- **The teacher's labels on the game's own positions do next to nothing** (0.304 to
+  0.282, hardly outside the ±0.018 of the measure). The same games, the same plies, the
+  same teacher and schedule, one move off the line: 0.126. For the value error, what
+  the net lacked was the positions. For the moves it picks that is only part of it:
+  by `2026-12-29-move-loss.md` this arm also loses less than the control with a search
+  on top (−0.16 at 800 nodes, the off-line arm −0.29).
+- **Four times the lines and three times the steps end where the short arm did**
+  (0.123 against 0.126). The student reads these positions about as well as it is going
+  to from this teacher, whose own error there is 0.096.
+
+The off-line arm's match against the control was repeated on jupiter with other
+openings: 84 wins, 78 draws, 38 losses, +81 ± 38. With mercury's 200 games (74, 86, 40)
+that is 158 wins, 164 draws and 78 losses over 400, **+70 ± 26**.
+
+### One head's labels at a time
+
+The same off-line positions, with the teacher's labels for one head and our own bare
+net's output (warm-A2) as the target for the other:
+
+| arm | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| teacher's policy only (`t40-policy`) | 0.073 | 0.205 | 0.290 | 0.301 |
+| teacher's value only (`t40-value`) | 0.075 | 0.152 | 0.129 | 0.169 |
+| both (`offline`) | 0.075 | 0.159 | 0.126 | 0.170 |
+
+- **The value fix is the teacher's value labels and nothing else.** The value-only arm
+  ends where the full arm does; the policy-only arm ends where the control does.
+- **The moves gain from both heads.** Move loss at 800 nodes on game positions, against
+  the control (`2026-12-29-move-loss.md`): policy only −0.19 [−0.33, −0.05], value only
+  −0.15 [−0.32, +0.01], both −0.29 [−0.47, −0.12]. The two parts roughly add.
+
+### The on-line arm in play
+
+`t40-online` against the control at 800 nodes, 200 games on jupiter (seed 7302): 65
+wins, 75 draws, 60 losses, **+9 ± 35**. Its move loss said −0.16; the match cannot tell
+that from zero or from half the off-line arm's gain.
+
+### The long arm in play
+
+`t40-long` against the short off-line arm at 800 nodes, 200 games on jupiter (seed
+7303): 59 wins, 103 draws, 38 losses, **+37 ± 31**. By the value error the two were the
+same (0.123 against 0.126) and by move loss the long arm was 0.06 ahead, well inside
+the interval. The match puts zero just outside its own: more of the teacher probably
+does add something, and the value test does not see it.
 
 ## Reading
 
@@ -176,8 +262,8 @@ What this arm is and is not:
 - It is a distillation: the labels are an Lc0 net's. By the project's rules that makes
   it a test, not a net to pass a stage with. What it shows is which data is missing.
 - The same positions can be labelled by our own search, which is what self-play does.
-  Section 4 asks how good that label is: good by the value error, and not yet worth
-  anything in play.
+  Section 4 asks how good that label is: good by the value error, and by matches and
+  move loss worth about half the teacher's gain, with nothing excluded yet.
 - It is short. 12,000 steps at a learning rate of 1e-4 from a finished net, 1.3M
   lines seen about five times each. How much more a longer run, deeper lines or a larger
   share buys is not measured.

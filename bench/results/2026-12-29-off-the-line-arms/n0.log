@@ -24,3 +24,5 @@ ours - Lc0       -0.020 [-0.026, -0.013]   -0.013 [-0.022, -0.004]   -0.047 [-0.
 2026-12-29 09:48:26 self50 arm trained: kind=main step=12000 positions=18432000 hours=1.295 lr=1.713e-12 val_policy=2.083 val_value=0.6873 val_top1=0.4736 pos_per_s=3954
 2026-12-29 09:56:15 self50 arm off the line: ours                   MSE 0.075 r 0.815         MSE 0.190 r 0.737         MSE 0.205 r 0.792         MSE 0.220 r 0.778
 ours - Lc0       -0.020 [-0.026, -0.014]   +0.014 [+0.004, +0.024]   +0.032 [+0.022, +0.042]   +0.030 [+0.018, +0.042]
+2026-12-29 13:12:40 self50 against control at 800: Elo: 19.13 +/- 38.46, nElo: 24.10 +/- 48.15 Games: 200, Wins: 67, Losses: 56, Draws: 77, Points: 105.5 (52.75 %) ; faults 0
+2026-12-29 13:12:40 N2_DONE

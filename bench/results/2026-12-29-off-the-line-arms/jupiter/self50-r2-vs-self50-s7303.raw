@@ -1,0 +1,481 @@
+Indexing opening suite...
+Started game 1 of 200 (self50-r2 vs self50)
+Started game 2 of 200 (self50 vs self50-r2)
+Started game 6 of 200 (self50 vs self50-r2)
+Started game 3 of 200 (self50-r2 vs self50)
+Started game 4 of 200 (self50 vs self50-r2)
+Started game 5 of 200 (self50-r2 vs self50)
+Started game 9 of 200 (self50-r2 vs self50)
+Started game 8 of 200 (self50 vs self50-r2)
+Started game 7 of 200 (self50-r2 vs self50)
+Finished game 1 (self50-r2 vs self50): 1-0 {White mates}
+Started game 10 of 200 (self50 vs self50-r2)
+Finished game 6 (self50 vs self50-r2): 1-0 {White mates}
+Started game 11 of 200 (self50-r2 vs self50)
+Finished game 3 (self50-r2 vs self50): 1-0 {White mates}
+Started game 12 of 200 (self50 vs self50-r2)
+Finished game 8 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 200 (self50-r2 vs self50)
+Finished game 2 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 200 (self50 vs self50-r2)
+Finished game 4 (self50 vs self50-r2): 1-0 {White mates}
+Started game 15 of 200 (self50-r2 vs self50)
+Finished game 7 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (self50 vs self50-r2)
+Finished game 13 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 200 (self50-r2 vs self50)
+Finished game 12 (self50 vs self50-r2): 1-0 {White mates}
+Started game 18 of 200 (self50 vs self50-r2)
+Finished game 14 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (self50-r2 vs self50)
+Finished game 10 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (self50 vs self50-r2)
+Finished game 9 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 21 of 200 (self50-r2 vs self50)
+Finished game 15 (self50-r2 vs self50): 1-0 {White mates}
+Started game 22 of 200 (self50 vs self50-r2)
+Finished game 5 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 23 of 200 (self50-r2 vs self50)
+Finished game 16 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 24 of 200 (self50 vs self50-r2)
+Finished game 11 (self50-r2 vs self50): 1-0 {White mates}
+Started game 25 of 200 (self50-r2 vs self50)
+Finished game 17 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 26 of 200 (self50 vs self50-r2)
+Finished game 18 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 27 of 200 (self50-r2 vs self50)
+Finished game 19 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 200 (self50 vs self50-r2)
+Finished game 22 (self50 vs self50-r2): 1-0 {White mates}
+Started game 29 of 200 (self50-r2 vs self50)
+Finished game 21 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 30 of 200 (self50 vs self50-r2)
+Finished game 20 (self50 vs self50-r2): 0-1 {Black mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -15.80 +/- 124.91, nElo: -19.18 +/- 145.18
+LOS: 39.78 %, DrawRatio: 45.45 %, PairsRatio: 1.00
+Games: 22, Wins: 7, Losses: 8, Draws: 7, Points: 10.5 (47.73 %)
+Ptnml(0-2): [2, 1, 5, 2, 1], WL/DD Ratio: 1.50
+--------------------------------------------------
+Started game 31 of 200 (self50-r2 vs self50)
+Finished game 24 (self50 vs self50-r2): 1-0 {White mates}
+Started game 32 of 200 (self50 vs self50-r2)
+Finished game 25 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 33 of 200 (self50-r2 vs self50)
+Finished game 23 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (self50 vs self50-r2)
+Finished game 28 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 200 (self50-r2 vs self50)
+Finished game 26 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 200 (self50 vs self50-r2)
+Finished game 32 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 37 of 200 (self50-r2 vs self50)
+Finished game 27 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 200 (self50 vs self50-r2)
+Finished game 31 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 39 of 200 (self50-r2 vs self50)
+Finished game 29 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 40 of 200 (self50 vs self50-r2)
+Finished game 36 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 41 of 200 (self50-r2 vs self50)
+Finished game 37 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 42 of 200 (self50 vs self50-r2)
+Finished game 34 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 43 of 200 (self50-r2 vs self50)
+Finished game 33 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (self50 vs self50-r2)
+Finished game 30 (self50 vs self50-r2): 1-0 {White mates}
+Started game 45 of 200 (self50-r2 vs self50)
+Finished game 35 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 46 of 200 (self50 vs self50-r2)
+Finished game 41 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 200 (self50-r2 vs self50)
+Finished game 42 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 200 (self50 vs self50-r2)
+Finished game 39 (self50-r2 vs self50): 1-0 {White mates}
+Started game 49 of 200 (self50-r2 vs self50)
+Finished game 40 (self50 vs self50-r2): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -34.86 +/- 80.64, nElo: -47.72 +/- 107.67
+LOS: 19.25 %, DrawRatio: 50.00 %, PairsRatio: 0.67
+Games: 40, Wins: 10, Losses: 14, Draws: 16, Points: 18.0 (45.00 %)
+Ptnml(0-2): [3, 3, 10, 3, 1], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 50 of 200 (self50 vs self50-r2)
+Finished game 43 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 51 of 200 (self50-r2 vs self50)
+Finished game 38 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (self50 vs self50-r2)
+Finished game 49 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 53 of 200 (self50-r2 vs self50)
+Finished game 50 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 54 of 200 (self50 vs self50-r2)
+Finished game 44 (self50 vs self50-r2): 1-0 {White mates}
+Started game 55 of 200 (self50-r2 vs self50)
+Finished game 46 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 200 (self50 vs self50-r2)
+Finished game 48 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 57 of 200 (self50-r2 vs self50)
+Finished game 47 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 58 of 200 (self50 vs self50-r2)
+Finished game 52 (self50 vs self50-r2): 1-0 {White mates}
+Started game 59 of 200 (self50-r2 vs self50)
+Finished game 53 (self50-r2 vs self50): 1-0 {White mates}
+Started game 60 of 200 (self50 vs self50-r2)
+Finished game 45 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 61 of 200 (self50-r2 vs self50)
+Finished game 59 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (self50 vs self50-r2)
+Finished game 54 (self50 vs self50-r2): 1-0 {White mates}
+Started game 63 of 200 (self50-r2 vs self50)
+Finished game 57 (self50-r2 vs self50): 1-0 {White mates}
+Started game 64 of 200 (self50 vs self50-r2)
+Finished game 51 (self50-r2 vs self50): 1/2-1/2 {Draw by fifty moves rule}
+Started game 65 of 200 (self50-r2 vs self50)
+Finished game 56 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (self50 vs self50-r2)
+Finished game 55 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 200 (self50-r2 vs self50)
+Finished game 62 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 68 of 200 (self50 vs self50-r2)
+Finished game 60 (self50 vs self50-r2): 0-1 {Black mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -30.03 +/- 61.11, nElo: -44.62 +/- 89.41
+LOS: 16.40 %, DrawRatio: 48.28 %, PairsRatio: 0.67
+Games: 58, Wins: 14, Losses: 19, Draws: 25, Points: 26.5 (45.69 %)
+Ptnml(0-2): [3, 6, 14, 5, 1], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 69 of 200 (self50-r2 vs self50)
+Finished game 67 (self50-r2 vs self50): 1-0 {White mates}
+Started game 70 of 200 (self50 vs self50-r2)
+Finished game 58 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 71 of 200 (self50-r2 vs self50)
+Finished game 65 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 72 of 200 (self50 vs self50-r2)
+Finished game 61 (self50-r2 vs self50): 1-0 {White mates}
+Started game 73 of 200 (self50-r2 vs self50)
+Finished game 64 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 74 of 200 (self50 vs self50-r2)
+Finished game 63 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 75 of 200 (self50-r2 vs self50)
+Finished game 69 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 76 of 200 (self50 vs self50-r2)
+Finished game 68 (self50 vs self50-r2): 1-0 {White mates}
+Started game 77 of 200 (self50-r2 vs self50)
+Finished game 73 (self50-r2 vs self50): 1-0 {White mates}
+Started game 78 of 200 (self50 vs self50-r2)
+Finished game 74 (self50 vs self50-r2): 1-0 {White mates}
+Started game 79 of 200 (self50-r2 vs self50)
+Finished game 66 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 80 of 200 (self50 vs self50-r2)
+Finished game 70 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 81 of 200 (self50-r2 vs self50)
+Finished game 76 (self50 vs self50-r2): 1-0 {White mates}
+Started game 82 of 200 (self50 vs self50-r2)
+Finished game 72 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 83 of 200 (self50-r2 vs self50)
+Finished game 71 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 84 of 200 (self50 vs self50-r2)
+Finished game 75 (self50-r2 vs self50): 1-0 {White mates}
+Started game 85 of 200 (self50-r2 vs self50)
+Finished game 78 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (self50 vs self50-r2)
+Finished game 77 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 87 of 200 (self50-r2 vs self50)
+Finished game 85 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 88 of 200 (self50 vs self50-r2)
+Finished game 79 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (self50-r2 vs self50)
+Finished game 81 (self50-r2 vs self50): 1-0 {White mates}
+Started game 90 of 200 (self50 vs self50-r2)
+Finished game 84 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 91 of 200 (self50-r2 vs self50)
+Finished game 83 (self50-r2 vs self50): 1/2-1/2 {Draw by insufficient mating material}
+Started game 92 of 200 (self50 vs self50-r2)
+Finished game 87 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 93 of 200 (self50-r2 vs self50)
+Finished game 82 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (self50 vs self50-r2)
+Finished game 91 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (self50-r2 vs self50)
+Finished game 80 (self50 vs self50-r2): 0-1 {Black mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 4.14 +/- 49.64, nElo: 6.23 +/- 74.30
+LOS: 56.53 %, DrawRatio: 47.62 %, PairsRatio: 1.20
+Games: 84, Wins: 27, Losses: 26, Draws: 31, Points: 42.5 (50.60 %)
+Ptnml(0-2): [3, 7, 20, 10, 2], WL/DD Ratio: 1.86
+--------------------------------------------------
+Started game 96 of 200 (self50 vs self50-r2)
+Finished game 86 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 97 of 200 (self50-r2 vs self50)
+Finished game 88 (self50 vs self50-r2): 1-0 {White mates}
+Started game 98 of 200 (self50 vs self50-r2)
+Finished game 89 (self50-r2 vs self50): 1-0 {White mates}
+Started game 99 of 200 (self50-r2 vs self50)
+Finished game 90 (self50 vs self50-r2): 1-0 {White mates}
+Started game 100 of 200 (self50 vs self50-r2)
+Finished game 94 (self50 vs self50-r2): 1-0 {White mates}
+Started game 101 of 200 (self50-r2 vs self50)
+Finished game 93 (self50-r2 vs self50): 1-0 {White mates}
+Started game 102 of 200 (self50 vs self50-r2)
+Finished game 92 (self50 vs self50-r2): 1-0 {White mates}
+Started game 103 of 200 (self50-r2 vs self50)
+Finished game 97 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (self50 vs self50-r2)
+Finished game 99 (self50-r2 vs self50): 1-0 {White mates}
+Started game 105 of 200 (self50-r2 vs self50)
+Finished game 103 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 106 of 200 (self50 vs self50-r2)
+Finished game 101 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 107 of 200 (self50-r2 vs self50)
+Finished game 105 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 108 of 200 (self50 vs self50-r2)
+Finished game 96 (self50 vs self50-r2): 1-0 {White mates}
+Started game 109 of 200 (self50-r2 vs self50)
+Finished game 95 (self50-r2 vs self50): 1-0 {White mates}
+Started game 110 of 200 (self50 vs self50-r2)
+Finished game 102 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 111 of 200 (self50-r2 vs self50)
+Finished game 100 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -3.47 +/- 44.90, nElo: -5.30 +/- 68.10
+LOS: 43.94 %, DrawRatio: 50.00 %, PairsRatio: 1.08
+Games: 100, Wins: 31, Losses: 32, Draws: 37, Points: 49.5 (49.50 %)
+Ptnml(0-2): [4, 8, 25, 11, 2], WL/DD Ratio: 1.78
+--------------------------------------------------
+Started game 112 of 200 (self50 vs self50-r2)
+Finished game 98 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 113 of 200 (self50-r2 vs self50)
+Finished game 104 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 114 of 200 (self50 vs self50-r2)
+Finished game 106 (self50 vs self50-r2): 1-0 {White mates}
+Started game 115 of 200 (self50-r2 vs self50)
+Finished game 108 (self50 vs self50-r2): 1-0 {White mates}
+Started game 116 of 200 (self50 vs self50-r2)
+Finished game 114 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (self50-r2 vs self50)
+Finished game 109 (self50-r2 vs self50): 1-0 {White mates}
+Started game 118 of 200 (self50 vs self50-r2)
+Finished game 107 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 119 of 200 (self50-r2 vs self50)
+Finished game 110 (self50 vs self50-r2): 1-0 {White mates}
+Started game 120 of 200 (self50 vs self50-r2)
+Finished game 117 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 121 of 200 (self50-r2 vs self50)
+Finished game 113 (self50-r2 vs self50): 1-0 {White mates}
+Started game 122 of 200 (self50 vs self50-r2)
+Finished game 120 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (self50-r2 vs self50)
+Finished game 116 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 124 of 200 (self50 vs self50-r2)
+Finished game 111 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 125 of 200 (self50-r2 vs self50)
+Finished game 115 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 126 of 200 (self50 vs self50-r2)
+Finished game 119 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -3.00 +/- 40.42, nElo: -4.71 +/- 63.23
+LOS: 44.20 %, DrawRatio: 50.00 %, PairsRatio: 1.07
+Games: 116, Wins: 35, Losses: 36, Draws: 45, Points: 57.5 (49.57 %)
+Ptnml(0-2): [4, 10, 29, 13, 2], WL/DD Ratio: 1.64
+--------------------------------------------------
+Started game 127 of 200 (self50-r2 vs self50)
+Finished game 121 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 128 of 200 (self50 vs self50-r2)
+Finished game 122 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 129 of 200 (self50-r2 vs self50)
+Finished game 123 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 130 of 200 (self50 vs self50-r2)
+Finished game 112 (self50 vs self50-r2): 1/2-1/2 {Draw by fifty moves rule}
+Started game 131 of 200 (self50-r2 vs self50)
+Finished game 118 (self50 vs self50-r2): 1-0 {White mates}
+Started game 132 of 200 (self50 vs self50-r2)
+Finished game 126 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 133 of 200 (self50-r2 vs self50)
+Finished game 124 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 134 of 200 (self50 vs self50-r2)
+Finished game 125 (self50-r2 vs self50): 1/2-1/2 {Draw by insufficient mating material}
+Started game 135 of 200 (self50-r2 vs self50)
+Finished game 127 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (self50 vs self50-r2)
+Finished game 128 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (self50-r2 vs self50)
+Finished game 131 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 138 of 200 (self50 vs self50-r2)
+Finished game 130 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 139 of 200 (self50-r2 vs self50)
+Finished game 129 (self50-r2 vs self50): 1/2-1/2 {Draw by insufficient mating material}
+Started game 140 of 200 (self50 vs self50-r2)
+Finished game 132 (self50 vs self50-r2): 1-0 {White mates}
+Started game 141 of 200 (self50-r2 vs self50)
+Finished game 135 (self50-r2 vs self50): 1-0 {White mates}
+Started game 142 of 200 (self50 vs self50-r2)
+Finished game 137 (self50-r2 vs self50): 1-0 {White mates}
+Started game 143 of 200 (self50-r2 vs self50)
+Finished game 139 (self50-r2 vs self50): 1-0 {White mates}
+Started game 144 of 200 (self50 vs self50-r2)
+Finished game 140 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -2.59 +/- 37.13, nElo: -4.12 +/- 58.83
+LOS: 44.54 %, DrawRatio: 47.76 %, PairsRatio: 1.06
+Games: 134, Wins: 39, Losses: 40, Draws: 55, Points: 66.5 (49.63 %)
+Ptnml(0-2): [4, 13, 32, 16, 2], WL/DD Ratio: 1.46
+--------------------------------------------------
+Started game 145 of 200 (self50-r2 vs self50)
+Finished game 134 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 146 of 200 (self50 vs self50-r2)
+Finished game 136 (self50 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 147 of 200 (self50-r2 vs self50)
+Finished game 133 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 148 of 200 (self50 vs self50-r2)
+Finished game 146 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (self50-r2 vs self50)
+Finished game 143 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 150 of 200 (self50 vs self50-r2)
+Finished game 141 (self50-r2 vs self50): 1-0 {White mates}
+Started game 151 of 200 (self50-r2 vs self50)
+Finished game 144 (self50 vs self50-r2): 1-0 {White mates}
+Started game 152 of 200 (self50 vs self50-r2)
+Finished game 138 (self50 vs self50-r2): 1/2-1/2 {Draw by fifty moves rule}
+Started game 153 of 200 (self50-r2 vs self50)
+Finished game 152 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 154 of 200 (self50 vs self50-r2)
+Finished game 149 (self50-r2 vs self50): 1-0 {White mates}
+Started game 155 of 200 (self50-r2 vs self50)
+Finished game 150 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 156 of 200 (self50 vs self50-r2)
+Finished game 148 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 157 of 200 (self50-r2 vs self50)
+Finished game 145 (self50-r2 vs self50): 1-0 {White mates}
+Started game 158 of 200 (self50 vs self50-r2)
+Finished game 142 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 159 of 200 (self50-r2 vs self50)
+Finished game 151 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 160 of 200 (self50 vs self50-r2)
+Finished game 155 (self50-r2 vs self50): 1-0 {White mates}
+Started game 161 of 200 (self50-r2 vs self50)
+Finished game 154 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (self50 vs self50-r2)
+Finished game 160 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 163 of 200 (self50-r2 vs self50)
+Finished game 153 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 164 of 200 (self50 vs self50-r2)
+Finished game 147 (self50-r2 vs self50): 1-0 {White mates}
+Started game 165 of 200 (self50-r2 vs self50)
+Finished game 156 (self50 vs self50-r2): 1-0 {White mates}
+Started game 166 of 200 (self50 vs self50-r2)
+Finished game 157 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 167 of 200 (self50-r2 vs self50)
+Finished game 161 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 168 of 200 (self50 vs self50-r2)
+Finished game 162 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 169 of 200 (self50-r2 vs self50)
+Finished game 159 (self50-r2 vs self50): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 8.69 +/- 34.66, nElo: 13.54 +/- 53.83
+LOS: 68.90 %, DrawRatio: 43.75 %, PairsRatio: 1.25
+Games: 160, Wins: 48, Losses: 44, Draws: 68, Points: 82.0 (51.25 %)
+Ptnml(0-2): [4, 16, 35, 22, 3], WL/DD Ratio: 1.33
+--------------------------------------------------
+Started game 170 of 200 (self50 vs self50-r2)
+Finished game 158 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 171 of 200 (self50-r2 vs self50)
+Finished game 164 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 172 of 200 (self50 vs self50-r2)
+Finished game 165 (self50-r2 vs self50): 1-0 {White mates}
+Started game 173 of 200 (self50-r2 vs self50)
+Finished game 163 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 174 of 200 (self50 vs self50-r2)
+Finished game 168 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 175 of 200 (self50-r2 vs self50)
+Finished game 167 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (self50 vs self50-r2)
+Finished game 173 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 177 of 200 (self50-r2 vs self50)
+Finished game 172 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 178 of 200 (self50 vs self50-r2)
+Finished game 174 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 179 of 200 (self50-r2 vs self50)
+Finished game 169 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 180 of 200 (self50 vs self50-r2)
+Finished game 176 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 181 of 200 (self50-r2 vs self50)
+Finished game 171 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 182 of 200 (self50 vs self50-r2)
+Finished game 177 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 183 of 200 (self50-r2 vs self50)
+Finished game 175 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 184 of 200 (self50 vs self50-r2)
+Finished game 166 (self50 vs self50-r2): 1-0 {White mates}
+Started game 185 of 200 (self50-r2 vs self50)
+Finished game 170 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 186 of 200 (self50 vs self50-r2)
+Finished game 178 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (self50-r2 vs self50)
+Finished game 180 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (self50 vs self50-r2)
+Finished game 185 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 189 of 200 (self50-r2 vs self50)
+Finished game 179 (self50-r2 vs self50): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 11.59 +/- 32.14, nElo: 18.36 +/- 50.76
+LOS: 76.09 %, DrawRatio: 43.33 %, PairsRatio: 1.32
+Games: 180, Wins: 54, Losses: 48, Draws: 78, Points: 93.0 (51.67 %)
+Ptnml(0-2): [4, 18, 39, 26, 3], WL/DD Ratio: 1.29
+--------------------------------------------------
+Started game 190 of 200 (self50 vs self50-r2)
+Finished game 182 (self50 vs self50-r2): 1-0 {White mates}
+Started game 191 of 200 (self50-r2 vs self50)
+Finished game 181 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 192 of 200 (self50 vs self50-r2)
+Finished game 188 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (self50-r2 vs self50)
+Finished game 183 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 194 of 200 (self50 vs self50-r2)
+Finished game 190 (self50 vs self50-r2): 1-0 {White mates}
+Started game 195 of 200 (self50-r2 vs self50)
+Finished game 186 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 196 of 200 (self50 vs self50-r2)
+Finished game 187 (self50-r2 vs self50): 0-1 {Black mates}
+Started game 197 of 200 (self50-r2 vs self50)
+Finished game 184 (self50 vs self50-r2): 0-1 {Black mates}
+Started game 198 of 200 (self50 vs self50-r2)
+Finished game 193 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 199 of 200 (self50-r2 vs self50)
+Finished game 189 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 200 of 200 (self50 vs self50-r2)
+Finished game 191 (self50-r2 vs self50): 0-1 {Black mates}
+Finished game 199 (self50-r2 vs self50): 1-0 {White mates}
+Finished game 195 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 192 (self50 vs self50-r2): 1-0 {White mates}
+Finished game 197 (self50-r2 vs self50): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 198 (self50 vs self50-r2): 0-1 {Black mates}
+Finished game 200 (self50 vs self50-r2): 0-1 {Black mates}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 7.09 +/- 32.67, nElo: 10.59 +/- 48.64
+LOS: 66.52 %, DrawRatio: 40.82 %, PairsRatio: 1.23
+Games: 196, Wins: 58, Losses: 54, Draws: 84, Points: 100.0 (51.02 %)
+Ptnml(0-2): [6, 20, 40, 28, 4], WL/DD Ratio: 1.22
+--------------------------------------------------
+Finished game 196 (self50 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 194 (self50 vs self50-r2): 1/2-1/2 {Draw by fifty moves rule}
+--------------------------------------------------
+Results of self50-r2 vs self50 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 6.95 +/- 32.01, nElo: 10.49 +/- 48.15
+LOS: 66.52 %, DrawRatio: 42.00 %, PairsRatio: 1.23
+Games: 200, Wins: 58, Losses: 54, Draws: 88, Points: 102.0 (51.00 %)
+Ptnml(0-2): [6, 20, 42, 28, 4], WL/DD Ratio: 1.10
+--------------------------------------------------
+Finished match
+Total Time: 01:15:47 (hours:minutes:seconds)
+

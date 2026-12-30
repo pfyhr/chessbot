@@ -1,0 +1,38 @@
+2026-12-29 08:37:15 lines: done: 5,224,854 lines in 27 shards under /Users/pontus/repos/chessbot-n1/runs/store-offline-t40-88, teacher nets/t40-42850.onnx, 2.5G
+2026-12-29 11:44:35 j2 stopped by hand at 2 of 7 parts: round one shows no gain in play, GPU goes to the split-teacher arms
+2026-12-29 12:25:42 t40-online lines: done: 1,313,498 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-t40-online, teacher nets/t40-42850.onnx, on the game line, 626M
+2026-12-29 13:05:30 self50 against mix0.0 at 800, seed 7302: Elo: 10.43 +/- 35.81, nElo: 14.08 +/- 48.15 Games: 200, Wins: 65, Losses: 59, Draws: 76, Points: 103.0 (51.50 %) ; faults 0
+2026-12-29 14:41:49 t40-long trained: kind=main step=36000 positions=55296000 hours=6.072 lr=1.904e-13 val_policy=2.075 val_value=0.6966 val_top1=0.4692 pos_per_s=2530
+2026-12-29 14:41:49 J1_DONE
+2026-12-29 15:01:16 t40-online trained: kind=main step=12000 positions=18432000 hours=2.585 lr=1.713e-12 val_policy=2.072 val_value=0.6893 val_top1=0.4725 pos_per_s=1981
+2026-12-29 15:05:28 t40-long off the line: ours                   MSE 0.076 r 0.808         MSE 0.155 r 0.757         MSE 0.123 r 0.831         MSE 0.160 r 0.820
+ours - Lc0       -0.021 [-0.027, -0.015]   -0.015 [-0.024, -0.006]   -0.052 [-0.061, -0.043]   -0.032 [-0.044, -0.021]
+2026-12-29 15:11:20 t40-online off the line: ours                   MSE 0.075 r 0.813         MSE 0.206 r 0.703         MSE 0.282 r 0.704         MSE 0.290 r 0.709
+ours - Lc0       -0.020 [-0.027, -0.014]   +0.029 [+0.018, +0.040]   +0.107 [+0.090, +0.124]   +0.101 [+0.085, +0.119]
+2026-12-29 15:28:29 t40-policy lines: done: 1,312,965 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-t40-policy, teacher nets/t40-42850.onnx, the value from runs/mA/A2/gen1.pt, 631M
+2026-12-29 15:48:22 offline against mix0.0 at 800, seed 7302: Elo: 81.37 +/- 38.02, nElo: 107.34 +/- 48.15 Games: 200, Wins: 84, Losses: 38, Draws: 78, Points: 123.0 (61.50 %) ; faults 0
+2026-12-29 16:39:25 t40-policy trained: kind=main step=12000 positions=18432000 hours=1.177 lr=1.713e-12 val_policy=2.075 val_value=0.6845 val_top1=0.4712 pos_per_s=4351
+2026-12-29 16:55:38 t40-policy off the line: ours                   MSE 0.073 r 0.816         MSE 0.205 r 0.706         MSE 0.290 r 0.698         MSE 0.301 r 0.696
+ours - Lc0       -0.021 [-0.028, -0.015]   +0.033 [+0.023, +0.044]   +0.114 [+0.097, +0.131]   +0.111 [+0.094, +0.128]
+2026-12-29 17:15:57 t40-value lines: done: 1,312,965 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-t40-value, teacher nets/t40-42850.onnx, the policy from runs/mA/A2/gen1.pt, 631M
+2026-12-29 18:26:32 t40-value trained: kind=main step=12000 positions=18432000 hours=1.169 lr=1.713e-12 val_policy=2.071 val_value=0.6945 val_top1=0.4725 pos_per_s=4378
+2026-12-29 18:43:04 t40-value off the line: ours                   MSE 0.075 r 0.811         MSE 0.152 r 0.765         MSE 0.129 r 0.827         MSE 0.169 r 0.806
+ours - Lc0       -0.020 [-0.026, -0.014]   -0.015 [-0.024, -0.006]   -0.046 [-0.055, -0.037]   -0.019 [-0.031, -0.007]
+2026-12-29 18:43:04 J3_DONE t40-online t40-policy t40-value
+2026-12-29 18:43:33 t40-online against mix0.0 at 800, seed 7302: Elo: 8.69 +/- 34.99, nElo: 12.00 +/- 48.15 Games: 200, Wins: 65, Losses: 60, Draws: 75, Points: 102.5 (51.25 %) ; faults 0
+2026-12-29 18:44:54 j2 restarted after the controls: move loss says the own-search arm carries about half the teacher gain
+2026-12-29 20:34:48 r2 lines: done: 1,306,397 lines in 7 shards under /Users/pontus/repos/chessbot-n1/runs/store-offline-self50-r2, teacher runs/n0/self50-gen1.pt with a search of 50 nodes, 628M
+2026-12-29 21:22:49 t40-long against offline at 800, seed 7303: Elo: 36.62 +/- 30.60, nElo: 58.20 +/- 48.15 Games: 200, Wins: 59, Losses: 38, Draws: 103, Points: 110.5 (55.25 %) ; faults 0
+2026-12-29 21:22:49 JCHAIN_DONE
+2026-12-29 21:44:12 self50-r2 trained: kind=main step=12000 positions=18432000 hours=1.151 lr=1.713e-12 val_policy=2.089 val_value=0.6921 val_top1=0.4706 pos_per_s=4449
+2026-12-29 21:44:12 J2_DONE
+2026-12-30 01:23:50 self50-r2 off the line: ours                   MSE 0.075 r 0.815         MSE 0.178 r 0.750         MSE 0.163 r 0.813         MSE 0.183 r 0.805
+ours - Lc0       -0.020 [-0.026, -0.014]   +0.005 [-0.005, +0.015]   -0.011 [-0.020, -0.002]   -0.007 [-0.019, +0.003]
+2026-12-30 01:32:09 n1-r6 off the line: ours                   MSE 0.074 r 0.816         MSE 0.210 r 0.713         MSE 0.305 r 0.689         MSE 0.309 r 0.692
+ours - Lc0       -0.021 [-0.028, -0.015]   +0.038 [+0.027, +0.050]   +0.129 [+0.112, +0.146]   +0.120 [+0.104, +0.138]
+2026-12-30 01:41:31 n1-r10 off the line: ours                   MSE 0.072 r 0.818         MSE 0.206 r 0.716         MSE 0.280 r 0.698         MSE 0.297 r 0.700
+ours - Lc0       -0.022 [-0.028, -0.015]   +0.025 [+0.012, +0.039]   +0.106 [+0.088, +0.124]   +0.107 [+0.091, +0.125]
+2026-12-30 01:41:31 JV_DONE
+2026-12-30 03:03:43 n1-r10 against n1-r6 at 800, seed 7401: Elo: 63.23 +/- 43.78, nElo: 71.49 +/- 48.15 Games: 200, Wins: 87, Losses: 51, Draws: 62, Points: 118.0 (59.00 %) ; faults 0
+2026-12-30 04:19:31 self50-r2 against self50 at 800, seed 7303: Elo: 6.95 +/- 32.01, nElo: 10.49 +/- 48.15 Games: 200, Wins: 58, Losses: 54, Draws: 88, Points: 102.0 (51.00 %) ; faults 0
+2026-12-30 05:36:03 self50-r2 against mix0.0 at 800, seed 7302: Elo: 13.90 +/- 33.76, nElo: 19.92 +/- 48.15 Games: 200, Wins: 60, Losses: 52, Draws: 88, Points: 104.0 (52.00 %) ; faults 0

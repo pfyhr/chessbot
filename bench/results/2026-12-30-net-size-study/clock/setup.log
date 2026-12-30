@@ -1,0 +1,37 @@
+fastchess alpha 1.8.3 20261228-3d2abf7
+== speed: r6, 128 leaves
+start        first  nodes    272282  nps   278647
+start        again  nodes    390192  nps   400946
+middlegame   first  nodes    167703  nps   172580
+middlegame   again  nodes    275415  nps   283041
+rook ending  first  nodes    459972  nps   471884
+rook ending  again  nodes    499978  nps   743690
+== speed: r10, 128 leaves
+start        first  nodes    222377  nps   227565
+start        again  nodes    347737  nps   357513
+middlegame   first  nodes    128369  nps   132316
+middlegame   again  nodes    228036  nps   234748
+rook ending  first  nodes    367561  nps   381298
+rook ending  again  nodes    499892  nps   665290
+== speed: r15, 128 leaves
+start        first  nodes    132185  nps   135523
+start        again  nodes    231368  nps   238163
+middlegame   first  nodes     70009  nps    71998
+middlegame   again  nodes    132728  nps   137293
+rook ending  first  nodes    221984  nps   229016
+rook ending  again  nodes    434912  nps   449037
+== speed: r10, 256 leaves
+start        first  nodes    253523  nps   259819
+start        again  nodes    382014  nps   394236
+middlegame   first  nodes    155076  nps   160739
+middlegame   again  nodes    265007  nps   275826
+rook ending  first  nodes    425989  nps   441472
+rook ending  again  nodes    499892  nps   686219
+== speed: r15, 256 leaves
+start        first  nodes    159056  nps   164019
+start        again  nodes    271858  nps   280867
+middlegame   first  nodes     85186  nps    88162
+middlegame   again  nodes    144788  nps   149858
+rook ending  first  nodes    281010  nps   290026
+rook ending  again  nodes    499960  nps   533993
+SETUP_DONE

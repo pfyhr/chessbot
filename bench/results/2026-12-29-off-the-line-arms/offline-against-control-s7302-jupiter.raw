@@ -1,0 +1,481 @@
+Indexing opening suite...
+Started game 1 of 200 (offline vs mix0.0)
+Started game 2 of 200 (mix0.0 vs offline)
+Started game 8 of 200 (mix0.0 vs offline)
+Started game 5 of 200 (offline vs mix0.0)
+Started game 9 of 200 (offline vs mix0.0)
+Started game 7 of 200 (offline vs mix0.0)
+Started game 4 of 200 (mix0.0 vs offline)
+Started game 3 of 200 (offline vs mix0.0)
+Started game 6 of 200 (mix0.0 vs offline)
+Finished game 7 (offline vs mix0.0): 0-1 {Black mates}
+Started game 10 of 200 (mix0.0 vs offline)
+Finished game 1 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 200 (offline vs mix0.0)
+Finished game 5 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 200 (mix0.0 vs offline)
+Finished game 4 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 13 of 200 (offline vs mix0.0)
+Finished game 3 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 14 of 200 (mix0.0 vs offline)
+Finished game 9 (offline vs mix0.0): 1-0 {White mates}
+Started game 15 of 200 (offline vs mix0.0)
+Finished game 8 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (mix0.0 vs offline)
+Finished game 2 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 17 of 200 (offline vs mix0.0)
+Finished game 6 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 18 of 200 (mix0.0 vs offline)
+Finished game 12 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (offline vs mix0.0)
+Finished game 10 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 20 of 200 (mix0.0 vs offline)
+Finished game 13 (offline vs mix0.0): 1-0 {White mates}
+Started game 21 of 200 (offline vs mix0.0)
+Finished game 14 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 22 of 200 (mix0.0 vs offline)
+Finished game 15 (offline vs mix0.0): 1-0 {White mates}
+Started game 23 of 200 (offline vs mix0.0)
+Finished game 11 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 24 of 200 (mix0.0 vs offline)
+Finished game 17 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 25 of 200 (offline vs mix0.0)
+Finished game 18 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 26 of 200 (mix0.0 vs offline)
+Finished game 20 (mix0.0 vs offline): 1-0 {White mates}
+Started game 27 of 200 (offline vs mix0.0)
+Finished game 16 (mix0.0 vs offline): 1-0 {White mates}
+Started game 28 of 200 (mix0.0 vs offline)
+Finished game 22 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 29 of 200 (offline vs mix0.0)
+Finished game 19 (offline vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 88.74 +/- 110.11, nElo: 133.24 +/- 152.27
+LOS: 95.68 %, DrawRatio: 50.00 %, PairsRatio: 4.00
+Games: 20, Wins: 8, Losses: 3, Draws: 9, Points: 12.5 (62.50 %)
+Ptnml(0-2): [0, 1, 5, 2, 2], WL/DD Ratio: 0.67
+--------------------------------------------------
+Started game 30 of 200 (mix0.0 vs offline)
+Finished game 25 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 200 (offline vs mix0.0)
+Finished game 21 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 200 (mix0.0 vs offline)
+Finished game 24 (mix0.0 vs offline): 1-0 {White mates}
+Started game 33 of 200 (offline vs mix0.0)
+Finished game 23 (offline vs mix0.0): 0-1 {Black mates}
+Started game 34 of 200 (mix0.0 vs offline)
+Finished game 26 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 35 of 200 (offline vs mix0.0)
+Finished game 31 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 200 (mix0.0 vs offline)
+Finished game 30 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 37 of 200 (offline vs mix0.0)
+Finished game 27 (offline vs mix0.0): 1-0 {White mates}
+Started game 38 of 200 (mix0.0 vs offline)
+Finished game 32 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 39 of 200 (offline vs mix0.0)
+Finished game 29 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 200 (mix0.0 vs offline)
+Finished game 28 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 41 of 200 (offline vs mix0.0)
+Finished game 33 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 42 of 200 (mix0.0 vs offline)
+Finished game 36 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 200 (offline vs mix0.0)
+Finished game 34 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (mix0.0 vs offline)
+Finished game 40 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (offline vs mix0.0)
+Finished game 39 (offline vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 99.11 +/- 90.49, nElo: 134.83 +/- 113.49
+LOS: 99.01 %, DrawRatio: 33.33 %, PairsRatio: 5.00
+Games: 36, Wins: 15, Losses: 5, Draws: 16, Points: 23.0 (63.89 %)
+Ptnml(0-2): [1, 1, 6, 7, 3], WL/DD Ratio: 0.50
+--------------------------------------------------
+Started game 46 of 200 (mix0.0 vs offline)
+Finished game 38 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 47 of 200 (offline vs mix0.0)
+Finished game 44 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 200 (mix0.0 vs offline)
+Finished game 45 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 200 (offline vs mix0.0)
+Finished game 43 (offline vs mix0.0): 0-1 {Black mates}
+Started game 50 of 200 (mix0.0 vs offline)
+Finished game 37 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 51 of 200 (offline vs mix0.0)
+Finished game 35 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (mix0.0 vs offline)
+Finished game 46 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 53 of 200 (offline vs mix0.0)
+Finished game 42 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 54 of 200 (mix0.0 vs offline)
+Finished game 41 (offline vs mix0.0): 1-0 {White mates}
+Started game 55 of 200 (offline vs mix0.0)
+Finished game 49 (offline vs mix0.0): 1-0 {White mates}
+Started game 56 of 200 (mix0.0 vs offline)
+Finished game 50 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 57 of 200 (offline vs mix0.0)
+Finished game 52 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 58 of 200 (mix0.0 vs offline)
+Finished game 47 (offline vs mix0.0): 1-0 {White mates}
+Started game 59 of 200 (offline vs mix0.0)
+Finished game 53 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 200 (mix0.0 vs offline)
+Finished game 48 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 61 of 200 (offline vs mix0.0)
+Finished game 55 (offline vs mix0.0): 0-1 {Black mates}
+Started game 62 of 200 (mix0.0 vs offline)
+Finished game 51 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 200 (offline vs mix0.0)
+Finished game 54 (mix0.0 vs offline): 1-0 {White mates}
+Started game 64 of 200 (mix0.0 vs offline)
+Finished game 60 (mix0.0 vs offline): 1-0 {White mates}
+Started game 65 of 200 (offline vs mix0.0)
+Finished game 56 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 66 of 200 (mix0.0 vs offline)
+Finished game 58 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 200 (offline vs mix0.0)
+Finished game 57 (offline vs mix0.0): 1-0 {White mates}
+Started game 68 of 200 (mix0.0 vs offline)
+Finished game 61 (offline vs mix0.0): 1-0 {White mates}
+Started game 69 of 200 (offline vs mix0.0)
+Finished game 62 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 70 of 200 (mix0.0 vs offline)
+Finished game 67 (offline vs mix0.0): 1-0 {White mates}
+Started game 71 of 200 (offline vs mix0.0)
+Finished game 59 (offline vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 97.77 +/- 65.64, nElo: 137.69 +/- 86.48
+LOS: 99.91 %, DrawRatio: 32.26 %, PairsRatio: 4.25
+Games: 62, Wins: 26, Losses: 9, Draws: 27, Points: 39.5 (63.71 %)
+Ptnml(0-2): [1, 3, 10, 12, 5], WL/DD Ratio: 0.67
+--------------------------------------------------
+Started game 72 of 200 (mix0.0 vs offline)
+Finished game 64 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 73 of 200 (offline vs mix0.0)
+Finished game 65 (offline vs mix0.0): 0-1 {Black mates}
+Started game 74 of 200 (mix0.0 vs offline)
+Finished game 63 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 75 of 200 (offline vs mix0.0)
+Finished game 66 (mix0.0 vs offline): 1-0 {White mates}
+Started game 76 of 200 (mix0.0 vs offline)
+Finished game 73 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (offline vs mix0.0)
+Finished game 70 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 78 of 200 (mix0.0 vs offline)
+Finished game 69 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 79 of 200 (offline vs mix0.0)
+Finished game 71 (offline vs mix0.0): 1-0 {White mates}
+Started game 80 of 200 (mix0.0 vs offline)
+Finished game 74 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 81 of 200 (offline vs mix0.0)
+Finished game 68 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 82 of 200 (mix0.0 vs offline)
+Finished game 75 (offline vs mix0.0): 1-0 {White mates}
+Started game 83 of 200 (offline vs mix0.0)
+Finished game 72 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 84 of 200 (mix0.0 vs offline)
+Finished game 76 (mix0.0 vs offline): 1-0 {White mates}
+Started game 85 of 200 (offline vs mix0.0)
+Finished game 77 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (mix0.0 vs offline)
+Finished game 80 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 87 of 200 (offline vs mix0.0)
+Finished game 78 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 88 of 200 (mix0.0 vs offline)
+Finished game 86 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (offline vs mix0.0)
+Finished game 81 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 200 (mix0.0 vs offline)
+Finished game 84 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 91 of 200 (offline vs mix0.0)
+Finished game 82 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (mix0.0 vs offline)
+Finished game 83 (offline vs mix0.0): 0-1 {Black mates}
+Started game 93 of 200 (offline vs mix0.0)
+Finished game 87 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (mix0.0 vs offline)
+Finished game 79 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 84.34 +/- 55.21, nElo: 119.17 +/- 74.30
+LOS: 99.92 %, DrawRatio: 38.10 %, PairsRatio: 4.20
+Games: 84, Wins: 33, Losses: 13, Draws: 38, Points: 52.0 (61.90 %)
+Ptnml(0-2): [2, 3, 16, 15, 6], WL/DD Ratio: 0.60
+--------------------------------------------------
+Started game 95 of 200 (offline vs mix0.0)
+Finished game 89 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 200 (mix0.0 vs offline)
+Finished game 85 (offline vs mix0.0): 1-0 {White mates}
+Started game 97 of 200 (offline vs mix0.0)
+Finished game 91 (offline vs mix0.0): 1-0 {White mates}
+Started game 98 of 200 (mix0.0 vs offline)
+Finished game 88 (mix0.0 vs offline): 1-0 {White mates}
+Started game 99 of 200 (offline vs mix0.0)
+Finished game 96 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (mix0.0 vs offline)
+Finished game 92 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 101 of 200 (offline vs mix0.0)
+Finished game 90 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 102 of 200 (mix0.0 vs offline)
+Finished game 93 (offline vs mix0.0): 1-0 {White mates}
+Started game 103 of 200 (offline vs mix0.0)
+Finished game 97 (offline vs mix0.0): 0-1 {Black mates}
+Started game 104 of 200 (mix0.0 vs offline)
+Finished game 95 (offline vs mix0.0): 1-0 {White mates}
+Started game 105 of 200 (offline vs mix0.0)
+Finished game 94 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 106 of 200 (mix0.0 vs offline)
+Finished game 103 (offline vs mix0.0): 1-0 {White mates}
+Started game 107 of 200 (offline vs mix0.0)
+Finished game 104 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 108 of 200 (mix0.0 vs offline)
+Finished game 105 (offline vs mix0.0): 1-0 {White mates}
+Started game 109 of 200 (offline vs mix0.0)
+Finished game 99 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 110 of 200 (mix0.0 vs offline)
+Finished game 101 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 111 of 200 (offline vs mix0.0)
+Finished game 107 (offline vs mix0.0): 0-1 {Black mates}
+Started game 112 of 200 (mix0.0 vs offline)
+Finished game 110 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 113 of 200 (offline vs mix0.0)
+Finished game 102 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 114 of 200 (mix0.0 vs offline)
+Finished game 106 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 115 of 200 (offline vs mix0.0)
+Finished game 109 (offline vs mix0.0): 1-0 {White mates}
+Started game 116 of 200 (mix0.0 vs offline)
+Finished game 100 (mix0.0 vs offline): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 94.00 +/- 49.83, nElo: 132.04 +/- 66.14
+LOS: 100.00 %, DrawRatio: 32.08 %, PairsRatio: 4.14
+Games: 106, Wins: 43, Losses: 15, Draws: 48, Points: 67.0 (63.21 %)
+Ptnml(0-2): [2, 5, 17, 21, 8], WL/DD Ratio: 0.55
+--------------------------------------------------
+Started game 117 of 200 (offline vs mix0.0)
+Finished game 98 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 118 of 200 (mix0.0 vs offline)
+Finished game 111 (offline vs mix0.0): 1-0 {White mates}
+Started game 119 of 200 (offline vs mix0.0)
+Finished game 117 (offline vs mix0.0): 1-0 {White mates}
+Started game 120 of 200 (mix0.0 vs offline)
+Finished game 112 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 121 of 200 (offline vs mix0.0)
+Finished game 108 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 122 of 200 (mix0.0 vs offline)
+Finished game 113 (offline vs mix0.0): 0-1 {Black mates}
+Started game 123 of 200 (offline vs mix0.0)
+Finished game 120 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 124 of 200 (mix0.0 vs offline)
+Finished game 118 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 125 of 200 (offline vs mix0.0)
+Finished game 119 (offline vs mix0.0): 0-1 {Black mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 91.94 +/- 47.64, nElo: 128.77 +/- 63.23
+LOS: 100.00 %, DrawRatio: 32.76 %, PairsRatio: 3.88
+Games: 116, Wins: 48, Losses: 18, Draws: 50, Points: 73.0 (62.93 %)
+Ptnml(0-2): [2, 6, 19, 22, 9], WL/DD Ratio: 0.73
+--------------------------------------------------
+Started game 126 of 200 (mix0.0 vs offline)
+Finished game 121 (offline vs mix0.0): 1-0 {White mates}
+Started game 127 of 200 (offline vs mix0.0)
+Finished game 116 (mix0.0 vs offline): 1-0 {White mates}
+Started game 128 of 200 (mix0.0 vs offline)
+Finished game 115 (offline vs mix0.0): 0-1 {Black mates}
+Started game 129 of 200 (offline vs mix0.0)
+Finished game 123 (offline vs mix0.0): 1-0 {White mates}
+Started game 130 of 200 (mix0.0 vs offline)
+Finished game 122 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 131 of 200 (offline vs mix0.0)
+Finished game 124 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 132 of 200 (mix0.0 vs offline)
+Finished game 114 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 133 of 200 (offline vs mix0.0)
+Finished game 127 (offline vs mix0.0): 1-0 {White mates}
+Started game 134 of 200 (mix0.0 vs offline)
+Finished game 131 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 135 of 200 (offline vs mix0.0)
+Finished game 125 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (mix0.0 vs offline)
+Finished game 132 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (offline vs mix0.0)
+Finished game 126 (mix0.0 vs offline): 1-0 {White mates}
+Started game 138 of 200 (mix0.0 vs offline)
+Finished game 129 (offline vs mix0.0): 1-0 {White mates}
+Started game 139 of 200 (offline vs mix0.0)
+Finished game 133 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (mix0.0 vs offline)
+Finished game 130 (mix0.0 vs offline): 1-0 {White mates}
+Started game 141 of 200 (offline vs mix0.0)
+Finished game 139 (offline vs mix0.0): 1-0 {White mates}
+Started game 142 of 200 (mix0.0 vs offline)
+Finished game 134 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 143 of 200 (offline vs mix0.0)
+Finished game 140 (mix0.0 vs offline): 0-1 {Black mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 87.36 +/- 45.82, nElo: 117.76 +/- 58.83
+LOS: 100.00 %, DrawRatio: 32.84 %, PairsRatio: 3.50
+Games: 134, Wins: 56, Losses: 23, Draws: 55, Points: 83.5 (62.31 %)
+Ptnml(0-2): [3, 7, 22, 24, 11], WL/DD Ratio: 0.83
+--------------------------------------------------
+Started game 144 of 200 (mix0.0 vs offline)
+Finished game 137 (offline vs mix0.0): 1-0 {White mates}
+Started game 145 of 200 (offline vs mix0.0)
+Finished game 136 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 146 of 200 (mix0.0 vs offline)
+Finished game 135 (offline vs mix0.0): 1-0 {White mates}
+Started game 147 of 200 (offline vs mix0.0)
+Finished game 144 (mix0.0 vs offline): 1-0 {White mates}
+Started game 148 of 200 (mix0.0 vs offline)
+Finished game 138 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 149 of 200 (offline vs mix0.0)
+Finished game 142 (mix0.0 vs offline): 1-0 {White mates}
+Started game 150 of 200 (mix0.0 vs offline)
+Finished game 128 (mix0.0 vs offline): 1/2-1/2 {Draw by fifty moves rule}
+Started game 151 of 200 (offline vs mix0.0)
+Finished game 145 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 152 of 200 (mix0.0 vs offline)
+Finished game 141 (offline vs mix0.0): 1-0 {White mates}
+Started game 153 of 200 (offline vs mix0.0)
+Finished game 147 (offline vs mix0.0): 0-1 {Black mates}
+Started game 154 of 200 (mix0.0 vs offline)
+Finished game 146 (mix0.0 vs offline): 1-0 {White mates}
+Started game 155 of 200 (offline vs mix0.0)
+Finished game 148 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 156 of 200 (mix0.0 vs offline)
+Finished game 152 (mix0.0 vs offline): 1-0 {White mates}
+Started game 157 of 200 (offline vs mix0.0)
+Finished game 143 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (mix0.0 vs offline)
+Finished game 154 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 159 of 200 (offline vs mix0.0)
+Finished game 151 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 160 of 200 (mix0.0 vs offline)
+Finished game 149 (offline vs mix0.0): 1/2-1/2 {Draw by stalemate}
+Started game 161 of 200 (offline vs mix0.0)
+Finished game 158 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (mix0.0 vs offline)
+Finished game 150 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 163 of 200 (offline vs mix0.0)
+Finished game 153 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 164 of 200 (mix0.0 vs offline)
+Finished game 160 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 165 of 200 (offline vs mix0.0)
+Finished game 159 (offline vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 84.00 +/- 41.98, nElo: 114.04 +/- 54.52
+LOS: 100.00 %, DrawRatio: 30.77 %, PairsRatio: 3.15
+Games: 156, Wins: 65, Losses: 28, Draws: 63, Points: 96.5 (61.86 %)
+Ptnml(0-2): [3, 10, 24, 29, 12], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 166 of 200 (mix0.0 vs offline)
+Finished game 157 (offline vs mix0.0): 1-0 {White mates}
+Started game 167 of 200 (offline vs mix0.0)
+Finished game 162 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 168 of 200 (mix0.0 vs offline)
+Finished game 167 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 169 of 200 (offline vs mix0.0)
+Finished game 155 (offline vs mix0.0): 1-0 {White mates}
+Started game 170 of 200 (mix0.0 vs offline)
+Finished game 156 (mix0.0 vs offline): 1-0 {White mates}
+Started game 171 of 200 (offline vs mix0.0)
+Finished game 161 (offline vs mix0.0): 1-0 {White mates}
+Started game 172 of 200 (mix0.0 vs offline)
+Finished game 168 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (offline vs mix0.0)
+Finished game 164 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 174 of 200 (mix0.0 vs offline)
+Finished game 163 (offline vs mix0.0): 1-0 {White mates}
+Started game 175 of 200 (offline vs mix0.0)
+Finished game 166 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 176 of 200 (mix0.0 vs offline)
+Finished game 169 (offline vs mix0.0): 1-0 {White mates}
+Started game 177 of 200 (offline vs mix0.0)
+Finished game 172 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 178 of 200 (mix0.0 vs offline)
+Finished game 176 (mix0.0 vs offline): 1-0 {White mates}
+Started game 179 of 200 (offline vs mix0.0)
+Finished game 171 (offline vs mix0.0): 0-1 {Black mates}
+Started game 180 of 200 (mix0.0 vs offline)
+Finished game 165 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 181 of 200 (offline vs mix0.0)
+Finished game 170 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 182 of 200 (mix0.0 vs offline)
+Finished game 174 (mix0.0 vs offline): 1-0 {White mates}
+Started game 183 of 200 (offline vs mix0.0)
+Finished game 173 (offline vs mix0.0): 1-0 {White mates}
+Started game 184 of 200 (mix0.0 vs offline)
+Finished game 179 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 185 of 200 (offline vs mix0.0)
+Finished game 177 (offline vs mix0.0): 1-0 {White mates}
+Started game 186 of 200 (mix0.0 vs offline)
+Finished game 178 (mix0.0 vs offline): 1-0 {White mates}
+Started game 187 of 200 (offline vs mix0.0)
+Finished game 181 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (mix0.0 vs offline)
+Finished game 180 (mix0.0 vs offline): 0-1 {Black mates}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 89.78 +/- 38.58, nElo: 124.75 +/- 51.04
+LOS: 100.00 %, DrawRatio: 32.58 %, PairsRatio: 3.62
+Games: 178, Wins: 77, Losses: 32, Draws: 69, Points: 111.5 (62.64 %)
+Ptnml(0-2): [3, 10, 29, 33, 14], WL/DD Ratio: 1.23
+--------------------------------------------------
+Started game 189 of 200 (offline vs mix0.0)
+Finished game 182 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 190 of 200 (mix0.0 vs offline)
+Finished game 187 (offline vs mix0.0): 0-1 {Black mates}
+Started game 191 of 200 (offline vs mix0.0)
+Finished game 183 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 192 of 200 (mix0.0 vs offline)
+Finished game 175 (offline vs mix0.0): 0-1 {Black mates}
+Started game 193 of 200 (offline vs mix0.0)
+Finished game 185 (offline vs mix0.0): 1-0 {White mates}
+Started game 194 of 200 (mix0.0 vs offline)
+Finished game 188 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 195 of 200 (offline vs mix0.0)
+Finished game 184 (mix0.0 vs offline): 1-0 {White mates}
+Started game 196 of 200 (mix0.0 vs offline)
+Finished game 186 (mix0.0 vs offline): 0-1 {Black mates}
+Started game 197 of 200 (offline vs mix0.0)
+Finished game 189 (offline vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (mix0.0 vs offline)
+Finished game 191 (offline vs mix0.0): 0-1 {Black mates}
+Started game 199 of 200 (offline vs mix0.0)
+Finished game 192 (mix0.0 vs offline): 1-0 {White mates}
+Started game 200 of 200 (mix0.0 vs offline)
+Finished game 194 (mix0.0 vs offline): 0-1 {Black mates}
+Finished game 193 (offline vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 199 (offline vs mix0.0): 1-0 {White mates}
+Finished game 195 (offline vs mix0.0): 1-0 {White mates}
+Finished game 200 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 78.31 +/- 38.53, nElo: 103.24 +/- 48.89
+LOS: 100.00 %, DrawRatio: 30.93 %, PairsRatio: 2.94
+Games: 194, Wins: 81, Losses: 38, Draws: 75, Points: 118.5 (61.08 %)
+Ptnml(0-2): [5, 12, 30, 35, 15], WL/DD Ratio: 1.14
+--------------------------------------------------
+Finished game 196 (mix0.0 vs offline): 0-1 {Black mates}
+Finished game 198 (mix0.0 vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 197 (offline vs mix0.0): 1-0 {White mates}
+Finished game 190 (mix0.0 vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of offline vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 81.37 +/- 38.02, nElo: 107.34 +/- 48.15
+LOS: 100.00 %, DrawRatio: 31.00 %, PairsRatio: 3.06
+Games: 200, Wins: 84, Losses: 38, Draws: 78, Points: 123.0 (61.50 %)
+Ptnml(0-2): [5, 12, 31, 36, 16], WL/DD Ratio: 1.07
+--------------------------------------------------
+Finished match
+Total Time: 02:42:17 (hours:minutes:seconds)
+

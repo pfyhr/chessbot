@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (self50-r2 vs mix0.0)
+Started game 2 of 200 (mix0.0 vs self50-r2)
+Started game 4 of 200 (mix0.0 vs self50-r2)
+Started game 6 of 200 (mix0.0 vs self50-r2)
+Started game 3 of 200 (self50-r2 vs mix0.0)
+Started game 7 of 200 (self50-r2 vs mix0.0)
+Started game 9 of 200 (self50-r2 vs mix0.0)
+Started game 5 of 200 (self50-r2 vs mix0.0)
+Started game 8 of 200 (mix0.0 vs self50-r2)
+Finished game 5 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 10 of 200 (mix0.0 vs self50-r2)
+Finished game 8 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 11 of 200 (self50-r2 vs mix0.0)
+Finished game 6 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 200 (mix0.0 vs self50-r2)
+Finished game 2 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 200 (self50-r2 vs mix0.0)
+Finished game 9 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 14 of 200 (mix0.0 vs self50-r2)
+Finished game 11 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (self50-r2 vs mix0.0)
+Finished game 7 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 16 of 200 (mix0.0 vs self50-r2)
+Finished game 10 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 17 of 200 (self50-r2 vs mix0.0)
+Finished game 4 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 18 of 200 (mix0.0 vs self50-r2)
+Finished game 3 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 19 of 200 (self50-r2 vs mix0.0)
+Finished game 1 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 20 of 200 (mix0.0 vs self50-r2)
+Finished game 12 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 21 of 200 (self50-r2 vs mix0.0)
+Finished game 13 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 22 of 200 (mix0.0 vs self50-r2)
+Finished game 14 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 23 of 200 (self50-r2 vs mix0.0)
+Finished game 19 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 24 of 200 (mix0.0 vs self50-r2)
+Finished game 22 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 25 of 200 (self50-r2 vs mix0.0)
+Finished game 16 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 26 of 200 (mix0.0 vs self50-r2)
+Finished game 18 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 27 of 200 (self50-r2 vs mix0.0)
+Finished game 17 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 28 of 200 (mix0.0 vs self50-r2)
+Finished game 15 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 29 of 200 (self50-r2 vs mix0.0)
+Finished game 26 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (mix0.0 vs self50-r2)
+Finished game 23 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 200 (self50-r2 vs mix0.0)
+Finished game 25 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 32 of 200 (mix0.0 vs self50-r2)
+Finished game 21 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 200 (self50-r2 vs mix0.0)
+Finished game 20 (mix0.0 vs self50-r2): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 29.02 +/- 109.16, nElo: 38.37 +/- 139.00
+LOS: 70.57 %, DrawRatio: 33.33 %, PairsRatio: 1.67
+Games: 24, Wins: 8, Losses: 6, Draws: 10, Points: 13.0 (54.17 %)
+Ptnml(0-2): [1, 2, 4, 4, 1], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 34 of 200 (mix0.0 vs self50-r2)
+Finished game 24 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 35 of 200 (self50-r2 vs mix0.0)
+Finished game 27 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 36 of 200 (mix0.0 vs self50-r2)
+Finished game 28 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 37 of 200 (self50-r2 vs mix0.0)
+Finished game 30 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 38 of 200 (mix0.0 vs self50-r2)
+Finished game 33 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 39 of 200 (self50-r2 vs mix0.0)
+Finished game 35 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 200 (mix0.0 vs self50-r2)
+Finished game 32 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 41 of 200 (self50-r2 vs mix0.0)
+Finished game 29 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 42 of 200 (mix0.0 vs self50-r2)
+Finished game 34 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 200 (self50-r2 vs mix0.0)
+Finished game 41 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (mix0.0 vs self50-r2)
+Finished game 31 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 45 of 200 (self50-r2 vs mix0.0)
+Finished game 37 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 46 of 200 (mix0.0 vs self50-r2)
+Finished game 38 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 47 of 200 (self50-r2 vs mix0.0)
+Finished game 39 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 48 of 200 (mix0.0 vs self50-r2)
+Finished game 45 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 200 (self50-r2 vs mix0.0)
+Finished game 43 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 50 of 200 (mix0.0 vs self50-r2)
+Finished game 40 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 36.71 +/- 76.30, nElo: 54.43 +/- 110.47
+LOS: 83.29 %, DrawRatio: 36.84 %, PairsRatio: 2.00
+Games: 38, Wins: 13, Losses: 9, Draws: 16, Points: 21.0 (55.26 %)
+Ptnml(0-2): [1, 3, 7, 7, 1], WL/DD Ratio: 1.33
+--------------------------------------------------
+Started game 51 of 200 (self50-r2 vs mix0.0)
+Finished game 36 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 52 of 200 (mix0.0 vs self50-r2)
+Finished game 47 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 53 of 200 (self50-r2 vs mix0.0)
+Finished game 44 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 54 of 200 (mix0.0 vs self50-r2)
+Finished game 46 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by stalemate}
+Started game 55 of 200 (self50-r2 vs mix0.0)
+Finished game 48 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by stalemate}
+Started game 56 of 200 (mix0.0 vs self50-r2)
+Finished game 50 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 57 of 200 (self50-r2 vs mix0.0)
+Finished game 49 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 58 of 200 (mix0.0 vs self50-r2)
+Finished game 42 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 59 of 200 (self50-r2 vs mix0.0)
+Finished game 51 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 200 (mix0.0 vs self50-r2)
+Finished game 56 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 61 of 200 (self50-r2 vs mix0.0)
+Finished game 52 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (mix0.0 vs self50-r2)
+Finished game 60 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 63 of 200 (self50-r2 vs mix0.0)
+Finished game 53 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 200 (mix0.0 vs self50-r2)
+Finished game 58 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 65 of 200 (self50-r2 vs mix0.0)
+Finished game 55 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 66 of 200 (mix0.0 vs self50-r2)
+Finished game 54 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 67 of 200 (self50-r2 vs mix0.0)
+Finished game 59 (self50-r2 vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 54.35 +/- 59.82, nElo: 83.45 +/- 89.41
+LOS: 96.63 %, DrawRatio: 37.93 %, PairsRatio: 2.60
+Games: 58, Wins: 20, Losses: 11, Draws: 27, Points: 33.5 (57.76 %)
+Ptnml(0-2): [1, 4, 11, 11, 2], WL/DD Ratio: 0.83
+--------------------------------------------------
+Started game 68 of 200 (mix0.0 vs self50-r2)
+Finished game 57 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 69 of 200 (self50-r2 vs mix0.0)
+Finished game 61 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 70 of 200 (mix0.0 vs self50-r2)
+Finished game 67 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 71 of 200 (self50-r2 vs mix0.0)
+Finished game 66 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 72 of 200 (mix0.0 vs self50-r2)
+Finished game 65 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 73 of 200 (self50-r2 vs mix0.0)
+Finished game 64 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 74 of 200 (mix0.0 vs self50-r2)
+Finished game 70 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 75 of 200 (self50-r2 vs mix0.0)
+Finished game 62 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by stalemate}
+Started game 76 of 200 (mix0.0 vs self50-r2)
+Finished game 71 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 77 of 200 (self50-r2 vs mix0.0)
+Finished game 73 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 200 (mix0.0 vs self50-r2)
+Finished game 68 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 79 of 200 (self50-r2 vs mix0.0)
+Finished game 72 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (mix0.0 vs self50-r2)
+Finished game 69 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 81 of 200 (self50-r2 vs mix0.0)
+Finished game 76 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 82 of 200 (mix0.0 vs self50-r2)
+Finished game 75 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 83 of 200 (self50-r2 vs mix0.0)
+Finished game 63 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 84 of 200 (mix0.0 vs self50-r2)
+Finished game 77 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 200 (self50-r2 vs mix0.0)
+Finished game 78 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 86 of 200 (mix0.0 vs self50-r2)
+Finished game 74 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 87 of 200 (self50-r2 vs mix0.0)
+Finished game 79 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 88 of 200 (mix0.0 vs self50-r2)
+Finished game 80 (mix0.0 vs self50-r2): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 39.25 +/- 52.84, nElo: 57.49 +/- 76.13
+LOS: 93.06 %, DrawRatio: 32.50 %, PairsRatio: 2.00
+Games: 80, Wins: 27, Losses: 18, Draws: 35, Points: 44.5 (55.62 %)
+Ptnml(0-2): [2, 7, 13, 16, 2], WL/DD Ratio: 1.17
+--------------------------------------------------
+Started game 89 of 200 (self50-r2 vs mix0.0)
+Finished game 83 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 200 (mix0.0 vs self50-r2)
+Finished game 81 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 91 of 200 (self50-r2 vs mix0.0)
+Finished game 84 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 92 of 200 (mix0.0 vs self50-r2)
+Finished game 85 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 93 of 200 (self50-r2 vs mix0.0)
+Finished game 82 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 94 of 200 (mix0.0 vs self50-r2)
+Finished game 86 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 95 of 200 (self50-r2 vs mix0.0)
+Finished game 89 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 96 of 200 (mix0.0 vs self50-r2)
+Finished game 88 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 97 of 200 (self50-r2 vs mix0.0)
+Finished game 87 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 98 of 200 (mix0.0 vs self50-r2)
+Finished game 90 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 99 of 200 (self50-r2 vs mix0.0)
+Finished game 92 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 100 of 200 (mix0.0 vs self50-r2)
+Finished game 99 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 101 of 200 (self50-r2 vs mix0.0)
+Finished game 94 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 102 of 200 (mix0.0 vs self50-r2)
+Finished game 96 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 103 of 200 (self50-r2 vs mix0.0)
+Finished game 95 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (mix0.0 vs self50-r2)
+Finished game 97 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 105 of 200 (self50-r2 vs mix0.0)
+Finished game 93 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 106 of 200 (mix0.0 vs self50-r2)
+Finished game 100 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 7.24 +/- 51.51, nElo: 9.84 +/- 69.50
+LOS: 60.93 %, DrawRatio: 29.17 %, PairsRatio: 1.27
+Games: 96, Wins: 28, Losses: 26, Draws: 42, Points: 49.0 (51.04 %)
+Ptnml(0-2): [4, 11, 14, 17, 2], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 107 of 200 (self50-r2 vs mix0.0)
+Finished game 101 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 108 of 200 (mix0.0 vs self50-r2)
+Finished game 91 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 109 of 200 (self50-r2 vs mix0.0)
+Finished game 102 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 110 of 200 (mix0.0 vs self50-r2)
+Finished game 103 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 111 of 200 (self50-r2 vs mix0.0)
+Finished game 108 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 200 (mix0.0 vs self50-r2)
+Finished game 98 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 113 of 200 (self50-r2 vs mix0.0)
+Finished game 105 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 114 of 200 (mix0.0 vs self50-r2)
+Finished game 104 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 115 of 200 (self50-r2 vs mix0.0)
+Finished game 106 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (mix0.0 vs self50-r2)
+Finished game 110 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (self50-r2 vs mix0.0)
+Finished game 111 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 118 of 200 (mix0.0 vs self50-r2)
+Finished game 107 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 119 of 200 (self50-r2 vs mix0.0)
+Finished game 112 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 120 of 200 (mix0.0 vs self50-r2)
+Finished game 109 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 121 of 200 (self50-r2 vs mix0.0)
+Finished game 113 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 122 of 200 (mix0.0 vs self50-r2)
+Finished game 115 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (self50-r2 vs mix0.0)
+Finished game 114 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by stalemate}
+Started game 124 of 200 (mix0.0 vs self50-r2)
+Finished game 116 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 125 of 200 (self50-r2 vs mix0.0)
+Finished game 118 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 126 of 200 (mix0.0 vs self50-r2)
+Finished game 117 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 127 of 200 (self50-r2 vs mix0.0)
+Finished game 122 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 128 of 200 (mix0.0 vs self50-r2)
+Finished game 124 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 129 of 200 (self50-r2 vs mix0.0)
+Finished game 123 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 130 of 200 (mix0.0 vs self50-r2)
+Finished game 120 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 131 of 200 (self50-r2 vs mix0.0)
+Finished game 119 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 2.85 +/- 45.95, nElo: 3.84 +/- 61.65
+LOS: 54.86 %, DrawRatio: 29.51 %, PairsRatio: 1.15
+Games: 122, Wins: 35, Losses: 34, Draws: 53, Points: 61.5 (50.41 %)
+Ptnml(0-2): [5, 15, 18, 20, 3], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 132 of 200 (mix0.0 vs self50-r2)
+Finished game 127 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 133 of 200 (self50-r2 vs mix0.0)
+Finished game 121 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 134 of 200 (mix0.0 vs self50-r2)
+Finished game 129 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 135 of 200 (self50-r2 vs mix0.0)
+Finished game 125 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 136 of 200 (mix0.0 vs self50-r2)
+Finished game 132 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (self50-r2 vs mix0.0)
+Finished game 131 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 138 of 200 (mix0.0 vs self50-r2)
+Finished game 130 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 139 of 200 (self50-r2 vs mix0.0)
+Finished game 128 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 140 of 200 (mix0.0 vs self50-r2)
+Finished game 126 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 141 of 200 (self50-r2 vs mix0.0)
+Finished game 136 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 142 of 200 (mix0.0 vs self50-r2)
+Finished game 133 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 143 of 200 (self50-r2 vs mix0.0)
+Finished game 138 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 144 of 200 (mix0.0 vs self50-r2)
+Finished game 137 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by stalemate}
+Started game 145 of 200 (self50-r2 vs mix0.0)
+Finished game 134 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 146 of 200 (mix0.0 vs self50-r2)
+Finished game 139 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 147 of 200 (self50-r2 vs mix0.0)
+Finished game 135 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 148 of 200 (mix0.0 vs self50-r2)
+Finished game 140 (mix0.0 vs self50-r2): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 12.41 +/- 41.71, nElo: 17.23 +/- 57.55
+LOS: 72.13 %, DrawRatio: 34.29 %, PairsRatio: 1.30
+Games: 140, Wins: 42, Losses: 37, Draws: 61, Points: 72.5 (51.79 %)
+Ptnml(0-2): [5, 15, 24, 22, 4], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 149 of 200 (self50-r2 vs mix0.0)
+Finished game 144 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 150 of 200 (mix0.0 vs self50-r2)
+Finished game 146 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 151 of 200 (self50-r2 vs mix0.0)
+Finished game 145 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 152 of 200 (mix0.0 vs self50-r2)
+Finished game 141 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 153 of 200 (self50-r2 vs mix0.0)
+Finished game 147 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 154 of 200 (mix0.0 vs self50-r2)
+Finished game 143 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 155 of 200 (self50-r2 vs mix0.0)
+Finished game 148 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 156 of 200 (mix0.0 vs self50-r2)
+Finished game 142 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 157 of 200 (self50-r2 vs mix0.0)
+Finished game 150 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (mix0.0 vs self50-r2)
+Finished game 149 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 159 of 200 (self50-r2 vs mix0.0)
+Finished game 152 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 160 of 200 (mix0.0 vs self50-r2)
+Finished game 155 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 161 of 200 (self50-r2 vs mix0.0)
+Finished game 153 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 162 of 200 (mix0.0 vs self50-r2)
+Finished game 154 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 163 of 200 (self50-r2 vs mix0.0)
+Finished game 157 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 164 of 200 (mix0.0 vs self50-r2)
+Finished game 162 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 165 of 200 (self50-r2 vs mix0.0)
+Finished game 158 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 166 of 200 (mix0.0 vs self50-r2)
+Finished game 159 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 167 of 200 (self50-r2 vs mix0.0)
+Finished game 151 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 168 of 200 (mix0.0 vs self50-r2)
+Finished game 160 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 19.81 +/- 38.83, nElo: 27.82 +/- 54.17
+LOS: 84.29 %, DrawRatio: 35.44 %, PairsRatio: 1.43
+Games: 158, Wins: 50, Losses: 41, Draws: 67, Points: 83.5 (52.85 %)
+Ptnml(0-2): [5, 16, 28, 25, 5], WL/DD Ratio: 1.15
+--------------------------------------------------
+Started game 169 of 200 (self50-r2 vs mix0.0)
+Finished game 156 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 170 of 200 (mix0.0 vs self50-r2)
+Finished game 163 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 171 of 200 (self50-r2 vs mix0.0)
+Finished game 167 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 172 of 200 (mix0.0 vs self50-r2)
+Finished game 161 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 173 of 200 (self50-r2 vs mix0.0)
+Finished game 164 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 174 of 200 (mix0.0 vs self50-r2)
+Finished game 168 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 175 of 200 (self50-r2 vs mix0.0)
+Finished game 170 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 176 of 200 (mix0.0 vs self50-r2)
+Finished game 171 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 177 of 200 (self50-r2 vs mix0.0)
+Finished game 169 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 178 of 200 (mix0.0 vs self50-r2)
+Finished game 172 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 179 of 200 (self50-r2 vs mix0.0)
+Finished game 166 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 180 of 200 (mix0.0 vs self50-r2)
+Finished game 173 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 181 of 200 (self50-r2 vs mix0.0)
+Finished game 174 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 182 of 200 (mix0.0 vs self50-r2)
+Finished game 178 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 183 of 200 (self50-r2 vs mix0.0)
+Finished game 165 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by fifty moves rule}
+Started game 184 of 200 (mix0.0 vs self50-r2)
+Finished game 175 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 185 of 200 (self50-r2 vs mix0.0)
+Finished game 180 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 186 of 200 (mix0.0 vs self50-r2)
+Finished game 179 (self50-r2 vs mix0.0): 1-0 {White mates}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 21.74 +/- 36.50, nElo: 30.77 +/- 51.33
+LOS: 88.00 %, DrawRatio: 36.36 %, PairsRatio: 1.55
+Games: 176, Wins: 57, Losses: 46, Draws: 73, Points: 93.5 (53.12 %)
+Ptnml(0-2): [6, 16, 32, 29, 5], WL/DD Ratio: 1.29
+--------------------------------------------------
+Started game 187 of 200 (self50-r2 vs mix0.0)
+Finished game 177 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (mix0.0 vs self50-r2)
+Finished game 181 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 189 of 200 (self50-r2 vs mix0.0)
+Finished game 176 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 190 of 200 (mix0.0 vs self50-r2)
+Finished game 183 (self50-r2 vs mix0.0): 1-0 {White mates}
+Started game 191 of 200 (self50-r2 vs mix0.0)
+Finished game 182 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 192 of 200 (mix0.0 vs self50-r2)
+Finished game 184 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (self50-r2 vs mix0.0)
+Finished game 191 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 194 of 200 (mix0.0 vs self50-r2)
+Finished game 185 (self50-r2 vs mix0.0): 0-1 {Black mates}
+Started game 195 of 200 (self50-r2 vs mix0.0)
+Finished game 190 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 196 of 200 (mix0.0 vs self50-r2)
+Finished game 187 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Started game 197 of 200 (self50-r2 vs mix0.0)
+Finished game 186 (mix0.0 vs self50-r2): 0-1 {Black mates}
+Started game 198 of 200 (mix0.0 vs self50-r2)
+Finished game 192 (mix0.0 vs self50-r2): 1-0 {White mates}
+Started game 199 of 200 (self50-r2 vs mix0.0)
+Finished game 188 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 200 of 200 (mix0.0 vs self50-r2)
+Finished game 189 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 194 (mix0.0 vs self50-r2): 1-0 {White mates}
+Finished game 198 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 196 (mix0.0 vs self50-r2): 1-0 {White mates}
+Finished game 195 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 197 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 193 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 199 (self50-r2 vs mix0.0): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 200 (mix0.0 vs self50-r2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of self50-r2 vs mix0.0 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 13.90 +/- 33.76, nElo: 19.92 +/- 48.15
+LOS: 79.13 %, DrawRatio: 38.00 %, PairsRatio: 1.38
+Games: 200, Wins: 60, Losses: 52, Draws: 88, Points: 104.0 (52.00 %)
+Ptnml(0-2): [7, 19, 38, 31, 5], WL/DD Ratio: 1.00
+--------------------------------------------------
+Finished match
+Total Time: 01:16:32 (hours:minutes:seconds)
+
