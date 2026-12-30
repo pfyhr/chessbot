@@ -164,8 +164,26 @@ The teacher's arm scored +60 ± 39 over 200 games. So a bit over half the fall i
 error has bought between nothing and 40 Elo. `2026-12-29-move-loss.md` prices the moves
 of the three nets on 8,000 positions and finds the same: at 800 nodes the teacher's arm
 loses a tenth less than the control, the own-search arm about half of that with zero
-still inside its interval. The second round was stopped when the matches looked level
-and is queued again behind the controls.
+still inside its interval. The second round follows.
+
+**A second round lowers the value error again and does not show in play.** The
+first-round net labelled new lines (3,000 games from each of the 88 shards, another
+seed, 1,306,397 lines) with its own 50-node search, and training went on from it for
+another 12,000 steps (`jupiter/j2.sh`):
+
+| | game position | 2nd-5th choice | one random move | two |
+|---|---:|---:|---:|---:|
+| control | 0.075 | 0.214 | 0.304 | 0.309 |
+| own search, round one | 0.075 | 0.190 | 0.205 | 0.220 |
+| own search, round two | 0.075 | 0.178 | 0.163 | 0.183 |
+| lines labelled by Lc0's 15x192 net | 0.075 | 0.159 | 0.126 | 0.170 |
+
+At 800 nodes on jupiter, 200 games each: round two against round one 58 wins, 88 draws,
+54 losses, **+7 ± 32**; round two against the control 60, 88, 52, **+14 ± 34** (round
+one against the control: +15 ± 27 over 400). Two thirds of the teacher arm's fall in
+value error, and no more Elo than round one. The value error off the line is not what
+the teacher arm's +70 was made of; `2026-12-29-move-loss.md` finds half of that gain in
+the teacher's policy labels.
 
 What is running to tell the two arms apart (`2026-12-29-off-the-line-arms/jupiter/`):
 the teacher's labels on the game line instead of off it, the teacher's policy alone
@@ -224,8 +242,13 @@ net's output (warm-A2) as the target for the other:
 wins, 75 draws, 60 losses, **+9 ± 35**. Its move loss said −0.16; the match cannot tell
 that from zero or from half the off-line arm's gain.
 
-Still to come: the long arm against the short one in a match, and the second own-search
-round.
+### The long arm in play
+
+`t40-long` against the short off-line arm at 800 nodes, 200 games on jupiter (seed
+7303): 59 wins, 103 draws, 38 losses, **+37 ± 31**. By the value error the two were the
+same (0.123 against 0.126) and by move loss the long arm was 0.06 ahead, well inside
+the interval. The match puts zero just outside its own: more of the teacher probably
+does add something, and the value test does not see it.
 
 ## Reading
 

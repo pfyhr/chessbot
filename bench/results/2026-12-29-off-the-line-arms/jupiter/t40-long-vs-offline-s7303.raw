@@ -1,0 +1,481 @@
+Indexing opening suite...
+Started game 1 of 200 (t40-long vs offline)
+Started game 6 of 200 (offline vs t40-long)
+Started game 8 of 200 (offline vs t40-long)
+Started game 2 of 200 (offline vs t40-long)
+Started game 5 of 200 (t40-long vs offline)
+Started game 4 of 200 (offline vs t40-long)
+Started game 3 of 200 (t40-long vs offline)
+Started game 7 of 200 (t40-long vs offline)
+Started game 9 of 200 (t40-long vs offline)
+Finished game 4 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 200 (offline vs t40-long)
+Finished game 7 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 200 (t40-long vs offline)
+Finished game 10 (offline vs t40-long): 0-1 {Black mates}
+Started game 12 of 200 (offline vs t40-long)
+Finished game 8 (offline vs t40-long): 0-1 {Black mates}
+Started game 13 of 200 (t40-long vs offline)
+Finished game 3 (t40-long vs offline): 1-0 {White mates}
+Started game 14 of 200 (offline vs t40-long)
+Finished game 9 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (t40-long vs offline)
+Finished game 6 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (offline vs t40-long)
+Finished game 11 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 200 (t40-long vs offline)
+Finished game 2 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 18 of 200 (offline vs t40-long)
+Finished game 1 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (t40-long vs offline)
+Finished game 14 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (offline vs t40-long)
+Finished game 5 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 21 of 200 (t40-long vs offline)
+Finished game 12 (offline vs t40-long): 1-0 {White mates}
+Started game 22 of 200 (offline vs t40-long)
+Finished game 13 (t40-long vs offline): 0-1 {Black mates}
+Started game 23 of 200 (t40-long vs offline)
+Finished game 17 (t40-long vs offline): 0-1 {Black mates}
+Started game 24 of 200 (offline vs t40-long)
+Finished game 19 (t40-long vs offline): 1-0 {White mates}
+Started game 25 of 200 (t40-long vs offline)
+Finished game 18 (offline vs t40-long): 0-1 {Black mates}
+Started game 26 of 200 (offline vs t40-long)
+Finished game 21 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 200 (t40-long vs offline)
+Finished game 15 (t40-long vs offline): 0-1 {Black mates}
+Started game 28 of 200 (offline vs t40-long)
+Finished game 24 (offline vs t40-long): 0-1 {Black mates}
+Started game 29 of 200 (t40-long vs offline)
+Finished game 23 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (offline vs t40-long)
+Finished game 22 (offline vs t40-long): 0-1 {Black mates}
+Started game 31 of 200 (t40-long vs offline)
+Finished game 20 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 63.88 +/- 83.64, nElo: 115.81 +/- 145.18
+LOS: 94.10 %, DrawRatio: 27.27 %, PairsRatio: 3.00
+Games: 22, Wins: 7, Losses: 3, Draws: 12, Points: 13.0 (59.09 %)
+Ptnml(0-2): [0, 2, 3, 6, 0], WL/DD Ratio: 0.50
+--------------------------------------------------
+Started game 32 of 200 (offline vs t40-long)
+Finished game 28 (offline vs t40-long): 0-1 {Black mates}
+Started game 33 of 200 (t40-long vs offline)
+Finished game 25 (t40-long vs offline): 1-0 {White mates}
+Started game 34 of 200 (offline vs t40-long)
+Finished game 31 (t40-long vs offline): 1-0 {White mates}
+Started game 35 of 200 (t40-long vs offline)
+Finished game 26 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 36 of 200 (offline vs t40-long)
+Finished game 27 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 37 of 200 (t40-long vs offline)
+Finished game 33 (t40-long vs offline): 1-0 {White mates}
+Started game 38 of 200 (offline vs t40-long)
+Finished game 30 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 39 of 200 (t40-long vs offline)
+Finished game 29 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 200 (offline vs t40-long)
+Finished game 36 (offline vs t40-long): 0-1 {Black mates}
+Started game 41 of 200 (t40-long vs offline)
+Finished game 35 (t40-long vs offline): 0-1 {Black mates}
+Started game 42 of 200 (offline vs t40-long)
+Finished game 32 (offline vs t40-long): 0-1 {Black mates}
+Started game 43 of 200 (t40-long vs offline)
+Finished game 34 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 44 of 200 (offline vs t40-long)
+Finished game 37 (t40-long vs offline): 0-1 {Black mates}
+Started game 45 of 200 (t40-long vs offline)
+Finished game 42 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 200 (offline vs t40-long)
+Finished game 38 (offline vs t40-long): 0-1 {Black mates}
+Started game 47 of 200 (t40-long vs offline)
+Finished game 16 (offline vs t40-long): 1/2-1/2 {Draw by fifty moves rule}
+Started game 48 of 200 (offline vs t40-long)
+Finished game 45 (t40-long vs offline): 1-0 {White mates}
+Started game 49 of 200 (t40-long vs offline)
+Finished game 41 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 50 of 200 (offline vs t40-long)
+Finished game 40 (offline vs t40-long): 0-1 {Black mates}
+Started game 51 of 200 (t40-long vs offline)
+Finished game 39 (t40-long vs offline): 1-0 {White mates}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 84.34 +/- 68.10, nElo: 137.34 +/- 105.07
+LOS: 99.48 %, DrawRatio: 33.33 %, PairsRatio: 3.67
+Games: 42, Wins: 16, Losses: 6, Draws: 20, Points: 26.0 (61.90 %)
+Ptnml(0-2): [0, 3, 7, 9, 2], WL/DD Ratio: 0.75
+--------------------------------------------------
+Started game 52 of 200 (offline vs t40-long)
+Finished game 44 (offline vs t40-long): 0-1 {Black mates}
+Started game 53 of 200 (t40-long vs offline)
+Finished game 43 (t40-long vs offline): 1-0 {White mates}
+Started game 54 of 200 (offline vs t40-long)
+Finished game 54 (offline vs t40-long): 0-1 {Black mates}
+Started game 55 of 200 (t40-long vs offline)
+Finished game 46 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 200 (offline vs t40-long)
+Finished game 48 (offline vs t40-long): 1-0 {White mates}
+Started game 57 of 200 (t40-long vs offline)
+Finished game 47 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 200 (offline vs t40-long)
+Finished game 52 (offline vs t40-long): 1-0 {White mates}
+Started game 59 of 200 (t40-long vs offline)
+Finished game 49 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 60 of 200 (offline vs t40-long)
+Finished game 50 (offline vs t40-long): 1-0 {White mates}
+Started game 61 of 200 (t40-long vs offline)
+Finished game 59 (t40-long vs offline): 1-0 {White mates}
+Started game 62 of 200 (offline vs t40-long)
+Finished game 53 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 200 (t40-long vs offline)
+Finished game 51 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 200 (offline vs t40-long)
+Finished game 57 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 65 of 200 (t40-long vs offline)
+Finished game 56 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (offline vs t40-long)
+Finished game 55 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 200 (t40-long vs offline)
+Finished game 60 (offline vs t40-long): 1-0 {White mates}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 66.70 +/- 61.38, nElo: 100.71 +/- 89.41
+LOS: 98.64 %, DrawRatio: 31.03 %, PairsRatio: 2.33
+Games: 58, Wins: 21, Losses: 10, Draws: 27, Points: 34.5 (59.48 %)
+Ptnml(0-2): [0, 6, 9, 11, 3], WL/DD Ratio: 0.80
+--------------------------------------------------
+Started game 68 of 200 (offline vs t40-long)
+Finished game 63 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 200 (t40-long vs offline)
+Finished game 58 (offline vs t40-long): 0-1 {Black mates}
+Started game 70 of 200 (offline vs t40-long)
+Finished game 64 (offline vs t40-long): 0-1 {Black mates}
+Started game 71 of 200 (t40-long vs offline)
+Finished game 65 (t40-long vs offline): 1-0 {White mates}
+Started game 72 of 200 (offline vs t40-long)
+Finished game 62 (offline vs t40-long): 0-1 {Black mates}
+Started game 73 of 200 (t40-long vs offline)
+Finished game 61 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 74 of 200 (offline vs t40-long)
+Finished game 67 (t40-long vs offline): 1-0 {White mates}
+Started game 75 of 200 (t40-long vs offline)
+Finished game 66 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 76 of 200 (offline vs t40-long)
+Finished game 71 (t40-long vs offline): 0-1 {Black mates}
+Started game 77 of 200 (t40-long vs offline)
+Finished game 68 (offline vs t40-long): 0-1 {Black mates}
+Started game 78 of 200 (offline vs t40-long)
+Finished game 73 (t40-long vs offline): 0-1 {Black mates}
+Started game 79 of 200 (t40-long vs offline)
+Finished game 70 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 80 of 200 (offline vs t40-long)
+Finished game 69 (t40-long vs offline): 1-0 {White mates}
+Started game 81 of 200 (t40-long vs offline)
+Finished game 72 (offline vs t40-long): 0-1 {Black mates}
+Started game 82 of 200 (offline vs t40-long)
+Finished game 76 (offline vs t40-long): 1-0 {White mates}
+Started game 83 of 200 (t40-long vs offline)
+Finished game 74 (offline vs t40-long): 0-1 {Black mates}
+Started game 84 of 200 (offline vs t40-long)
+Finished game 77 (t40-long vs offline): 1-0 {White mates}
+Started game 85 of 200 (t40-long vs offline)
+Finished game 79 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (offline vs t40-long)
+Finished game 81 (t40-long vs offline): 1-0 {White mates}
+Started game 87 of 200 (t40-long vs offline)
+Finished game 82 (offline vs t40-long): 1-0 {White mates}
+Started game 88 of 200 (offline vs t40-long)
+Finished game 75 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (t40-long vs offline)
+Finished game 78 (offline vs t40-long): 0-1 {Black mates}
+Started game 90 of 200 (offline vs t40-long)
+Finished game 83 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 200 (t40-long vs offline)
+Finished game 86 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (offline vs t40-long)
+Finished game 88 (offline vs t40-long): 1-0 {White mates}
+Started game 93 of 200 (t40-long vs offline)
+Finished game 80 (offline vs t40-long): 0-1 {Black mates}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 86.48 +/- 52.13, nElo: 131.13 +/- 75.20
+LOS: 99.97 %, DrawRatio: 29.27 %, PairsRatio: 3.14
+Games: 82, Wins: 34, Losses: 14, Draws: 34, Points: 51.0 (62.20 %)
+Ptnml(0-2): [0, 7, 12, 17, 5], WL/DD Ratio: 1.40
+--------------------------------------------------
+Started game 94 of 200 (offline vs t40-long)
+Finished game 92 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (t40-long vs offline)
+Finished game 89 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 200 (offline vs t40-long)
+Finished game 87 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 97 of 200 (t40-long vs offline)
+Finished game 90 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 98 of 200 (offline vs t40-long)
+Finished game 85 (t40-long vs offline): 0-1 {Black mates}
+Started game 99 of 200 (t40-long vs offline)
+Finished game 84 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (offline vs t40-long)
+Finished game 91 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 101 of 200 (t40-long vs offline)
+Finished game 94 (offline vs t40-long): 0-1 {Black mates}
+Started game 102 of 200 (offline vs t40-long)
+Finished game 93 (t40-long vs offline): 1-0 {White mates}
+Started game 103 of 200 (t40-long vs offline)
+Finished game 96 (offline vs t40-long): 1-0 {White mates}
+Started game 104 of 200 (offline vs t40-long)
+Finished game 95 (t40-long vs offline): 1-0 {White mates}
+Started game 105 of 200 (t40-long vs offline)
+Finished game 97 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 106 of 200 (offline vs t40-long)
+Finished game 99 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 107 of 200 (t40-long vs offline)
+Finished game 100 (offline vs t40-long): 0-1 {Black mates}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 75.62 +/- 47.53, nElo: 113.72 +/- 68.79
+LOS: 99.94 %, DrawRatio: 32.65 %, PairsRatio: 2.67
+Games: 98, Wins: 38, Losses: 17, Draws: 43, Points: 59.5 (60.71 %)
+Ptnml(0-2): [0, 9, 16, 18, 6], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 108 of 200 (offline vs t40-long)
+Finished game 103 (t40-long vs offline): 1-0 {White mates}
+Started game 109 of 200 (t40-long vs offline)
+Finished game 101 (t40-long vs offline): 1-0 {White mates}
+Started game 110 of 200 (offline vs t40-long)
+Finished game 102 (offline vs t40-long): 1-0 {White mates}
+Started game 111 of 200 (t40-long vs offline)
+Finished game 106 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 200 (offline vs t40-long)
+Finished game 98 (offline vs t40-long): 1/2-1/2 {Draw by fifty moves rule}
+Started game 113 of 200 (t40-long vs offline)
+Finished game 104 (offline vs t40-long): 1-0 {White mates}
+Started game 114 of 200 (offline vs t40-long)
+Finished game 108 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 115 of 200 (t40-long vs offline)
+Finished game 110 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (offline vs t40-long)
+Finished game 105 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (t40-long vs offline)
+Finished game 117 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 118 of 200 (offline vs t40-long)
+Finished game 107 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 119 of 200 (t40-long vs offline)
+Finished game 114 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 120 of 200 (offline vs t40-long)
+Finished game 118 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 121 of 200 (t40-long vs offline)
+Finished game 115 (t40-long vs offline): 0-1 {Black mates}
+Started game 122 of 200 (offline vs t40-long)
+Finished game 116 (offline vs t40-long): 0-1 {Black mates}
+Started game 123 of 200 (t40-long vs offline)
+Finished game 113 (t40-long vs offline): 0-1 {Black mates}
+Started game 124 of 200 (offline vs t40-long)
+Finished game 119 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 125 of 200 (t40-long vs offline)
+Finished game 112 (offline vs t40-long): 0-1 {Black mates}
+Started game 126 of 200 (offline vs t40-long)
+Finished game 111 (t40-long vs offline): 0-1 {Black mates}
+Started game 127 of 200 (t40-long vs offline)
+Finished game 109 (t40-long vs offline): 0-1 {Black mates}
+Started game 128 of 200 (offline vs t40-long)
+Finished game 124 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 129 of 200 (t40-long vs offline)
+Finished game 120 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 55.48 +/- 40.09, nElo: 87.92 +/- 62.16
+LOS: 99.72 %, DrawRatio: 41.67 %, PairsRatio: 2.18
+Games: 120, Wins: 42, Losses: 23, Draws: 55, Points: 69.5 (57.92 %)
+Ptnml(0-2): [0, 11, 25, 18, 6], WL/DD Ratio: 0.92
+--------------------------------------------------
+Started game 130 of 200 (offline vs t40-long)
+Finished game 129 (t40-long vs offline): 0-1 {Black mates}
+Started game 131 of 200 (t40-long vs offline)
+Finished game 126 (offline vs t40-long): 1-0 {White mates}
+Started game 132 of 200 (offline vs t40-long)
+Finished game 127 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 133 of 200 (t40-long vs offline)
+Finished game 125 (t40-long vs offline): 1-0 {White mates}
+Started game 134 of 200 (offline vs t40-long)
+Finished game 121 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 135 of 200 (t40-long vs offline)
+Finished game 133 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (offline vs t40-long)
+Finished game 134 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (t40-long vs offline)
+Finished game 128 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 138 of 200 (offline vs t40-long)
+Finished game 123 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 139 of 200 (t40-long vs offline)
+Finished game 131 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (offline vs t40-long)
+Finished game 122 (offline vs t40-long): 1-0 {White mates}
+Started game 141 of 200 (t40-long vs offline)
+Finished game 136 (offline vs t40-long): 1-0 {White mates}
+Started game 142 of 200 (offline vs t40-long)
+Finished game 141 (t40-long vs offline): 0-1 {Black mates}
+Started game 143 of 200 (t40-long vs offline)
+Finished game 130 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 144 of 200 (offline vs t40-long)
+Finished game 132 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 145 of 200 (t40-long vs offline)
+Finished game 138 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 146 of 200 (offline vs t40-long)
+Finished game 137 (t40-long vs offline): 1-0 {White mates}
+Started game 147 of 200 (t40-long vs offline)
+Finished game 143 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 148 of 200 (offline vs t40-long)
+Finished game 135 (t40-long vs offline): 1-0 {White mates}
+Started game 149 of 200 (t40-long vs offline)
+Finished game 140 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 150 of 200 (offline vs t40-long)
+Finished game 144 (offline vs t40-long): 1-0 {White mates}
+Started game 151 of 200 (t40-long vs offline)
+Finished game 139 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 41.79 +/- 35.52, nElo: 68.13 +/- 57.14
+LOS: 99.03 %, DrawRatio: 45.07 %, PairsRatio: 1.79
+Games: 142, Wins: 45, Losses: 28, Draws: 69, Points: 79.5 (55.99 %)
+Ptnml(0-2): [0, 14, 32, 19, 6], WL/DD Ratio: 0.78
+--------------------------------------------------
+Started game 152 of 200 (offline vs t40-long)
+Finished game 142 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 153 of 200 (t40-long vs offline)
+Finished game 151 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 154 of 200 (offline vs t40-long)
+Finished game 146 (offline vs t40-long): 1-0 {White mates}
+Started game 155 of 200 (t40-long vs offline)
+Finished game 152 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 156 of 200 (offline vs t40-long)
+Finished game 145 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 157 of 200 (t40-long vs offline)
+Finished game 149 (t40-long vs offline): 1-0 {White mates}
+Started game 158 of 200 (offline vs t40-long)
+Finished game 156 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 159 of 200 (t40-long vs offline)
+Finished game 148 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 160 of 200 (offline vs t40-long)
+Finished game 147 (t40-long vs offline): 1-0 {White mates}
+Started game 161 of 200 (t40-long vs offline)
+Finished game 150 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (offline vs t40-long)
+Finished game 161 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 163 of 200 (t40-long vs offline)
+Finished game 154 (offline vs t40-long): 0-1 {Black mates}
+Started game 164 of 200 (offline vs t40-long)
+Finished game 158 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 165 of 200 (t40-long vs offline)
+Finished game 155 (t40-long vs offline): 1-0 {White mates}
+Started game 166 of 200 (offline vs t40-long)
+Finished game 160 (offline vs t40-long): 0-1 {Black mates}
+Started game 167 of 200 (t40-long vs offline)
+Finished game 153 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 168 of 200 (offline vs t40-long)
+Finished game 159 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 44.22 +/- 33.74, nElo: 72.01 +/- 54.17
+LOS: 99.54 %, DrawRatio: 41.77 %, PairsRatio: 1.88
+Games: 158, Wins: 50, Losses: 30, Draws: 78, Points: 89.0 (56.33 %)
+Ptnml(0-2): [0, 16, 33, 24, 6], WL/DD Ratio: 0.74
+--------------------------------------------------
+Started game 169 of 200 (t40-long vs offline)
+Finished game 157 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 170 of 200 (offline vs t40-long)
+Finished game 164 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 171 of 200 (t40-long vs offline)
+Finished game 162 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 172 of 200 (offline vs t40-long)
+Finished game 165 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (t40-long vs offline)
+Finished game 171 (t40-long vs offline): 0-1 {Black mates}
+Started game 174 of 200 (offline vs t40-long)
+Finished game 168 (offline vs t40-long): 0-1 {Black mates}
+Started game 175 of 200 (t40-long vs offline)
+Finished game 167 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (offline vs t40-long)
+Finished game 163 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 177 of 200 (t40-long vs offline)
+Finished game 166 (offline vs t40-long): 1-0 {White mates}
+Started game 178 of 200 (offline vs t40-long)
+Finished game 169 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Started game 179 of 200 (t40-long vs offline)
+Finished game 177 (t40-long vs offline): 1-0 {White mates}
+Started game 180 of 200 (offline vs t40-long)
+Finished game 170 (offline vs t40-long): 1-0 {White mates}
+Started game 181 of 200 (t40-long vs offline)
+Finished game 173 (t40-long vs offline): 1-0 {White mates}
+Started game 182 of 200 (offline vs t40-long)
+Finished game 179 (t40-long vs offline): 1-0 {White mates}
+Started game 183 of 200 (t40-long vs offline)
+Finished game 172 (offline vs t40-long): 1-0 {White mates}
+Started game 184 of 200 (offline vs t40-long)
+Finished game 180 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 36.07 +/- 32.79, nElo: 57.38 +/- 51.62
+LOS: 98.53 %, DrawRatio: 41.38 %, PairsRatio: 1.68
+Games: 174, Wins: 52, Losses: 34, Draws: 88, Points: 96.0 (55.17 %)
+Ptnml(0-2): [1, 18, 36, 26, 6], WL/DD Ratio: 0.64
+--------------------------------------------------
+Started game 185 of 200 (t40-long vs offline)
+Finished game 178 (offline vs t40-long): 1/2-1/2 {Draw by stalemate}
+Started game 186 of 200 (offline vs t40-long)
+Finished game 174 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (t40-long vs offline)
+Finished game 175 (t40-long vs offline): 0-1 {Black mates}
+Started game 188 of 200 (offline vs t40-long)
+Finished game 176 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Started game 189 of 200 (t40-long vs offline)
+Finished game 181 (t40-long vs offline): 1-0 {White mates}
+Started game 190 of 200 (offline vs t40-long)
+Finished game 184 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 191 of 200 (t40-long vs offline)
+Finished game 188 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 192 of 200 (offline vs t40-long)
+Finished game 182 (offline vs t40-long): 1-0 {White mates}
+Started game 193 of 200 (t40-long vs offline)
+Finished game 189 (t40-long vs offline): 1-0 {White mates}
+Started game 194 of 200 (offline vs t40-long)
+Finished game 187 (t40-long vs offline): 1-0 {White mates}
+Started game 195 of 200 (t40-long vs offline)
+Finished game 186 (offline vs t40-long): 0-1 {Black mates}
+Started game 196 of 200 (offline vs t40-long)
+Finished game 183 (t40-long vs offline): 0-1 {Black mates}
+Started game 197 of 200 (t40-long vs offline)
+Finished game 191 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (offline vs t40-long)
+Finished game 190 (offline vs t40-long): 0-1 {Black mates}
+Started game 199 of 200 (t40-long vs offline)
+Finished game 185 (t40-long vs offline): 1/2-1/2 {Draw by stalemate}
+Started game 200 of 200 (offline vs t40-long)
+Finished game 192 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 193 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 196 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 194 (offline vs t40-long): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 199 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 198 (offline vs t40-long): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 200 (offline vs t40-long): 1-0 {White mates}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 37.37 +/- 31.23, nElo: 58.82 +/- 48.64
+LOS: 99.11 %, DrawRatio: 39.80 %, PairsRatio: 1.68
+Games: 196, Wins: 59, Losses: 38, Draws: 99, Points: 108.5 (55.36 %)
+Ptnml(0-2): [1, 21, 39, 30, 7], WL/DD Ratio: 0.62
+--------------------------------------------------
+Finished game 195 (t40-long vs offline): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 197 (t40-long vs offline): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of t40-long vs offline (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 36.62 +/- 30.60, nElo: 58.20 +/- 48.15
+LOS: 99.11 %, DrawRatio: 41.00 %, PairsRatio: 1.68
+Games: 200, Wins: 59, Losses: 38, Draws: 103, Points: 110.5 (55.25 %)
+Ptnml(0-2): [1, 21, 41, 30, 7], WL/DD Ratio: 0.58
+--------------------------------------------------
+Finished match
+Total Time: 02:39:15 (hours:minutes:seconds)
+
