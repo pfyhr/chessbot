@@ -38,6 +38,69 @@ short Metal runs may, at most 6 heavy processes at a time.
   which is the same commit.
 - Mercury disk: ~21 GB free. Prune checkpoints you no longer need.
 
+## State on 2026-12-30 (afternoon)
+
+Read this section first; the ones below it are older.
+
+**Engine line** (worktrees under `~/repos/`, all pushed, no PR yet; each branch sits on the
+one before it):
+
+| worktree | branch | what | result |
+|---|---|---|---|
+| `chessbot-gate` | `early-stop` | `EarlyStop` option (133 is Lc0's factor) | |
+| `chessbot-reuse` | `tree-reuse`, then `time-use` | `KeepTree`; the allowance divided by the share of it moves use | KeepTree +24 ± 23; EarlyStop with its time spent +56 ± 22 on top |
+| `chessbot-threads` | `tree-threads`, then `call-profile` | `TreeThreads`, `Collisions`, the level walk; `search_profile.py --phases` | first walk lost (-16 ± 22, -98 ± 26 with overlap at 256); the fixed walk is being measured |
+
+- **Gate: 36.0 % (-100 ± 24) over 200 games** with KeepTree and EarlyStop 133, the first
+  reading above the gate's 33 % (`bench/results/2026-12-30-time-use`). One box, one
+  session: repeat it on a second box before making the two options defaults.
+- Speed against Lc0, same net and card: 32 to 42 % of its nodes a second at 128 leaves
+  and one thread; 59 to 80 % with three or four tree threads, overlap and 256 leaves, which
+  lost Elo with the first walk because the search got too wide.
+- **Width distance** (`bench/results/2026-12-30-tree-threads/width/`) finds such a loss on
+  mercury without a card: total-variation distance of root visit shares at 25,600 nodes
+  from the old walk at 8 leaves, noise about 0.02.
+- Agreed next (2026-12-30): (1) the fixed walk at the clock, (2) a per-phase profile of a
+  call on the card, (3) the search loop and the TensorRT call in Rust, no Python between
+  batches, (4) the node layout only if the profile still points at the tree. Develop on
+  mercury, rent for the profile and for Elo. If Rust is still slow after that: AVX-512
+  intrinsics in the hot spots before another language.
+- A build on a rented box that is laid over an older one must not keep the files' times:
+  `tar` restores them, cargo then sees nothing newer than its last build and keeps the old
+  binary. Build from scratch (`ENGINE=<worktree>` in `rent_bench.sh`) or extract with
+  `tar xzmf`. This cost one box phase on 2026-12-30.
+
+**Net line**: `bench/results/2026-12-30-net-size-study` on branch `size-study`
+(`chessbot-lc0fast`, on top of `off-line-controls`). One pass over 374M positions each:
+at 800 nodes 10x128 beats 6x96 by 63 ± 44 and 15x192 beats 10x128 by 76 ± 40; at 5+0.05
+10x128 beats 6x96 by 16 ± 33 and 15x192 loses to 10x128 by 69 ± 34. The attention net
+(10x256) loses to 10x128 by 49 ± 41 at 800 nodes. **10x128 is the size to train further.**
+Checkpoints: `~/repos/chessbot/runs/n1/<net>/branch_340M.pt` on mercury,
+`~/repos/chessbot-n1/runs/n0/n1-{r6,r10,r15,attn}/gen1.pt` on jupiter.
+
+**Progress page**: a private Claude artifact (dashboard); its data files and page source
+are in `docs/progress-page/` on this branch. Update a file there and upload it to the
+artifact when a result lands.
+
+**Rules added today**
+- Jupiter is shared with another project. Before anything big there (4 or more cores, or
+  16 GB or more, for over 10 minutes) book it in `/Users/pontus/repos/JUPITER-BOOKINGS.md`
+  on jupiter (`ssh pontus@jupiter`), as `chess`, and mark the row done afterwards.
+- Vast rentals for chessbot need no asking, inside the existing credit; destroy the box
+  when done. The account's total spend is mostly another project's: count chessbot's
+  boxes from `bench/rentals.tsv` (`head-bench`), $16.88 up to the morning of 2026-12-30
+  plus about $1.20 for the net-size box.
+
+**Still owed**
+- PRs for `uv-lock`, `off-line-controls` with `size-study`, `arm-ratings`, and the engine
+  stack above. The user merges.
+- `uv sync` on Python 3.14 on mercury and jupiter once `uv-lock` is merged (the user said
+  yes on 2026-12-29).
+- Saturn collects Vast prices hourly until 2027-01-04; plots after.
+- Found and not acted on: `EvalCache` never caches a position whose key collides with an
+  entry of a different move count; `cargo clippy --all-targets` fails on `EULER_GAMMA` in
+  a test; the Mac figures in `2026-12-29-tree-cost.md` are inflated by a wake-up effect.
+
 ## After the tmux restart of 2026-12-29 (about 15:25)
 
 Mercury's tmux server was restarted that afternoon; this session's local jobs and

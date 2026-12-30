@@ -109,8 +109,19 @@ The gap to Lc0, taken apart. Fixed nodes, 100 games a match, Lc0's `11258-96x8-s
 | The net's fix at a clock (2026-12-29) | Same box, TensorRT at 128 leaves both sides: the arm trained on positions off the game line against warm-A2 **+56 ± 44** (25 / 66 / 9), as at 800 nodes (+60 ± 39). Against Lc0 with its net 16 % in 40 games | holds at a clock; the distance to Lc0 is not closed |
 | Evaluation cache | Cache on against off, our net: **+108 ± 37** at 5+0.05, -3 ± 31 at 3,200 nodes each. 40 % of the positions inside one 51,200-node search had been evaluated before in it | done (`eval-cache`, PR #14) |
 | Why the net loses at equal size | Against Stockfish as reference, value error on game positions: ours 0.072, Lc0's 0.095. After our net's 2nd-5th choice: 0.207 against 0.172. After a random move: 0.293 against 0.174. In test80 one move in 180 loses more than 0.2 of search value | **cause found, and a fix (2026-12-29)**: mixing in the search's value and early test79 games change nothing; 1.3M positions one move off the games, labelled by Lc0's 15x192 net, take the error after a random move from 0.304 to 0.126 and the net **+60 ± 39** above the control at 800 nodes. Our own search at 50 nodes labels those positions as well as Lc0's bare 96x8 (0.169); that arm is running |
+| The gate with the tree kept and early stop (2026-12-30) | Same box class, same match, 200 games. KeepTree: 30.0 % (-147 ± 29). KeepTree with EarlyStop 133 and the time it saves spent on later moves: **36.0 %** (4 / 136 / 60; -100 ± 24). The parts against each other: KeepTree +24 ± 23, early stop with its time spent +56 ± 22; early stop without that, nothing | **first reading above the gate**; to be repeated on a second box (`time-use`) |
+| The tree off one thread (2026-12-30) | A level walk on three or four threads with overlap and 256 leaves reaches 59 to 80 % of Lc0's nodes a second (one thread, 128 leaves: 32 to 42 %). The first version lost Elo: -16 ± 22 with three threads, -98 ± 26 with overlap at 256, because it let several times the allowed collisions into a call. Fixed; distance of its root visits from the narrow search is back at the old walk's | fixed walk being measured at the clock (`tree-threads`) |
+| The net's size (2026-12-30) | One pass over 374M positions each. At 800 nodes: 10x128 against 6x96 +63 ± 44, 15x192 against 10x128 +76 ± 40, attention 10x256 against 10x128 -49 ± 41. At 5+0.05: 10x128 against 6x96 +16 ± 33, 15x192 against 10x128 -69 ± 34 (half the nodes a second) | **10x128 is the size to train** at this time control (`size-study`) |
 
 Sources added that evening: `bench/results/2026-12-28-play-on-cuda/` on `play-inference`.
+Sources of the 2026-12-30 rows: `bench/results/2026-12-30-keep-tree`, `-time-use`,
+`-tree-threads` and `-net-size-study` on the branches named.
+
+Order of work from 2026-12-30: the fixed walk at the clock; a per-phase profile of one
+call on the card; the search loop and the TensorRT call in Rust with no Python between
+batches; the node layout only if the profile still points at the tree. The speed gap is
+largest with a small net and shrinks as the net grows, so it is not chased past that. On
+the net side: a longer run of 10x128.
 
 Order of work from here:
 
