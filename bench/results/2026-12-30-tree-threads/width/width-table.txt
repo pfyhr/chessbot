@@ -1,0 +1,36 @@
+ref                                same 1.000  tv 0.0000  top share 0.765   171 s 
+old-128                            same 1.000  tv 0.0187  top share 0.754    66 s 
+old-256                            same 0.938  tv 0.0625  top share 0.745    64 s 
+old-512                            same 0.854  tv 0.1433  top share 0.720    62 s 
+level-128                          same 0.917  tv 0.0688  top share 0.720    64 s 
+level-256                          same 0.792  tv 0.1802  top share 0.713    63 s 
+level-512                          same 0.688  tv 0.2699  top share 0.729    63 s 
+level-256-passcoll                 same 0.896  tv 0.0676  top share 0.731    64 s 
+level-256-cap32                    same 0.958  tv 0.0599  top share 0.751    64 s 
+level-256-drop                     same 0.792  tv 0.1802  top share 0.713    63 s 
+old-256-drop                       same 0.938  tv 0.0625  top share 0.745    61 s 
+old-512-drop                       same 0.854  tv 0.1433  top share 0.720    61 s 
+old-256-div16                      same 0.958  tv 0.0498  top share 0.734    77 s 
+old-512-div16                      same 0.958  tv 0.0442  top share 0.753    72 s 
+level-512-passcoll                 same 0.854  tv 0.1305  top share 0.724    61 s 
+level-128-passcoll                 same 0.938  tv 0.0441  top share 0.746    62 s 
+level-256-passcoll-div16           same 0.938  tv 0.0483  top share 0.742    71 s 
+level-512-drop                     same 0.688  tv 0.2699  top share 0.729    58 s 
+p-old-128-check                    same 1.000  tv 0.0187  top share 0.754    59 s  fill 65
+ov-old-128                         same 0.938  tv 0.0522  top share 0.738    66 s  fill 42
+ov-old-256                         same 0.812  tv 0.1379  top share 0.711    65 s  fill 48
+ov-old-256-div16                   same 0.938  tv 0.0553  top share 0.745    73 s  fill 33
+ov-old-256-div16-drop              same 0.979  tv 0.0459  top share 0.745    71 s  fill 31
+ov-old-256-drop                    same 0.938  tv 0.0778  top share 0.732    65 s  fill 49
+ov-level-256-pc                    same 0.875  tv 0.1112  top share 0.726    63 s  fill 57
+ov-level-256-pc-div16              same 0.917  tv 0.0711  top share 0.739    70 s  fill 32
+ov-level-256-pc-div16-drop         same 0.938  tv 0.0562  top share 0.741    78 s  fill 31
+ov-level-256-pc-div32-drop         same 0.938  tv 0.0465  top share 0.744    81 s  fill 24
+ov-level-128-pc-div16-drop         same 0.938  tv 0.0426  top share 0.743    79 s  fill 23
+ov-old-128-div16-drop              same 0.958  tv 0.0438  top share 0.745    76 s  fill 25
+p-old-128-div16                    same 0.958  tv 0.0291  top share 0.755    66 s  fill 37
+p-old-128-div64                    same 0.979  tv 0.0140  top share 0.757    94 s  fill 25
+ov-level-256-pc-drop               same 0.917  tv 0.0841  top share 0.733    79 s  fill 53
+ov-level-128-pc-drop               same 0.979  tv 0.0423  top share 0.748    68 s  fill 36
+ov-old-128-drop                    same 0.958  tv 0.0422  top share 0.752    69 s  fill 37
+ov-level-256-pc-div8-drop          same 0.958  tv 0.0544  top share 0.748    66 s  fill 41

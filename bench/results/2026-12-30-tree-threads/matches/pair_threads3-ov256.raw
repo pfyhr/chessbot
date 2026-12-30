@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 1 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 2 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 2 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 3 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 3 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 4 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 4 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 5 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 5 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 6 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 6 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 7 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 7 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 8 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 8 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 9 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 9 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 10 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 11 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 11 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 12 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 12 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 13 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 13 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 14 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 15 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 16 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 17 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 18 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 18 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 19 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 20 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -70.44 +/- 55.47, nElo: -200.59 +/- 152.27
+LOS: 0.49 %, DrawRatio: 60.00 %, PairsRatio: 0.00
+Games: 20, Wins: 0, Losses: 4, Draws: 16, Points: 8.0 (40.00 %)
+Ptnml(0-2): [0, 4, 6, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 21 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 21 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 22 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 22 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 23 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 23 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 24 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 24 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 25 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 25 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 26 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 27 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 28 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 28 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 29 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 29 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 30 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 30 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 31 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 31 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 32 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 32 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 33 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 34 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 35 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 35 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 36 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 36 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 37 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 37 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 38 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 38 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 39 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 39 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 40 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 40 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -107.54 +/- 56.11, nElo: -222.22 +/- 107.67
+LOS: 0.00 %, DrawRatio: 50.00 %, PairsRatio: 0.00
+Games: 40, Wins: 1, Losses: 13, Draws: 26, Points: 14.0 (35.00 %)
+Ptnml(0-2): [2, 8, 10, 0, 0], WL/DD Ratio: 0.11
+--------------------------------------------------
+Started game 41 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 41 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 42 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 42 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 43 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 43 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 44 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 44 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 45 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 46 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 47 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 48 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 48 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 49 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 50 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 50 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 51 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 51 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 52 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 52 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 53 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 53 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 54 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 55 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 55 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 56 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 57 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 58 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 59 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 59 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 60 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 60 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -88.74 +/- 41.28, nElo: -198.40 +/- 87.91
+LOS: 0.00 %, DrawRatio: 56.67 %, PairsRatio: 0.00
+Games: 60, Wins: 1, Losses: 16, Draws: 43, Points: 22.5 (37.50 %)
+Ptnml(0-2): [2, 11, 17, 0, 0], WL/DD Ratio: 0.06
+--------------------------------------------------
+Started game 61 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 61 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 62 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 62 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 63 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 64 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 65 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 65 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 66 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 67 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 67 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 68 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 68 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 69 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 69 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 70 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 70 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 71 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 71 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 72 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 73 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 73 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 74 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 74 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 75 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 75 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 76 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 76 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 77 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 78 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 78 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 79 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 79 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 80 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -74.97 +/- 37.75, nElo: -156.63 +/- 76.13
+LOS: 0.00 %, DrawRatio: 52.50 %, PairsRatio: 0.12
+Games: 80, Wins: 4, Losses: 21, Draws: 55, Points: 31.5 (39.38 %)
+Ptnml(0-2): [2, 15, 21, 2, 0], WL/DD Ratio: 0.11
+--------------------------------------------------
+Started game 81 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 81 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 82 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 83 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 83 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 84 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 84 (b-threads3-ov256 vs a-threads3-ov256): 0-1 {Black mates}
+Started game 85 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 85 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 86 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 86 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 87 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 88 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 88 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 89 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 90 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 90 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 91 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 91 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 92 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 93 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 93 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 94 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 94 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 95 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 96 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 96 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 97 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 97 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 98 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 98 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 99 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 99 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 100 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -85.04 +/- 32.81, nElo: -184.26 +/- 68.10
+LOS: 0.00 %, DrawRatio: 48.00 %, PairsRatio: 0.08
+Games: 100, Wins: 5, Losses: 29, Draws: 66, Points: 38.0 (38.00 %)
+Ptnml(0-2): [2, 22, 24, 2, 0], WL/DD Ratio: 0.14
+--------------------------------------------------
+Started game 101 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 101 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 102 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 102 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 103 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 103 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 104 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 105 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 105 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 106 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 106 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 107 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 107 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 108 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 108 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 109 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 109 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 110 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 110 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 111 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 111 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 112 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 113 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 113 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 114 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 114 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 115 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 115 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 116 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 117 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 118 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 118 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 119 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 119 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 120 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 120 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -88.74 +/- 30.36, nElo: -190.30 +/- 62.16
+LOS: 0.00 %, DrawRatio: 48.33 %, PairsRatio: 0.07
+Games: 120, Wins: 6, Losses: 36, Draws: 78, Points: 45.0 (37.50 %)
+Ptnml(0-2): [3, 26, 29, 2, 0], WL/DD Ratio: 0.16
+--------------------------------------------------
+Started game 121 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 121 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 122 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 122 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 123 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 124 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 124 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 125 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 125 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 126 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 126 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 127 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 127 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 128 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 128 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 129 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 129 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 130 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 130 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 131 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 131 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 132 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 132 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 133 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 133 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 134 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 134 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 135 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 135 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 136 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 136 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 137 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 138 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 138 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 139 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 139 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 140 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -88.74 +/- 29.20, nElo: -183.11 +/- 57.55
+LOS: 0.00 %, DrawRatio: 47.14 %, PairsRatio: 0.09
+Games: 140, Wins: 7, Losses: 42, Draws: 91, Points: 52.5 (37.50 %)
+Ptnml(0-2): [4, 30, 33, 3, 0], WL/DD Ratio: 0.14
+--------------------------------------------------
+Started game 141 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 141 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 142 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 142 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 143 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 143 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 144 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 144 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 145 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 145 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 146 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 146 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 147 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 147 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 148 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 148 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 149 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 149 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 150 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 150 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 151 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 151 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 152 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 152 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 153 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 153 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 154 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 154 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 155 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 155 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by stalemate}
+Started game 156 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 156 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 157 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 157 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 158 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 158 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 159 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 159 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 160 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 160 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -98.07 +/- 28.38, nElo: -196.57 +/- 53.83
+LOS: 0.00 %, DrawRatio: 45.00 %, PairsRatio: 0.07
+Games: 160, Wins: 8, Losses: 52, Draws: 100, Points: 58.0 (36.25 %)
+Ptnml(0-2): [6, 35, 36, 3, 0], WL/DD Ratio: 0.16
+--------------------------------------------------
+Started game 161 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 161 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 162 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 162 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 163 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 163 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 164 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 164 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 165 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 165 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 166 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 166 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 167 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 167 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 168 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 168 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 169 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 169 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 170 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 170 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 171 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 171 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 172 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 172 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 173 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 174 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 174 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 175 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 175 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 176 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 177 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 177 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 178 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 178 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 179 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 179 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 180 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 180 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -103.31 +/- 27.44, nElo: -203.11 +/- 50.76
+LOS: 0.00 %, DrawRatio: 44.44 %, PairsRatio: 0.06
+Games: 180, Wins: 8, Losses: 60, Draws: 112, Points: 64.0 (35.56 %)
+Ptnml(0-2): [8, 39, 40, 3, 0], WL/DD Ratio: 0.14
+--------------------------------------------------
+Started game 181 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 181 (a-threads3-ov256 vs b-threads3-ov256): 0-1 {Black mates}
+Started game 182 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 182 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by fifty moves rule}
+Started game 183 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 183 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 184 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 184 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 185 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 185 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 186 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 186 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 187 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 188 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 189 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 189 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 190 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 190 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 191 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 191 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 192 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 192 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 193 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 194 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 194 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 195 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 195 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by insufficient mating material}
+Started game 196 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 196 (b-threads3-ov256 vs a-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 197 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 197 (a-threads3-ov256 vs b-threads3-ov256): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 198 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+Started game 199 of 200 (a-threads3-ov256 vs b-threads3-ov256)
+Finished game 199 (a-threads3-ov256 vs b-threads3-ov256): 1-0 {White mates}
+Started game 200 of 200 (b-threads3-ov256 vs a-threads3-ov256)
+Finished game 200 (b-threads3-ov256 vs a-threads3-ov256): 1-0 {White mates}
+--------------------------------------------------
+Results of a-threads3-ov256 vs b-threads3-ov256 (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -98.07 +/- 25.78, nElo: -193.52 +/- 48.15
+LOS: 0.00 %, DrawRatio: 45.00 %, PairsRatio: 0.08
+Games: 200, Wins: 10, Losses: 65, Draws: 125, Points: 72.5 (36.25 %)
+Ptnml(0-2): [8, 43, 45, 4, 0], WL/DD Ratio: 0.15
+--------------------------------------------------
+Finished match
+Total Time: 00:50:00 (hours:minutes:seconds)
+

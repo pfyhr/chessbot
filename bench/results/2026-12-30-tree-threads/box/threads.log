@@ -1,0 +1,127 @@
+🛠 Installed chessbot-core-0.1.0
+== tests
+........................................................................ [ 99%]
+..                                                                       [100%]
+218 passed in 45.47s
+== speed: leaves 128 overlap false threads 1
+start        first  nodes    246698  nps   252253
+start        again  nodes    360359  nps   371359
+middlegame   first  nodes    186076  nps   191297
+middlegame   again  nodes    291148  nps   299272
+rook ending  first  nodes    491301  nps   504333
+rook ending  again  nodes    458829  nps   763159
+== speed: leaves 128 overlap false threads 2
+start        first  nodes    264824  nps   270963
+start        again  nodes    412368  nps   424855
+middlegame   first  nodes    208483  nps   214245
+middlegame   again  nodes    340857  nps   355950
+rook ending  first  nodes    489255  nps   507755
+rook ending  again  nodes    432825  nps   901972
+== speed: leaves 128 overlap false threads 3
+start        first  nodes    279330  nps   285863
+start        again  nodes    450362  nps   464056
+middlegame   first  nodes    215384  nps   221245
+middlegame   again  nodes    361036  nps   375756
+rook ending  first  nodes    499807  nps   556532
+rook ending  again  nodes    499807  nps  1065576
+== speed: leaves 128 overlap false threads 4
+start        first  nodes    286429  nps   293008
+start        again  nodes    467654  nps   481799
+middlegame   first  nodes    220403  nps   226391
+middlegame   again  nodes    378225  nps   392234
+rook ending  first  nodes    499807  nps   578184
+rook ending  again  nodes    499807  nps  1207322
+== speed: leaves 128 overlap true threads 1
+start        first  nodes    307130  nps   313962
+start        again  nodes    406025  nps   418291
+middlegame   first  nodes    252449  nps   259069
+middlegame   again  nodes    351142  nps   363893
+rook ending  first  nodes    499806  nps   555805
+rook ending  again  nodes    368704  nps   770013
+== speed: leaves 128 overlap true threads 2
+start        first  nodes    337536  nps   345276
+start        again  nodes    486404  nps   500737
+middlegame   first  nodes    293238  nps   300998
+middlegame   again  nodes    426635  nps   442082
+rook ending  first  nodes    499807  nps   592643
+rook ending  again  nodes    428705  nps   887850
+== speed: leaves 128 overlap true threads 3
+start        first  nodes    362871  nps   371208
+start        again  nodes    499995  nps   584477
+middlegame   first  nodes    304299  nps   312310
+middlegame   again  nodes    460176  nps   476782
+rook ending  first  nodes    499807  nps   648380
+rook ending  again  nodes    499807  nps  1052582
+== speed: leaves 128 overlap true threads 4
+start        first  nodes    371095  nps   379680
+start        again  nodes    499995  nps   640894
+middlegame   first  nodes    314688  nps   323177
+middlegame   again  nodes    473996  nps   491135
+rook ending  first  nodes    499807  nps   674639
+rook ending  again  nodes    499807  nps  1188982
+== speed: leaves 256 overlap false threads 1
+start        first  nodes    310516  nps   317872
+start        again  nodes    408487  nps   419808
+middlegame   first  nodes    225537  nps   230675
+middlegame   again  nodes    320814  nps   333161
+rook ending  first  nodes    499814  nps   540963
+rook ending  again  nodes    368701  nps   761567
+== speed: leaves 256 overlap false threads 2
+start        first  nodes    320082  nps   327671
+start        again  nodes    478668  nps   494312
+middlegame   first  nodes    269819  nps   277387
+middlegame   again  nodes    417586  nps   433793
+rook ending  first  nodes    499815  nps   608377
+rook ending  again  nodes    429570  nps   890301
+== speed: leaves 256 overlap false threads 3
+start        first  nodes    342175  nps   350893
+start        again  nodes    499995  nps   580832
+middlegame   first  nodes    285632  nps   293501
+middlegame   again  nodes    450469  nps   470674
+rook ending  first  nodes    499815  nps   669728
+rook ending  again  nodes    499815  nps  1071948
+== speed: leaves 256 overlap false threads 4
+start        first  nodes    368723  nps   377833
+start        again  nodes    499995  nps   684352
+middlegame   first  nodes    305707  nps   314258
+middlegame   again  nodes    477165  nps   494882
+rook ending  first  nodes    499815  nps   706968
+rook ending  again  nodes    499815  nps  1235671
+== speed: leaves 256 overlap true threads 1
+start        first  nodes    343215  nps   351053
+start        again  nodes    428105  nps   442464
+middlegame   first  nodes    296059  nps   304093
+middlegame   again  nodes    375071  nps   389587
+rook ending  first  nodes    499813  nps   607787
+rook ending  again  nodes    467026  nps   754662
+== speed: leaves 256 overlap true threads 2
+start        first  nodes    386189  nps   395185
+start        again  nodes    499997  nps   578301
+middlegame   first  nodes    359187  nps   367874
+middlegame   again  nodes    483253  nps   507833
+rook ending  first  nodes    499814  nps   669864
+rook ending  again  nodes    446421  nps   913941
+== speed: leaves 256 overlap true threads 3
+start        first  nodes    435230  nps   445132
+start        again  nodes    499995  nps   744996
+middlegame   first  nodes    406735  nps   417660
+middlegame   again  nodes    499899  nps   593395
+rook ending  first  nodes    499814  nps   751869
+rook ending  again  nodes    499816  nps  1053781
+== speed: leaves 256 overlap true threads 4
+start        first  nodes    459929  nps   470779
+start        again  nodes    499995  nps   882531
+middlegame   first  nodes    425919  nps   437374
+middlegame   again  nodes    499883  nps   701881
+rook ending  first  nodes    499814  nps   831175
+rook ending  again  nodes    499816  nps  1204824
+== speed: lc0 defaults
+start        first  nodes    438766  nps   799209
+start        again  nodes    753960  nps   783597
+middlegame   first  nodes    278675  nps   546421
+middlegame   again  nodes    494606  nps   624918
+rook ending  first  nodes    417455  nps  1213531
+rook ending  again  nodes    641768  nps  1125492
+THREADS_SPEED_DONE
+2026-12-30 07:24:53 pair_threads3: Elo: -15.65 +/- 22.19, nElo: -34.04 +/- 48.15 | Games: 200, Wins: 18, Losses: 27, Draws: 155, Points: 95.5 (47.75 %) | on time: 0
+2026-12-30 08:14:53 pair_threads3-ov256: Elo: -98.07 +/- 25.78, nElo: -193.52 +/- 48.15 | Games: 200, Wins: 10, Losses: 65, Draws: 125, Points: 72.5 (36.25 %) | on time: 0
