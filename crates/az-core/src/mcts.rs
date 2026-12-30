@@ -101,6 +101,8 @@ use std::sync::{Arc, Mutex};
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
 
+mod levels;
+
 /// Not created yet.
 const NO_CHILD: u32 = u32::MAX;
 
@@ -297,6 +299,21 @@ impl EvalCache {
         self.map.insert(key, (value, logits.collect()));
         self.order.push_back(key);
     }
+
+    /// [`EvalCache::insert`] with the logits already in a row of their own.
+    fn insert_row(&mut self, key: u64, value: f32, logits: Box<[f32]>) {
+        if self.capacity == 0 || self.map.contains_key(&key) {
+            return;
+        }
+        while self.map.len() >= self.capacity {
+            match self.order.pop_front() {
+                Some(old) => self.map.remove(&old),
+                None => break,
+            };
+        }
+        self.map.insert(key, (value, logits));
+        self.order.push_back(key);
+    }
 }
 
 struct Edge<G: Game> {
@@ -387,11 +404,11 @@ pub struct Search<G: Game> {
     /// Batched driving under PUCT only: paths of simulations that ran into a
     /// leaf already waiting. They stay counted in flight until the batch
     /// comes back, so the simulations after them go elsewhere.
-    phantoms: Vec<Vec<(u32, usize)>>,
+    phantoms: Vec<Phantom>,
     /// Batched driving under PUCT only: batches handed out before the newest
     /// one whose results have not come back, oldest first, each with its
     /// flights and its phantoms. See [`Search::prepare_batch`].
-    waiting: VecDeque<(Vec<Flight>, Vec<Vec<(u32, usize)>>)>,
+    waiting: VecDeque<(Vec<Flight>, Vec<Phantom>)>,
     /// Scratch for `expand_node` under PUCT: a prior and the raw logit, one
     /// per legal move.
     keys: Vec<(f32, f32)>,
@@ -406,6 +423,9 @@ pub struct Search<G: Game> {
     left: Vec<u32>,
     /// Whether `left` describes the current phase.
     left_ready: bool,
+    /// Under PUCT, batched: gather a batch level by level instead of one
+    /// simulation after another, on this many threads. See [`levels`].
+    levels: Option<levels::Levels>,
 }
 
 /// How a simulation's walk down the tree ended.
@@ -426,6 +446,13 @@ enum Logits<'a> {
     /// Only the legal moves', in the order `policy_indices_of` lists them,
     /// which is the node's own move order.
     Legal(&'a [f32]),
+}
+
+/// Visits that ran into a leaf already waiting: the path they took, and how
+/// many of them. One simulation after another finds them one at a time.
+struct Phantom {
+    path: Vec<(u32, usize)>,
+    visits: u32,
 }
 
 /// A simulation waiting for its leaf to be evaluated.
@@ -474,6 +501,7 @@ impl<G: Game> Search<G> {
             cached: Vec::new(),
             left: Vec::new(),
             left_ready: false,
+            levels: None,
         };
         s.seed_gumbel(rng);
         s
@@ -840,6 +868,9 @@ impl<G: Game> Search<G> {
     /// where the network is slow rather than of the position, so after a
     /// quarter of `max` the batch goes out as it is.
     fn prepare_batch_puct(&mut self, max: usize) -> usize {
+        if self.levels.is_some() {
+            return self.prepare_batch_levels(max);
+        }
         let allowed = max.div_ceil(4);
         // Leaves found in the cache cost no call, so a walk through cached
         // ground could go on for a long time before `max` leaves need one.
@@ -882,10 +913,17 @@ impl<G: Game> Search<G> {
                         self.nodes[n as usize].edges[e].inflight += 1;
                     }
                     let path = self.keep_path();
-                    self.phantoms.push(path);
+                    self.phantoms.push(Phantom { path, visits: 1 });
                 }
             }
         }
+        self.close_batch(rested)
+    }
+
+    /// The end of a PUCT batch's gathering, however it was gathered: with no
+    /// leaf to send, say whether the search is over, and take back what no
+    /// batch will carry. Returns the leaves waiting.
+    fn close_batch(&mut self, rested: bool) -> usize {
         if self.flights.is_empty() {
             if self.waiting.is_empty() {
                 // Out of budget, or the root is settled -- or resting, and
@@ -897,15 +935,21 @@ impl<G: Game> Search<G> {
                 // Every simulation ran into a leaf of a batch still out, or
                 // the budget is spent. No batch goes out to carry these
                 // paths, so they are taken back now.
-                for path in std::mem::take(&mut self.phantoms) {
-                    for &(n, e) in &path {
-                        self.nodes[n as usize].edges[e].inflight -= 1;
-                    }
-                    self.spare_paths.push(path);
-                }
+                let phantoms = std::mem::take(&mut self.phantoms);
+                self.take_back(phantoms);
             }
         }
         self.flights.len()
+    }
+
+    /// Stop counting `phantoms` as visits in flight.
+    fn take_back(&mut self, phantoms: Vec<Phantom>) {
+        for Phantom { path, visits } in phantoms {
+            for &(n, e) in &path {
+                self.nodes[n as usize].edges[e].inflight -= visits;
+            }
+            self.spare_paths.push(path);
+        }
     }
 
     /// Share out the current phase's visits, exactly as `next_root_edge`
@@ -953,7 +997,10 @@ impl<G: Game> Search<G> {
         self.apply_batch_rows(values, |k| Logits::Legal(&legal[k * width..(k + 1) * width]));
     }
 
-    fn apply_batch_rows<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a>) {
+    fn apply_batch_rows<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a> + Sync) {
+        if self.levels.is_some() && self.cfg.puct.is_some() {
+            return self.apply_batch_levels(values, row);
+        }
         let (flights, phantoms) = match self.waiting.pop_front() {
             Some(batch) => batch,
             None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
@@ -976,12 +1023,7 @@ impl<G: Game> Search<G> {
             self.backup(flight.node, values[k]);
             self.spare_paths.push(path);
         }
-        for path in phantoms {
-            for &(n, e) in &path {
-                self.nodes[n as usize].edges[e].inflight -= 1;
-            }
-            self.spare_paths.push(path);
-        }
+        self.take_back(phantoms);
     }
 
     /// A copy of the path just walked, for a simulation that has to wait. The
@@ -1044,9 +1086,29 @@ impl<G: Game> Search<G> {
         if moves.is_empty() {
             self.nodes[idx as usize].pos.expand(&mut moves);
         }
-        let node = &self.nodes[idx as usize];
+        // The buffer is kept from node to node.
+        let mut keys = std::mem::take(&mut self.keys);
+        let edges = Self::make_edges(self.cfg.puct, &self.nodes[idx as usize].pos, &moves, logits, &mut keys);
+        if let (Some(_), Some(key), Some(cache)) = (self.cfg.puct, keep, &self.cache) {
+            cache.lock().unwrap().insert(key, value, keys.iter().map(|k| k.1));
+        }
+        self.keys = keys;
+        self.nodes[idx as usize].edges = edges;
+        self.order_edges(idx);
+    }
+
+    /// The edges of a position with these legal moves, from the network's
+    /// logits for it. Under PUCT `keys` is left holding a prior and the raw
+    /// logit for every move, in the moves' order.
+    fn make_edges(
+        puct: Option<Puct>,
+        pos: &G,
+        moves: &[G::Move],
+        logits: Logits<'_>,
+        keys: &mut Vec<(f32, f32)>,
+    ) -> Vec<Edge<G>> {
         let logit_of = |i: usize, mv: G::Move| match logits {
-            Logits::Full(row) => row[node.pos.policy_index(mv)],
+            Logits::Full(row) => row[pos.policy_index(mv)],
             Logits::Legal(row) => row[i],
         };
         let edge = |mv: G::Move, logit: f32, prior: f32| Edge {
@@ -1059,24 +1121,19 @@ impl<G: Game> Search<G> {
             value_sum: 0.0,
             proven: None,
         };
-        let edges: Vec<Edge<G>> = match self.cfg.puct {
+        match puct {
             None => moves
                 .iter()
                 .enumerate()
                 .map(|(i, &mv)| edge(mv, logit_of(i, mv), 0.0))
                 .collect(),
             Some(p) => {
-                // `softmax(logits / temperature)` over the legal moves. The
-                // buffer is kept from node to node.
-                let mut keys = std::mem::take(&mut self.keys);
+                // `softmax(logits / temperature)` over the legal moves.
                 keys.clear();
                 keys.extend(moves.iter().enumerate().map(|(i, &mv)| {
                     let raw = logit_of(i, mv);
                     (raw / p.policy_temperature, raw)
                 }));
-                if let (Some(key), Some(cache)) = (keep, &self.cache) {
-                    cache.lock().unwrap().insert(key, value, keys.iter().map(|k| k.1));
-                }
                 let max = keys.iter().map(|k| k.0).fold(f32::NEG_INFINITY, f32::max);
                 if max.is_finite() {
                     let mut sum = 0.0f32;
@@ -1093,17 +1150,13 @@ impl<G: Game> Search<G> {
                     let even = 1.0 / keys.len() as f32;
                     keys.iter_mut().for_each(|k| k.0 = even);
                 }
-                let edges = moves
+                moves
                     .iter()
-                    .zip(&keys)
+                    .zip(keys.iter())
                     .map(|(&mv, &(prior, raw))| edge(mv, raw, prior))
-                    .collect();
-                self.keys = keys;
-                edges
+                    .collect()
             }
-        };
-        self.nodes[idx as usize].edges = edges;
-        self.order_edges(idx);
+        }
     }
 
     /// Under PUCT, keep the front of a node's edges in order of falling
@@ -1116,18 +1169,7 @@ impl<G: Game> Search<G> {
             return;
         }
         let n = &mut self.nodes[node as usize];
-        let want = (n.taken as usize + 1).min(n.edges.len());
-        while (n.ordered as usize) < want {
-            let from = n.ordered as usize;
-            let mut best = from;
-            for i in from + 1..n.edges.len() {
-                if n.edges[i].prior > n.edges[best].prior {
-                    best = i;
-                }
-            }
-            n.edges.swap(from, best);
-            n.ordered += 1;
-        }
+        order_front(&mut n.edges, n.taken, &mut n.ordered);
     }
 
     fn create_child(&mut self, node: u32, edge: usize) -> u32 {
@@ -1760,6 +1802,24 @@ impl<G: Game> Search<G> {
                 (e.mv, improved[i], priors[i], e.visits, e.q(), e.proven)
             })
             .collect()
+    }
+}
+
+/// [`Search::order_edges`] on the edges themselves: bring the likeliest of
+/// the rest forward until `ordered` of them are in order, one more than
+/// `taken`.
+fn order_front<G: Game>(edges: &mut [Edge<G>], taken: u32, ordered: &mut u32) {
+    let want = (taken as usize + 1).min(edges.len());
+    while (*ordered as usize) < want {
+        let from = *ordered as usize;
+        let mut best = from;
+        for i in from + 1..edges.len() {
+            if edges[i].prior > edges[best].prior {
+                best = i;
+            }
+        }
+        edges.swap(from, best);
+        *ordered += 1;
     }
 }
 
@@ -3427,4 +3487,6 @@ mod tests {
         let mut s = run(Connect4::new(), Config { sims: 64, ..Config::default() }, 0, flat_eval);
         assert!(!s.advance(&[], 64) && !s.advance(&[3], 64));
     }
+
+    mod levels;
 }
