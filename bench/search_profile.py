@@ -9,6 +9,13 @@ tree: selection, move generation, encoding the positions, the backup.
 The last rows are the network alone at fixed batch sizes through the same
 call, which is the most positions per second the engine could be fed.
 
+`--phases` splits what is not the network call: `gather` is the core picking
+and encoding the next batch, `apply` is the core taking the results in, and
+`other` is the engine's own loop around them (the clock, the poll, Python).
+All three are microseconds of the searching thread per node. With `--overlap`
+the network column is the time that thread spent sending a batch and waiting
+for one, not the card's time.
+
 `--inference eager` forces the plain PyTorch call on a CUDA card, where the
 default is the graphed one (`chessbot.play_forward`).
 
@@ -38,6 +45,39 @@ POSITIONS = (
 )
 
 
+REAL_SEARCH = cc.ChessSearch
+
+
+class TimedSearch:
+    """The core's search, with the time inside its two calls of a search added up."""
+
+    spent = {"gather": 0.0, "apply": 0.0}
+
+    def __init__(self, *args, **kwargs):
+        self._search = REAL_SEARCH(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._search, name)
+
+    def _timed(self, key, call, *args):
+        t0 = time.perf_counter()
+        out = call(*args)
+        TimedSearch.spent[key] += time.perf_counter() - t0
+        return out
+
+    def next_batch(self):
+        return self._timed("gather", self._search.next_batch)
+
+    def next_batch_packed(self):
+        return self._timed("gather", self._search.next_batch_packed)
+
+    def submit(self, *args):
+        return self._timed("apply", self._search.submit, *args)
+
+    def submit_packed(self, *args):
+        return self._timed("apply", self._search.submit_packed, *args)
+
+
 def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
     engine.search, engine.leaves = search, leaves
     engine.pos = cc.Position()
@@ -48,6 +88,7 @@ def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
         kept.clear()
     total = done = net = 0.0
     calls = rows = cached = 0
+    TimedSearch.spent.update(gather=0.0, apply=0.0)
     for fen in POSITIONS:
         engine.pos = cc.Position.from_fen(fen)
         _, _, elapsed, _, n = engine.run_search(nodes)
@@ -57,7 +98,7 @@ def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
         calls += engine.last["batches"]
         rows += engine.last["rows"]
         cached += engine.last["cached"]
-    return dict(
+    out = dict(
         search=search, leaves=leaves, nodes_per_s=round(done / total),
         per_call=round(rows / max(calls, 1), 1),
         ms_per_call=round(1e3 * net / max(calls, 1), 3),
@@ -65,6 +106,15 @@ def profile(engine: Engine, search: str, leaves: int, nodes: int) -> dict:
         net_share=round(net / total, 3),
         tree_us_per_node=round(1e6 * (total - net) / done, 1),
     )
+    if cc.ChessSearch is TimedSearch:
+        gather, apply = TimedSearch.spent["gather"], TimedSearch.spent["apply"]
+        out.update(
+            net_us_per_node=round(1e6 * net / done, 2),
+            gather_us_per_node=round(1e6 * gather / done, 2),
+            apply_us_per_node=round(1e6 * apply / done, 2),
+            other_us_per_node=round(1e6 * (total - net - gather - apply) / done, 2),
+        )
+    return out
 
 
 def network_alone(engine: Engine, batch: int, seconds: float = 3.0) -> dict:
@@ -108,13 +158,20 @@ def main():
     ap.add_argument("--cache", type=int, default=0,
                     help="positions the evaluation cache holds (NNCacheSize); it is emptied "
                          "before each line. 0, the default, times the network path alone")
+    ap.add_argument("--tree-threads", type=int, default=1, help="TreeThreads of the engine")
+    ap.add_argument("--collisions", type=int, default=25, help="Collisions of the engine, percent")
+    ap.add_argument("--phases", action="store_true",
+                    help="split the time outside the network call into gather, apply and other")
     a = ap.parse_args()
+    if a.phases:
+        cc.ChessSearch = TimedSearch
 
     engine = Engine(a.run, a.blocks, a.channels, a.device, lc0_net=a.lc0_net)
     engine.root_noise = False
     engine.inference, engine.precision, engine.overlap = a.inference, a.precision, a.overlap
     engine.compile = a.compile
     engine.cache_size = a.cache
+    engine.tree_threads, engine.collisions = a.tree_threads, a.collisions
     widths = [int(x) for x in a.leaves.split(",")]
     engine.leaves = max(widths)
     planes, h, w = cc.OBS_SHAPE
@@ -125,7 +182,8 @@ def main():
         for b in sorted({padded_size(x) for x in range(1, max(widths) + 1)}):
             engine.evaluate(np.zeros((b, planes, h, w), np.float32))
     print(json.dumps(dict(device=a.device, nodes=a.nodes, positions=len(POSITIONS),
-                          inference=path, overlap=a.overlap, compile=a.compile)), flush=True)
+                          inference=path, overlap=a.overlap, compile=a.compile,
+                          tree_threads=a.tree_threads, collisions=a.collisions)), flush=True)
     for search in a.searches.split(","):
         for leaves in widths:
             print(json.dumps(profile(engine, search, leaves, a.nodes)), flush=True)
