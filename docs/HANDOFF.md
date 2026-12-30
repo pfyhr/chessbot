@@ -38,9 +38,52 @@ short Metal runs may, at most 6 heavy processes at a time.
   which is the same commit.
 - Mercury disk: ~21 GB free. Prune checkpoints you no longer need.
 
+## State on 2026-12-30 (evening)
+
+Read this section first; the afternoon section below it is older where the two differ.
+
+**Engine line**: PR #22 (`call-profile`, worktree `chessbot-threads`) holds the whole stack:
+EarlyStop, KeepTree, time use, TreeThreads/Collisions with the fixed level walk, the
+phase profile and the one-graph TensorRT call. Write-ups: `bench/results/2026-12-30-tree-threads`
+(section 5) and `bench/results/2026-12-30-call-split`.
+
+- **The fixed walk did not win either**: three threads with overlap at 128 leaves
+  -26 ± 20, at 256 leaves with Collisions 12 -31 ± 23, each over 200 games at 5+0.05
+  against one thread, 128 leaves, no overlap. The played setting stays one thread, 128
+  leaves, KeepTree, EarlyStop 133.
+- **Where a node's time goes** at the played setting (7800X3D, 5090, 262k nodes/s):
+  network call 2.22 µs of 3.8, choosing leaves 1.31, applying results 0.27, Python between
+  calls under 1 %. A call of 128 positions is 0.82 ms, of which the TensorRT engine is 0.46
+  and three copies to the card plus two small graphs the rest; about 0.3 ms does not depend
+  on the width.
+- **Lc0's network path is not faster than ours** (`backendbench`, same card: 0.83 ms at
+  128). Its lead in nodes a second is wide batches with an overlapped tree walk that keeps
+  its strength, which ours does not yet.
+- **Yardstick**: 40 % more time (7+0.07 against 5+0.05) is worth +44 ± 20, about 90 Elo a
+  doubling. Lc0's three times our nodes a second is about 1.6 doublings, which accounts for
+  the whole 100 Elo of the gate.
+- **One-graph call** (unpack, engine and gather captured as one CUDA graph; default,
+  `AZ_TRT_ONE_GRAPH=0` for the old path): 3 to 8 % more nodes a second. The 43 card tests
+  passed with the variable set by hand; the default itself has not run on a card.
+- Recommendation given to the user, not yet answered: take the cheap gains left (one copy
+  to the card instead of three; a leaner walk), about a quarter more speed or 30 Elo, then
+  stop speed work and put the effort in the net.
+
+**Data store: diskdatorn** (the user's home NAS, `ssh pontus@diskdatorn` over Tailscale;
+4 cores, 7.8 GB RAM, Wi-Fi). Touch only `/mnt/st3raid/chessbot` there. It holds 288
+converted Lc0 shards (about 1168M positions, 151 GB) in `lc0-store/`, the validation shard
+in `lc0-val/`, and a download of 136 more (`fetch2.sh`, four connections; Lc0's storage
+answers most requests with HTTP 525, so it trickles). Disk: 120 MB/s write, 130 to 200
+read, 1.4 TB free. Uplink from there: 33 to 35 MB/s measured; `push.sh` sends shards to a
+rented box at 25 MB/s at most, which is about what a 5090 consumes at 10x128
+(100k positions/s, 13 MB/s averaged with the push's pauses).
+
+**Rented boxes today** are in `docs/progress-page/rentals.csv`; chessbot's total so far is
+there too.
+
 ## State on 2026-12-30 (afternoon)
 
-Read this section first; the ones below it are older.
+Older than the evening section above; the ones below it are older still.
 
 **Engine line** (worktrees under `~/repos/`, all pushed, no PR yet; each branch sits on the
 one before it):
@@ -369,3 +412,15 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
 - A wide network call makes a repeated search differ from the first: with the cache
   warm, leaves that were chosen blind the first time are chosen with answers in hand.
   Tests that need "the same search again" use one leaf a call.
+- ssh inside a `while read` loop reads the loop's input: the loop ends after one round.
+  Give ssh and rsync `< /dev/null`.
+- `[ test ] && cmd` as the last command of a `{ ...; }` group or function makes the whole
+  group fail when the test is false. Write `if`.
+- Append a key to `authorized_keys` with a newline first (`(echo; cat key.pub) >>`): the
+  file's last line may lack one, and the two keys then merge into one that matches nothing.
+- An rsync over ssh can hang for half an hour with the connection alive
+  (`ServerAliveInterval` does not catch it). A push that feeds a paid box needs a guard that
+  ends a transfer running far beyond its usual time, so the retry loop takes over
+  (`guard.sh` on diskdatorn).
+- Lc0's storage sometimes answers with an error page, which plain `curl` saves as the tar:
+  download with `curl -f` and check the size against the listing before converting.
