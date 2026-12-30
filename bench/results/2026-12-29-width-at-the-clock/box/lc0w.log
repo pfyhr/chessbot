@@ -1,0 +1,73 @@
+==== movetime 150
+== speed: Lc0 defaults
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+== speed: Lc0 threads 1, minibatch 128
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+== speed: Lc0 threads 1, minibatch 256
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+== speed: Lc0 threads 2, minibatch 128
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+== speed: Lc0 threads 2, minibatch 64
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+==== movetime 3000
+== speed: Lc0 defaults
+start        first  nodes   1401770  nps   781801
+start        again  nodes   2126630  nps   717347
+middlegame   first  nodes   1062971  nps   599870
+middlegame   again  nodes   1641204  nps   661998
+rook ending  first  nodes   1190402  nps   988705
+rook ending  again  nodes   1655182  nps   953675
+== speed: Lc0 threads 1, minibatch 128
+start        first  nodes    610135  nps   309242
+start        again  nodes    999692  nps   306496
+middlegame   first  nodes    420604  nps   244821
+middlegame   again  nodes    692188  nps   251933
+rook ending  first  nodes    697944  nps   579687
+rook ending  again  nodes    995900  nps   579680
+== speed: Lc0 threads 1, minibatch 256
+start        first  nodes    735600  nps   376651
+start        again  nodes   1197259  nps   378409
+middlegame   first  nodes    491905  nps   284338
+middlegame   again  nodes    787843  nps   305405
+rook ending  first  nodes    886127  nps   735985
+rook ending  again  nodes   1289122  nps   754672
+== speed: Lc0 threads 2, minibatch 128
+start        first  nodes   1187733  nps   649034
+start        again  nodes   1905134  nps   654446
+middlegame   first  nodes    857908  nps   472156
+middlegame   again  nodes   1327872  nps   499830
+rook ending  first  nodes   1212628  nps  1007166
+rook ending  again  nodes   1611604  nps   906588
+== speed: Lc0 threads 2, minibatch 64
+start        first  nodes    842143  nps   439531
+start        again  nodes   1362609  nps   444802
+middlegame   first  nodes    605247  nps   344477
+middlegame   again  nodes    947268  nps   356205
+rook ending  first  nodes    804858  nps   668486
+rook ending  again  nodes   1135791  nps   655295
+SPEED_DONE

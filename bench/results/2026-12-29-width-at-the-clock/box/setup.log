@@ -1,0 +1,123 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+tensorrt 11.5.0.63 torch 2.14.1+cu130
+== tests
+................................................................         [100%]
+64 passed in 42.96s
+== profile, Lc0's net, tensorrt, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": false, "compile": false}
+{"search": "puct", "leaves": 128, "nodes_per_s": 262787, "per_call": 124.4, "ms_per_call": 0.473, "from_cache": 0.429, "net_share": 0.57, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 256, "nodes_per_s": 324509, "per_call": 241.0, "ms_per_call": 0.613, "from_cache": 0.424, "net_share": 0.475, "tree_us_per_node": 1.6}
+{"search": "puct", "leaves": 384, "nodes_per_s": 335786, "per_call": 349.3, "ms_per_call": 0.814, "from_cache": 0.421, "net_share": 0.453, "tree_us_per_node": 1.6}
+{"network_alone": 1, "pos_per_s": 3612, "ms_per_call": 0.277}
+{"network_alone": 8, "pos_per_s": 23915, "ms_per_call": 0.335}
+{"network_alone": 32, "pos_per_s": 89429, "ms_per_call": 0.358}
+{"network_alone": 128, "pos_per_s": 275444, "ms_per_call": 0.465}
+{"network_alone": 256, "pos_per_s": 424767, "ms_per_call": 0.603}
+== profile, Lc0's net, tensorrt with overlap, cache on
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": true, "compile": false}
+{"search": "puct", "leaves": 64, "nodes_per_s": 273135, "per_call": 62.3, "ms_per_call": 0.217, "from_cache": 0.427, "net_share": 0.544, "tree_us_per_node": 1.7}
+{"search": "puct", "leaves": 128, "nodes_per_s": 386929, "per_call": 121.2, "ms_per_call": 0.223, "from_cache": 0.423, "net_share": 0.411, "tree_us_per_node": 1.5}
+{"search": "puct", "leaves": 256, "nodes_per_s": 462666, "per_call": 224.5, "ms_per_call": 0.244, "from_cache": 0.414, "net_share": 0.294, "tree_us_per_node": 1.5}
+{"search": "puct", "leaves": 384, "nodes_per_s": 492039, "per_call": 310.6, "ms_per_call": 0.256, "from_cache": 0.404, "net_share": 0.242, "tree_us_per_node": 1.5}
+{"network_alone": 1, "pos_per_s": 3603, "ms_per_call": 0.278}
+{"network_alone": 8, "pos_per_s": 23885, "ms_per_call": 0.335}
+{"network_alone": 32, "pos_per_s": 89757, "ms_per_call": 0.357}
+{"network_alone": 128, "pos_per_s": 278501, "ms_per_call": 0.46}
+{"network_alone": 256, "pos_per_s": 423974, "ms_per_call": 0.604}
+== the same at 204,800 nodes
+{"device": "cuda", "nodes": 204800, "positions": 6, "inference": "tensorrt fp16", "overlap": true, "compile": false}
+{"search": "puct", "leaves": 128, "nodes_per_s": 331823, "per_call": 125.5, "ms_per_call": 0.224, "from_cache": 0.51, "net_share": 0.29, "tree_us_per_node": 2.1}
+{"search": "puct", "leaves": 256, "nodes_per_s": 391277, "per_call": 244.7, "ms_per_call": 0.244, "from_cache": 0.506, "net_share": 0.193, "tree_us_per_node": 2.1}
+{"network_alone": 1, "pos_per_s": 3615, "ms_per_call": 0.277}
+{"network_alone": 8, "pos_per_s": 23741, "ms_per_call": 0.337}
+{"network_alone": 32, "pos_per_s": 89996, "ms_per_call": 0.356}
+{"network_alone": 128, "pos_per_s": 276924, "ms_per_call": 0.462}
+{"network_alone": 256, "pos_per_s": 426079, "ms_per_call": 0.601}
+==== movetime 150
+== speed: ours, tensorrt, 128 leaves
+start        first  nodes     51717  nps   408340
+start        again  nodes     66957  nps   532814
+middlegame   first  nodes     27073  nps   212210
+middlegame   again  nodes     46927  nps   366712
+rook ending  first  nodes     61480  nps   480782
+rook ending  again  nodes    102817  nps   808359
+== speed: ours, tensorrt, 256 leaves
+start        first  nodes     55786  nps   442851
+start        again  nodes     71656  nps   578847
+middlegame   first  nodes     33820  nps   266465
+middlegame   again  nodes     56898  nps   446804
+rook ending  first  nodes     75316  nps   591067
+rook ending  again  nodes    117964  nps   930564
+== speed: ours, tensorrt, overlap, 128 leaves
+start        first  nodes     59802  nps   467935
+start        again  nodes     77610  nps   612279
+middlegame   first  nodes     38581  nps   300386
+middlegame   again  nodes     59996  nps   476496
+rook ending  first  nodes     84488  nps   665616
+rook ending  again  nodes     85108  nps  1216737
+== speed: ours, tensorrt, overlap, 256 leaves
+start        first  nodes     65952  nps   506108
+start        again  nodes     81272  nps   653974
+middlegame   first  nodes     49043  nps   384985
+middlegame   again  nodes     66782  nps   525750
+rook ending  first  nodes     97758  nps   754030
+rook ending  again  nodes     81938  nps  1207751
+== speed: ours, tensorrt, overlap, 384 leaves
+start        first  nodes     68236  nps   540180
+start        again  nodes     82585  nps   668234
+middlegame   first  nodes     54046  nps   420565
+middlegame   again  nodes     68575  nps   547049
+rook ending  first  nodes    104935  nps   814587
+rook ending  again  nodes    128982  nps  1069400
+== speed: Lc0 with its net
+start        first  nodes         1  nps        ?
+start        again  nodes         1  nps        ?
+middlegame   first  nodes         1  nps        ?
+middlegame   again  nodes         1  nps        ?
+rook ending  first  nodes         1  nps        ?
+rook ending  again  nodes         1  nps        ?
+==== movetime 3000
+== speed: ours, tensorrt, 128 leaves
+start        first  nodes    499995  nps   236305
+start        again  nodes    499995  nps   461747
+middlegame   first  nodes    499892  nps   186109
+middlegame   again  nodes    499888  nps   388816
+rook ending  first  nodes    499803  nps   481668
+rook ending  again  nodes    499803  nps   729791
+== speed: ours, tensorrt, 256 leaves
+start        first  nodes    499995  nps   279228
+start        again  nodes    499995  nps   470250
+middlegame   first  nodes    499891  nps   228259
+middlegame   again  nodes    499904  nps   367576
+rook ending  first  nodes    499814  nps   530152
+rook ending  again  nodes    499813  nps   719859
+== speed: ours, tensorrt, overlap, 128 leaves
+start        first  nodes    499995  nps   293568
+start        again  nodes    499995  nps   469155
+middlegame   first  nodes    499894  nps   248783
+middlegame   again  nodes    499899  nps   404164
+rook ending  first  nodes    499802  nps   556157
+rook ending  again  nodes    499803  nps   735921
+== speed: ours, tensorrt, overlap, 256 leaves
+start        first  nodes    499996  nps   328687
+start        again  nodes    499996  nps   470608
+middlegame   first  nodes    499901  nps   284776
+middlegame   again  nodes    499828  nps   389196
+rook ending  first  nodes    499812  nps   595031
+rook ending  again  nodes    499814  nps   733635
+== speed: ours, tensorrt, overlap, 384 leaves
+start        first  nodes    499996  nps   347997
+start        again  nodes    499995  nps   465912
+middlegame   first  nodes    499854  nps   308832
+middlegame   again  nodes    499895  nps   404283
+rook ending  first  nodes    499800  nps   612709
+rook ending  again  nodes    499794  nps   732164
+== speed: Lc0 with its net
+start        first  nodes   1406265  nps   785622
+start        again  nodes   2145825  nps   742191
+middlegame   first  nodes   1085758  nps   604205
+middlegame   again  nodes   1704229  nps   636637
+rook ending  first  nodes   1197379  nps   994500
+rook ending  again  nodes   1686601  nps   974511
+SETUP_DONE

@@ -1,0 +1,239 @@
+Indexing opening suite...
+Started game 1 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 1 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 2 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 2 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+Started game 3 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 3 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 4 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 4 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 5 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 5 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 6 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 6 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 7 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 7 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 8 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 8 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 9 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 9 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 10 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 10 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+Started game 11 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 11 (ours-n40k-128 vs lc0-96x8): 0-1 {Black mates}
+Started game 12 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 12 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 13 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 14 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 14 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 15 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 16 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 16 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 17 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 18 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 18 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by fifty moves rule}
+Started game 19 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 19 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 20 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of ours-n40k-128 vs lc0-96x8 (40000 nodes, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: 17.39 +/- 58.68, nElo: 45.62 +/- 152.27
+LOS: 72.15 %, DrawRatio: 70.00 %, PairsRatio: 2.00
+Games: 20, Wins: 4, Losses: 3, Draws: 13, Points: 10.5 (52.50 %)
+Ptnml(0-2): [0, 1, 7, 2, 0], WL/DD Ratio: 0.40
+--------------------------------------------------
+Started game 21 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 21 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 22 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 22 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+Started game 23 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 23 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 24 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 24 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 25 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 25 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 26 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 27 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 28 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 28 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+Started game 29 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 29 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 30 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 30 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+Started game 31 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 31 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 32 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 33 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 34 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 34 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 35 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 36 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 37 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 37 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 38 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 38 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 39 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 39 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 40 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 40 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours-n40k-128 vs lc0-96x8 (40000 nodes, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: 26.11 +/- 44.05, nElo: 64.39 +/- 107.67
+LOS: 87.94 %, DrawRatio: 65.00 %, PairsRatio: 2.50
+Games: 40, Wins: 9, Losses: 6, Draws: 25, Points: 21.5 (53.75 %)
+Ptnml(0-2): [0, 2, 13, 5, 0], WL/DD Ratio: 0.44
+--------------------------------------------------
+Started game 41 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 41 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 42 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 42 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 43 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 44 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 45 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 45 (ours-n40k-128 vs lc0-96x8): 0-1 {Black mates}
+Started game 46 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 46 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 47 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 48 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 49 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 50 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 50 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 51 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 51 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 52 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 53 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 53 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 54 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 55 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 55 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 56 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 57 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 58 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 59 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 59 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 60 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours-n40k-128 vs lc0-96x8 (40000 nodes, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: 11.59 +/- 31.96, nElo: 31.98 +/- 87.91
+LOS: 76.21 %, DrawRatio: 73.33 %, PairsRatio: 1.67
+Games: 60, Wins: 9, Losses: 7, Draws: 44, Points: 31.0 (51.67 %)
+Ptnml(0-2): [0, 3, 22, 5, 0], WL/DD Ratio: 0.22
+--------------------------------------------------
+Started game 61 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 61 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 62 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 63 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 64 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 65 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 65 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 66 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 66 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 67 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 68 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 68 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by fifty moves rule}
+Started game 69 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 69 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 70 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 70 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 71 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 71 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 72 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 73 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 73 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 74 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 74 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 75 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 75 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 76 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 76 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 77 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 78 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 78 (lc0-96x8 vs ours-n40k-128): 0-1 {Black mates}
+Started game 79 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 79 (ours-n40k-128 vs lc0-96x8): 0-1 {Black mates}
+Started game 80 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 80 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours-n40k-128 vs lc0-96x8 (40000 nodes, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: 8.69 +/- 26.85, nElo: 24.69 +/- 76.13
+LOS: 73.75 %, DrawRatio: 75.00 %, PairsRatio: 1.50
+Games: 80, Wins: 10, Losses: 8, Draws: 62, Points: 41.0 (51.25 %)
+Ptnml(0-2): [0, 4, 30, 6, 0], WL/DD Ratio: 0.15
+--------------------------------------------------
+Started game 81 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 81 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 82 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 83 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 83 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 84 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 84 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 85 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 86 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 87 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 88 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 88 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 89 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 90 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 91 (ours-n40k-128 vs lc0-96x8): 1-0 {White mates}
+Started game 92 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 92 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by fifty moves rule}
+Started game 93 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 93 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 94 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 95 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 96 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 97 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 97 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 98 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 98 (lc0-96x8 vs ours-n40k-128): 1/2-1/2 {Draw by insufficient mating material}
+Started game 99 of 100 (ours-n40k-128 vs lc0-96x8)
+Finished game 99 (ours-n40k-128 vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 100 of 100 (lc0-96x8 vs ours-n40k-128)
+Finished game 100 (lc0-96x8 vs ours-n40k-128): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-n40k-128 vs lc0-96x8 (40000 nodes, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: 6.95 +/- 23.56, nElo: 20.13 +/- 68.10
+LOS: 71.88 %, DrawRatio: 76.00 %, PairsRatio: 1.40
+Games: 100, Wins: 11, Losses: 9, Draws: 80, Points: 51.0 (51.00 %)
+Ptnml(0-2): [0, 5, 38, 7, 0], WL/DD Ratio: 0.12
+--------------------------------------------------
+Finished match
+Total Time: 00:15:22 (hours:minutes:seconds)
+
