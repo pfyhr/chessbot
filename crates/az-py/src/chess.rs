@@ -871,6 +871,34 @@ impl PyChessSearch {
         Ok(Some(arrays))
     }
 
+    /// Keep the tree under `moves` as the tree of the position they lead
+    /// to, and search that on to `sims` simulations
+    /// (`az_core::mcts::Search::advance`). `moves` are UCI strings from the
+    /// position searched, as `moves` returns them: in a game, the move
+    /// played and the reply. For a search of one position, under PUCT.
+    ///
+    /// Returns the simulations kept, which count against `sims`: 300 kept
+    /// and `sims=800` is 500 more. `None`, with the search as it was, when
+    /// there is no tree to keep: a move that was never searched or is not
+    /// legal, a position that ends the game, a batch still out. Build a new
+    /// search then.
+    fn advance(&mut self, moves: Vec<String>, sims: u32) -> Option<u32> {
+        // Everything else held here is per batch or, like `leaves`, holds
+        // for the next position as it did for the last.
+        if self.searches.len() != 1 || !self.out.is_empty() || !self.batch_idx.is_empty() {
+            return None;
+        }
+        let search = &mut self.searches[0];
+        let mut pos = search.root().clone();
+        let mut line = Vec::with_capacity(moves.len());
+        for uci in &moves {
+            let mv = uci.parse::<UciMove>().ok()?.to_move(pos.inner()).ok()?;
+            pos.play(mv);
+            line.push(mv);
+        }
+        search.advance(&line, sims).then(|| search.simulations())
+    }
+
     /// Batches handed out by `next_batch_packed` and not yet answered.
     fn batches_out(&self) -> usize {
         self.out.len()
