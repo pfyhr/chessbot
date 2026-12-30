@@ -4,9 +4,8 @@ With `TreeThreads` at 2 or more a network call's leaves are gathered level by
 level (`mcts/levels.rs`). That is the same search for every thread count and
 another one than the walk that runs one simulation after another: a value
 found on the way (a cached position, a mate) is backed up at the end of a
-pass, not before the next simulation, and all the visits that run into a leaf
-that is waiting stay counted until the call comes back. Whether it plays as
-well is a match's question. This is the check to make before one: on the same
+pass, not before the next simulation, so a call's leaves are chosen with
+less in hand. Whether it plays as well is a match's question. This is the check to make before one: on the same
 positions, with the same network and the same nodes,
 
 - how often the two walks play the same move, and

@@ -432,6 +432,66 @@ fn a_share_is_the_choice_made_that_many_times() {
     }
 }
 
+/// A pass cut short at a turn is the pass of that many visits: the same
+/// leaves, the same edges taken and brought forward, the same counts and
+/// values, in a tree with leaves waiting, cached positions and finished
+/// games in reach. That is what lets a call be handed its visits at once
+/// and stop where it has collided as often as it may.
+#[test]
+fn a_pass_cut_short_is_the_shorter_pass() {
+    for (name, pos) in positions() {
+        // The same search twice, left with a batch out.
+        let grow = |walk: Walk| {
+            let cache = EvalCache::shared(1 << 20);
+            run_cached(pos.clone(), 1500, 8, Some(&cache));
+            let mut s = Search::new(pos.clone(), puct(1_000_000), &mut Rng::new(0));
+            s.set_cache(cache);
+            set_walk(&mut s, walk);
+            // A tree of a few hundred nodes, left with a batch out.
+            loop {
+                let n = s.prepare_batch(48, 1);
+                if n == 0 {
+                    assert!(!s.is_complete(), "{name}: the search ended before the tree had grown");
+                    continue;
+                }
+                if s.nodes.len() > 250 {
+                    break;
+                }
+                let (mut logits, mut values) = (Vec::new(), Vec::new());
+                for pos in s.batch_positions() {
+                    let (l, v) = keyed_eval(pos);
+                    logits.extend(l);
+                    values.push(v);
+                }
+                s.apply_batch(&logits, &values);
+            }
+            assert_eq!(s.batches_out(), 1, "{name}");
+            // The next pass belongs to a batch of its own.
+            let out = std::mem::take(&mut s.flights);
+            s.waiting.push_back(out);
+            s
+        };
+        let mut collided = 0;
+        for (visits, cut) in [(1u32, 0u32), (40, 1), (40, 17), (40, 39), (200, 3), (200, 77), (200, 150), (500, 499), (500, 211)] {
+            for walk in [ALONE, WALKS[1], WALKS[3]] {
+                let (mut long, mut short) = (grow(walk), grow(ALONE));
+                assert!(whole(&long) == whole(&short), "{name}: the same search, grown twice, differs");
+                let a = long.pass_cut_at(visits, cut);
+                let b = short.pass_cut_at(cut, u32::MAX);
+                assert_eq!(a, b, "{name}: {visits} visits cut at {cut}, {walk:?}: collisions");
+                collided += a;
+                if whole(&long) != whole(&short) {
+                    let (l, s) = (whole(&long), whole(&short));
+                    let line = l.lines().zip(s.lines()).position(|(a, b)| a != b);
+                    panic!("{name}: {visits} visits cut at {cut}, {walk:?}: another tree from line {line:?}");
+                }
+                assert_eq!(long.tree_digest(), short.tree_digest());
+            }
+        }
+        assert!(collided > 0, "{name}: no visit ran into a waiting leaf");
+    }
+}
+
 /// The node budget is the budget: every simulation is counted once, whether
 /// it went to the network, came from the cache, or ended on a result, and
 /// the search stops on the last one, in the middle of a batch if need be.

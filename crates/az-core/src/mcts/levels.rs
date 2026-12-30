@@ -48,13 +48,34 @@
 //! spent, or as many visits as a batch is allowed
 //! ([`Search::set_collisions`], a quarter of its size unless set) have run
 //! into waiting leaves, which is where the one-at-a-time walk sends a batch
-//! out too. A pass is never handed more visits than may still collide, so
-//! that a call cannot collide more often than it is allowed: every one of
-//! those visits pushes the ones after it away from where the search would
-//! have gone, and a pass that was handed the whole batch while a third of
-//! it collided chose its leaves far from where the one-at-a-time walk
-//! does (0.18 against 0.06 in total variation of the root's visit shares,
-//! at 25,600 nodes and 256 leaves a call).
+//! out too.
+//!
+//! **Turns, and where a pass stops.** Every visit that runs into a waiting
+//! leaf pushes the ones after it away from where the search would have
+//! gone, which is why a batch may have only so many. One simulation after
+//! another stops at the first one too many. A pass hands out all the visits
+//! the batch still wants at once and learns afterwards how many collided,
+//! and a pass that simply kept them all chose its leaves far from where the
+//! one-at-a-time walk does: 0.18 against 0.06 in total variation of the
+//! root's visit shares, at 25,600 nodes and 256 leaves a call, with a third
+//! of each batch colliding.
+//!
+//! So every visit of a pass carries its turn: its place in the order in
+//! which one simulation after another would have started them. That is
+//! the order of the choices at the root, and at every node the order its
+//! visits arrive and choose in, so a visit's way down depends only on the
+//! visits with earlier turns. When a pass has collided more often than the
+//! batch still may, it is cut at the turn of the first collision too many.
+//! The commit does what the notes say for the visits before that turn,
+//! which is to the bit what a pass of that many visits would have written
+//! down (`a_pass_cut_short_is_the_shorter_pass`), and the batch goes out,
+//! as it would have one simulation at a time. What the walk did for the
+//! later turns is thrown away: about an eighth of the visits walked at 128
+//! leaves a call and a fifth at 256 with the stand-in network of
+//! `walkcost`. Handing a pass no more visits than may still collide throws
+//! nothing away and stops in the same place, but it takes seven or eight
+//! small passes a call where this takes two, and small passes are what
+//! threads are no help with: 1.5 against 1.2 us a node on three threads.
 //!
 //! This is not the search the one-at-a-time walk makes, except with one leaf
 //! to a call, where it is that search to the last bit. There a value found on
@@ -301,20 +322,38 @@ struct Task {
     id: u32,
     node: u32,
     shares: Vec<Share>,
+    /// The shares' turns, one share after another.
+    turns: Vec<u32>,
     /// The way from the root to the node.
     path: Vec<(u32, usize)>,
 }
 
 /// What one thread's walk found, in the order a walk down the edges meets
-/// it. The steps say what; their paths, swaps and new nodes lie in the other
-/// lists in the same order.
+/// it. The steps say what; their paths, turns, takes, swaps and new nodes
+/// lie in the other lists in the same order.
 pub(super) struct Chunk<G: Game> {
     steps: Vec<Step>,
     paths: Vec<(u32, usize)>,
+    /// The turns of the visits a step stands for, rising.
+    turns: Vec<u32>,
+    takes: Vec<Take>,
     swaps: Vec<(u32, u32)>,
     /// A node to add, and for a leaf the key its evaluation is to be kept
     /// under.
     news: Vec<(Node<G>, Option<u64>)>,
+    /// The turns of the visits that found a leaf waiting: at a leaf that
+    /// was waiting before, or behind the first at a new one.
+    collided: Vec<u32>,
+}
+
+/// A visit that took an edge of its node no simulation had taken.
+#[derive(Clone, Copy)]
+struct Take {
+    turn: u32,
+    /// With it, this many of the node's edges are in order,
+    ordered: u32,
+    /// after this many of its step's swaps.
+    swaps: u32,
 }
 
 impl<G: Game> Chunk<G> {
@@ -322,25 +361,32 @@ impl<G: Game> Chunk<G> {
         Self {
             steps: Vec::new(),
             paths: Vec::new(),
+            turns: Vec::new(),
+            takes: Vec::new(),
             swaps: Vec::new(),
             news: Vec::new(),
+            collided: Vec::new(),
         }
     }
 }
 
 /// One thing for the commit to do. `depth` is the length of the step's path:
 /// its next entries in [`Chunk::paths`]. An edge index in a path is the
-/// edge's place after its node's [`Step::Order`], which comes first.
+/// edge's place after its node's [`Step::Order`], which comes first. A step
+/// for `visits` visits has their turns as its next entries in
+/// [`Chunk::turns`]; the commit does it for those whose turn came before
+/// the pass was cut short.
 #[derive(Clone, Copy)]
 enum Step {
-    /// Visits took edges of `node` no simulation had: every edge before
-    /// `taken` is taken now. The next `swaps` swaps bring forward the edges
-    /// [`Search::order_edges`] would, and `ordered` of them are in order.
-    Order { node: u32, taken: u32, ordered: u32, swaps: u32 },
+    /// Visits took edges of `node` no simulation had, one after another:
+    /// the next `takes` of [`Chunk::takes`]. The next `swaps` swaps bring
+    /// forward the edges [`Search::order_edges`] would.
+    Order { node: u32, takes: u32, swaps: u32 },
     /// A new position for the network, handed `visits` visits: one flight
     /// and the rest in flight behind it.
     Leaf { depth: u32, visits: u32 },
     /// A new position whose evaluation was in the cache, with its edges.
+    /// One turn, the first visit's.
     Hit { depth: u32, value: f32 },
     /// A new position that ends the game, `visits` times.
     Ended { depth: u32, visits: u32 },
@@ -365,6 +411,8 @@ struct Live {
     /// Where the edge is in the node's edges as they stand.
     at: u32,
     score: f32,
+    /// Where the turn of its next visit goes, when the turns are dealt.
+    next: u32,
 }
 
 /// Visits handed to one edge of a node.
@@ -375,6 +423,8 @@ struct Share {
     /// Where it is now.
     at: u32,
     visits: u32,
+    /// Where the visits' turns begin in the walk's list of them.
+    turns: u32,
 }
 
 /// One thread's buffers for the walk.
@@ -386,6 +436,11 @@ struct Scratch {
     tail: Vec<(f32, u32)>,
     /// Shares of the nodes on the way down, the deepest last.
     shares: Vec<Share>,
+    /// The turns of the visits of the nodes on the way down, a node's own
+    /// first and then its shares' in the shares' order, the deepest last.
+    turns: Vec<u32>,
+    /// Which edge each of a node's visits chose, in the visits' order.
+    picks: Vec<u32>,
     row: Vec<f32>,
     keys: Vec<(f32, f32)>,
 }
@@ -397,6 +452,8 @@ impl Scratch {
             live: Vec::new(),
             tail: Vec::new(),
             shares: Vec::new(),
+            turns: Vec::new(),
+            picks: Vec::new(),
             row: Vec::new(),
             keys: Vec::new(),
         }
@@ -480,9 +537,22 @@ impl<G: Game> Search<G> {
     #[cfg(test)]
     pub(super) fn shares_at(&self, node: u32, visits: u32) -> Vec<(G::Move, u32)> {
         let mut s = Scratch::new();
-        self.share_out(node, visits, &mut s, &mut Chunk::new());
+        s.turns.extend(0..visits);
+        self.share_out(node, visits, 0, &mut s, &mut Chunk::new());
         let edges = &self.nodes[node as usize].edges;
         s.shares.iter().map(|share| (edges[share.at as usize].mv, share.visits)).collect()
+    }
+
+    /// In tests: one pass of `visits` visits, cut short at the turn `cut`,
+    /// and the batch closed. Returns how many of the visits ran into
+    /// waiting leaves before the cut.
+    #[cfg(test)]
+    pub(super) fn pass_cut_at(&mut self, visits: u32, cut: u32) -> u32 {
+        let mut tally = Tally::default();
+        let (chunk, mut tasks) = self.walk_from_root(visits);
+        self.commit(chunk, &mut tasks, cut, &mut tally);
+        self.close_batch(false);
+        tally.collided
     }
 
     #[cfg(feature = "parallel")]
@@ -540,10 +610,10 @@ impl<G: Game> Search<G> {
             // Every visit handed out is at most one simulation, so the
             // budget is never overrun.
             let want = ((max - self.flights.len()) as u32).min(self.cfg.sims - self.sims_done);
-            // Nor are the collisions allowed: a visit is at most one.
-            let want = want.min(allowed - tally.collided);
             let (chunk, mut tasks) = self.walk_from_root(want);
-            self.commit(chunk, &mut tasks, &mut tally);
+            // And it stops where the batch has collided as often as it may.
+            let cut = Self::cut(&chunk, &tasks, allowed - tally.collided);
+            self.commit(chunk, &mut tasks, cut, &mut tally);
             if tally.collided >= allowed {
                 break;
             }
@@ -552,6 +622,7 @@ impl<G: Game> Search<G> {
                 break;
             }
         }
+        debug_assert!(tally.collided <= allowed);
         self.close_batch(rested)
     }
 
@@ -579,10 +650,12 @@ impl<G: Game> Search<G> {
                     // takes the tasks that walk and its tasks leave.
                     if unclaimed.swap(false, Ordering::AcqRel) {
                         let mut out = Chunk::new();
-                        self.walk(0, visits, &mut s, &mut out, Some(&board));
+                        s.turns.extend(0..visits);
+                        self.walk(0, visits, 0, &mut s, &mut out, Some(&board));
                         *root.lock().unwrap() = Some(out);
                         board.open.fetch_sub(1, Ordering::AcqRel);
                     }
+                    s.turns.clear();
                     self.work_off(&board, &mut s);
                 });
                 let made = board.made.into_inner() as usize;
@@ -594,8 +667,9 @@ impl<G: Game> Search<G> {
                 return (root, tasks);
             }
         }
-        let mut out = Chunk::new();
-        self.walk(0, visits, &mut Scratch::new(), &mut out, None);
+        let (mut s, mut out) = (Scratch::new(), Chunk::new());
+        s.turns.extend(0..visits);
+        self.walk(0, visits, 0, &mut s, &mut out, None);
         (out, Vec::new())
     }
 
@@ -624,6 +698,8 @@ impl<G: Game> Search<G> {
             let mut out = Chunk::new();
             s.path.clear();
             s.path.extend_from_slice(&task.path);
+            s.turns.clear();
+            s.turns.extend_from_slice(&task.turns);
             for &share in &task.shares {
                 self.follow(task.node, share, s, &mut out, Some(board));
             }
@@ -634,9 +710,21 @@ impl<G: Game> Search<G> {
 
     /// Share `visits` out among the moves of `node`, which has been
     /// evaluated and is not settled, and follow each share down.
-    fn walk(&self, node: u32, visits: u32, s: &mut Scratch, out: &mut Chunk<G>, board: Option<&Board<G>>) {
-        let base = s.shares.len();
-        self.share_out(node, visits, s, out);
+    ///
+    /// The visits' turns are the `visits` entries of `s.turns` from `turns`:
+    /// the place of each in the order in which one simulation after another
+    /// would have started them, which is the order they choose in here.
+    fn walk(
+        &self,
+        node: u32,
+        visits: u32,
+        turns: usize,
+        s: &mut Scratch,
+        out: &mut Chunk<G>,
+        board: Option<&Board<G>>,
+    ) {
+        let (base, dealt) = (s.shares.len(), s.turns.len());
+        self.share_out(node, visits, turns, s, out);
         // Shares left on the board are someone else's to follow. Their
         // notes go after this thread's own, as the shares do.
         let (kept, left) = self.fork(node, visits, base, s, board);
@@ -646,6 +734,7 @@ impl<G: Game> Search<G> {
         }
         out.steps.extend(left);
         s.shares.truncate(base);
+        s.turns.truncate(dealt);
     }
 
     /// Leave shares of `node` past `base` on the board for other threads,
@@ -692,11 +781,15 @@ impl<G: Game> Search<G> {
         let count = runs.len() as u32 - 1;
         let first = board.made.fetch_add(count, Ordering::AcqRel);
         board.open.fetch_add(count as usize, Ordering::AcqRel);
-        let tasks = runs[1..].iter().enumerate().map(|(k, &(from, to))| Task {
-            id: first + k as u32,
-            node,
-            shares: shares[from..to].to_vec(),
-            path: s.path.clone(),
+        let tasks = runs[1..].iter().enumerate().map(|(k, &(from, to))| {
+            // The task's turns in a list of its own.
+            let mut task = Task { id: first + k as u32, node, shares: Vec::new(), turns: Vec::new(), path: s.path.clone() };
+            for share in &shares[from..to] {
+                let at = share.turns as usize;
+                task.shares.push(Share { turns: task.turns.len() as u32, ..*share });
+                task.turns.extend_from_slice(&s.turns[at..at + share.visits as usize]);
+            }
+            task
         });
         // Counted before they are there: a thread that looks too soon finds
         // nothing and looks again.
@@ -709,7 +802,7 @@ impl<G: Game> Search<G> {
     /// flight for the next: [`Search::select_puct`] as often, with the edges
     /// it would bring forward on the way ([`Search::order_edges`]). The
     /// shares are left on `s.shares`, in the edges' order.
-    fn share_out(&self, node: u32, visits: u32, s: &mut Scratch, out: &mut Chunk<G>) {
+    fn share_out(&self, node: u32, visits: u32, turns: usize, s: &mut Scratch, out: &mut Chunk<G>) {
         let p = self.cfg.puct.expect("PUCT selection without its constants");
         let n = &self.nodes[node as usize];
         let len = n.edges.len();
@@ -740,12 +833,13 @@ impl<G: Game> Search<G> {
                 None => e.q().unwrap_or(untried),
             };
             let started = e.visits + e.inflight;
-            Live { q, prior: e.prior, started, given: 0, at: i as u32, score: score(q, e.prior, started) }
+            Live { q, prior: e.prior, started, given: 0, at: i as u32, score: score(q, e.prior, started), next: 0 }
         }));
         s.tail.clear();
-        let swaps = out.swaps.len();
+        s.picks.clear();
+        let (takes, swaps) = (out.takes.len(), out.swaps.len());
 
-        for _ in 0..visits {
+        for k in 0..visits as usize {
             let mut best = 0;
             let mut best_score = f32::NEG_INFINITY;
             for (i, l) in s.live.iter().enumerate() {
@@ -758,6 +852,7 @@ impl<G: Game> Search<G> {
             l.started += 1;
             l.given += 1;
             l.score = score(l.q, l.prior, l.started);
+            s.picks.push(best as u32);
             if best != taken {
                 continue;
             }
@@ -782,6 +877,11 @@ impl<G: Game> Search<G> {
                 }
                 ordered += 1;
             }
+            out.takes.push(Take {
+                turn: s.turns[turns + k],
+                ordered: ordered as u32,
+                swaps: (out.swaps.len() - swaps) as u32,
+            });
             if taken < len {
                 let (prior, at) = match taken.checked_sub(in_order) {
                     Some(k) => s.tail[k],
@@ -796,20 +896,31 @@ impl<G: Game> Search<G> {
                     assert!(taken >= in_order || n.edges[taken + 1..in_order].iter().all(|e| e.prior <= prior));
                     assert!(taken >= in_order || n.edges[in_order..].iter().all(|e| e.prior <= prior));
                 }
-                s.live.push(Live { q: untried, prior, started: 0, given: 0, at, score: score(untried, prior, 0) });
+                s.live.push(Live { q: untried, prior, started: 0, given: 0, at, score: score(untried, prior, 0), next: 0 });
             }
         }
 
-        if taken != n.taken as usize {
+        if out.takes.len() > takes {
             out.steps.push(Step::Order {
                 node,
-                taken: taken as u32,
-                ordered: ordered as u32,
+                takes: (out.takes.len() - takes) as u32,
                 swaps: (out.swaps.len() - swaps) as u32,
             });
         }
-        let given = s.live.iter().enumerate().filter(|(_, l)| l.given > 0);
-        s.shares.extend(given.map(|(i, l)| Share { place: i as u32, at: l.at, visits: l.given }));
+        // Deal the visits' turns to the edges they chose, each edge's in a
+        // run of its own after the rest of the list, in the visits' order.
+        let mut next = s.turns.len() as u32;
+        for (i, l) in s.live.iter_mut().enumerate().filter(|(_, l)| l.given > 0) {
+            s.shares.push(Share { place: i as u32, at: l.at, visits: l.given, turns: next });
+            l.next = next;
+            next += l.given;
+        }
+        s.turns.resize(next as usize, 0);
+        for k in 0..visits as usize {
+            let l = &mut s.live[s.picks[k] as usize];
+            s.turns[l.next as usize] = s.turns[turns + k];
+            l.next += 1;
+        }
     }
 
     /// Take one move's share of `node`'s visits where it leads.
@@ -819,22 +930,26 @@ impl<G: Game> Search<G> {
         s.path.push((node, share.place as usize));
         let depth = s.path.len() as u32;
         let visits = share.visits;
+        let turns = share.turns as usize..(share.turns + visits) as usize;
         if e.child == NO_CHILD {
             out.paths.extend_from_slice(&s.path);
-            self.create(n, e.mv, depth, visits, s, out);
+            self.create(n, e.mv, depth, turns, s, out);
         } else {
             let child = &self.nodes[e.child as usize];
             if !child.expanded {
                 // Created by a simulation that is still waiting for the
                 // network.
                 out.paths.extend_from_slice(&s.path);
+                out.turns.extend_from_slice(&s.turns[turns.clone()]);
+                out.collided.extend_from_slice(&s.turns[turns]);
                 out.steps.push(Step::Collision { depth, visits });
             } else if let Some(o) = child.terminal.or(child.proven) {
                 // A settled node has nothing left to teach.
                 out.paths.extend_from_slice(&s.path);
+                out.turns.extend_from_slice(&s.turns[turns]);
                 out.steps.push(Step::Settled { depth, child: e.child, visits, value: o.value() });
             } else {
-                self.walk(e.child, visits, s, out, board);
+                self.walk(e.child, visits, turns.start, s, out, board);
             }
         }
         s.path.pop();
@@ -843,7 +958,16 @@ impl<G: Game> Search<G> {
     /// The node `mv` leads to from `parent`, made as [`Search::create_child`]
     /// makes it, and looked up in the cache as
     /// [`Search::expand_from_cache`] looks it up.
-    fn create(&self, parent: &Node<G>, mv: G::Move, depth: u32, visits: u32, s: &mut Scratch, out: &mut Chunk<G>) {
+    fn create(
+        &self,
+        parent: &Node<G>,
+        mv: G::Move,
+        depth: u32,
+        turns: std::ops::Range<usize>,
+        s: &mut Scratch,
+        out: &mut Chunk<G>,
+    ) {
+        let visits = turns.len() as u32;
         let mut pos = parent.pos.clone();
         pos.play(mv);
         let mut moves = Vec::with_capacity(48); // one allocation for all but the fullest boards
@@ -861,6 +985,7 @@ impl<G: Game> Search<G> {
             ordered: 0,
         };
         if terminal.is_some() {
+            out.turns.extend_from_slice(&s.turns[turns]);
             out.steps.push(Step::Ended { depth, visits });
             out.news.push((node, None));
             return;
@@ -874,54 +999,95 @@ impl<G: Game> Search<G> {
                 order_front(&mut node.edges, 0, &mut node.ordered);
                 node.value = value;
                 node.expanded = true;
+                out.turns.push(s.turns[turns.start]);
                 out.steps.push(Step::Hit { depth, value });
                 out.news.push((node, None));
                 return;
             }
         }
+        out.turns.extend_from_slice(&s.turns[turns.clone()]);
+        out.collided.extend_from_slice(&s.turns[turns.start + 1..turns.end]);
         out.steps.push(Step::Leaf { depth, visits });
         out.news.push((node, key));
     }
 
-    /// Do what a walk wrote down, in its order. `tasks` are the notes of
-    /// the tasks left for other threads, by number.
-    fn commit(&mut self, chunk: Chunk<G>, tasks: &mut [Option<Chunk<G>>], tally: &mut Tally) {
-        let Chunk { steps, paths, swaps, news } = chunk;
-        let (mut path_at, mut swap_at) = (0, 0);
+    /// The turn at which a pass is cut short: that of the visit that ran
+    /// into a waiting leaf when `room` visits had done so before it, which
+    /// is where one simulation after another would have sent the batch out.
+    /// `u32::MAX` for a pass that has room for all its collisions.
+    fn cut(chunk: &Chunk<G>, tasks: &[Option<Chunk<G>>], room: u32) -> u32 {
+        let chunks = || std::iter::once(chunk).chain(tasks.iter().flatten());
+        let collided: usize = chunks().map(|c| c.collided.len()).sum();
+        if collided <= room as usize {
+            return u32::MAX;
+        }
+        let mut turns = Vec::with_capacity(collided);
+        chunks().for_each(|c| turns.extend_from_slice(&c.collided));
+        *turns.select_nth_unstable(room as usize).1
+    }
+
+    /// Do what a walk wrote down, in its order, for the visits whose turn
+    /// came before `cut`. `tasks` are the notes of the tasks left for other
+    /// threads, by number.
+    ///
+    /// A visit's turn is its place in the order one simulation after
+    /// another would have run the pass in, and what a visit does depends
+    /// only on the visits before it. So what is done here for the turns
+    /// before `cut` is what a pass of `cut` visits would have written down,
+    /// and the work the walk did for the rest is thrown away.
+    fn commit(&mut self, chunk: Chunk<G>, tasks: &mut [Option<Chunk<G>>], cut: u32, tally: &mut Tally) {
+        let Chunk { steps, paths, turns, takes, swaps, news, .. } = chunk;
+        let (mut path_at, mut turn_at, mut take_at, mut swap_at) = (0, 0, 0, 0);
         let mut news = news.into_iter();
         let mut next_path = |depth: u32| {
             let path = &paths[path_at..path_at + depth as usize];
             path_at += depth as usize;
             path
         };
+        // How many of a step's visits had their turn before the cut.
+        let mut in_time = |visits: u32| {
+            let turns = &turns[turn_at..turn_at + visits as usize];
+            turn_at += visits as usize;
+            turns.partition_point(|&turn| turn < cut) as u32
+        };
         for step in steps {
             match step {
-                Step::Order { node, taken, ordered, swaps: count } => {
-                    let n = &mut self.nodes[node as usize];
-                    for &(a, b) in &swaps[swap_at..swap_at + count as usize] {
-                        n.edges.swap(a as usize, b as usize);
+                Step::Order { node, takes: count, swaps: swapped } => {
+                    let took = &takes[take_at..take_at + count as usize];
+                    let kept = took.partition_point(|take| take.turn < cut);
+                    if let Some(last) = kept.checked_sub(1).map(|k| took[k]) {
+                        let n = &mut self.nodes[node as usize];
+                        for &(a, b) in &swaps[swap_at..swap_at + last.swaps as usize] {
+                            n.edges.swap(a as usize, b as usize);
+                        }
+                        n.taken += kept as u32;
+                        n.ordered = last.ordered;
+                        // In tests: the order is the one `order_edges` keeps.
+                        #[cfg(test)]
+                        {
+                            let front = n.ordered as usize;
+                            assert!(front >= (n.taken as usize + 1).min(n.edges.len()));
+                            assert!(n.edges[..front].windows(2).all(|w| w[0].prior >= w[1].prior));
+                            let last = n.edges[front - 1].prior;
+                            assert!(n.edges[front..].iter().all(|e| e.prior <= last));
+                        }
                     }
-                    swap_at += count as usize;
-                    (n.taken, n.ordered) = (taken, ordered);
-                    // In tests: the order is the one `order_edges` keeps.
-                    #[cfg(test)]
-                    {
-                        let front = ordered as usize;
-                        assert!(front >= (taken as usize + 1).min(n.edges.len()));
-                        assert!(n.edges[..front].windows(2).all(|w| w[0].prior >= w[1].prior));
-                        let last = n.edges[front - 1].prior;
-                        assert!(n.edges[front..].iter().all(|e| e.prior <= last));
-                    }
+                    take_at += count as usize;
+                    swap_at += swapped as usize;
                 }
                 Step::Fork { first, count } => {
                     for id in first..first + count {
                         let chunk = tasks[id as usize].take().expect("a task without its notes");
-                        self.commit(chunk, tasks, tally);
+                        self.commit(chunk, tasks, cut, tally);
                     }
                 }
                 Step::Leaf { depth, visits } => {
                     let path = next_path(depth);
                     let (node, key) = news.next().expect("a leaf without its node");
+                    let visits = in_time(visits);
+                    if visits == 0 {
+                        continue;
+                    }
                     let id = self.adopt(node, path);
                     self.sims_done += 1;
                     for &(n, e) in path {
@@ -939,6 +1105,9 @@ impl<G: Game> Search<G> {
                 Step::Hit { depth, value } => {
                     let path = next_path(depth);
                     let (node, _) = news.next().expect("a cached position without its node");
+                    if in_time(1) == 0 {
+                        continue;
+                    }
                     let id = self.adopt(node, path);
                     self.sims_done += 1;
                     self.path.clear();
@@ -949,6 +1118,10 @@ impl<G: Game> Search<G> {
                 Step::Ended { depth, visits } => {
                     let path = next_path(depth);
                     let (node, _) = news.next().expect("a finished game without its node");
+                    let visits = in_time(visits);
+                    if visits == 0 {
+                        continue;
+                    }
                     let id = self.adopt(node, path);
                     let outcome = self.nodes[id as usize].terminal.expect("a finished game");
                     // A terminal child settles this edge for good, as in
@@ -964,6 +1137,10 @@ impl<G: Game> Search<G> {
                 }
                 Step::Collision { depth, visits } => {
                     let path = next_path(depth);
+                    let visits = in_time(visits);
+                    if visits == 0 {
+                        continue;
+                    }
                     for &(n, e) in path {
                         self.nodes[n as usize].edges[e].inflight += visits;
                     }
@@ -973,6 +1150,7 @@ impl<G: Game> Search<G> {
                 }
                 Step::Settled { depth, child, visits, value } => {
                     let path = next_path(depth);
+                    let visits = in_time(visits);
                     self.path.clear();
                     self.path.extend_from_slice(path);
                     for _ in 0..visits {
