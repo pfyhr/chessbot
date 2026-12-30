@@ -1,0 +1,45 @@
+[1m[31m       _
+|   _ | |
+|_ |_ |_|[0m v0.32.1 built Dec 30 2026
+Loading weights file from: /root/lc0net/net.pb.gz
+Switching to [cuda-fp16]...
+CUDA Runtime version: 13.2.0
+Latest version of CUDA supported by the driver: 13.4.0
+GPU: NVIDIA GeForce RTX 5090
+GPU memory: 31.4476 Gb
+GPU clock frequency: 2512 MHz
+GPU compute capability: 12.0
+L2 cache capacity: 100663296
+Benchmark batch size 16 with inference average time 0.342669ms - throughput 46692.3 nps.
+Benchmark batch size 32 with inference average time 0.399301ms - throughput 80140 nps.
+Benchmark batch size 48 with inference average time 0.469733ms - throughput 102186 nps.
+Benchmark batch size 64 with inference average time 0.531389ms - throughput 120439 nps.
+Benchmark batch size 80 with inference average time 0.609844ms - throughput 131181 nps.
+Benchmark batch size 96 with inference average time 0.693066ms - throughput 138515 nps.
+Benchmark batch size 112 with inference average time 0.760474ms - throughput 147276 nps.
+Benchmark batch size 128 with inference average time 0.826105ms - throughput 154944 nps.
+Benchmark batch size 144 with inference average time 0.899247ms - throughput 160134 nps.
+Benchmark batch size 160 with inference average time 0.976837ms - throughput 163794 nps.
+Benchmark batch size 176 with inference average time 1.06615ms - throughput 165079 nps.
+Benchmark batch size 192 with inference average time 1.13585ms - throughput 169036 nps.
+Benchmark batch size 208 with inference average time 1.209ms - throughput 172044 nps.
+Benchmark batch size 224 with inference average time 1.28105ms - throughput 174857 nps.
+Benchmark batch size 240 with inference average time 1.35314ms - throughput 177365 nps.
+Benchmark batch size 256 with inference average time 1.42981ms - throughput 179045 nps.
+Benchmark batch size 272 with inference average time 1.51098ms - throughput 180015 nps.
+Benchmark batch size 288 with inference average time 1.58328ms - throughput 181901 nps.
+Benchmark batch size 304 with inference average time 1.65744ms - throughput 183415 nps.
+Benchmark batch size 320 with inference average time 1.73848ms - throughput 184069 nps.
+Benchmark batch size 336 with inference average time 1.82314ms - throughput 184297 nps.
+Benchmark batch size 352 with inference average time 1.92929ms - throughput 182450 nps.
+Benchmark batch size 368 with inference average time 1.99562ms - throughput 184404 nps.
+Benchmark batch size 384 with inference average time 2.07204ms - throughput 185325 nps.
+Benchmark batch size 400 with inference average time 2.14745ms - throughput 186268 nps.
+Benchmark batch size 416 with inference average time 2.22217ms - throughput 187205 nps.
+Benchmark batch size 432 with inference average time 2.30343ms - throughput 187546 nps.
+Benchmark batch size 448 with inference average time 2.35362ms - throughput 190345 nps.
+Benchmark batch size 464 with inference average time 2.44766ms - throughput 189569 nps.
+Benchmark batch size 480 with inference average time 2.55941ms - throughput 187543 nps.
+Benchmark batch size 496 with inference average time 2.64084ms - throughput 187819 nps.
+Benchmark batch size 512 with inference average time 2.69567ms - throughput 189934 nps.
+LC0BENCH_DONE

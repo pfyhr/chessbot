@@ -14,14 +14,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
 import numpy as np
 import torch
 
-import chessbot_core as cc
-from chessbot.uci import Engine
+os.environ["AZ_TRT_ONE_GRAPH"] = "0"  # the stages are separate launches only this way
+
+import chessbot_core as cc  # noqa: E402
+from chessbot.uci import Engine  # noqa: E402
 
 
 def timed(fn, reps: int) -> float:

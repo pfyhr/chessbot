@@ -285,9 +285,9 @@ class TrtForward(PlayForward):
     before it has computed anything. TensorRT fuses the same network into
     about 50 layers: 0.17 ms for 32 positions against 0.41, 0.34 ms for 256
     against 0.83 (`bench/trt_trial.py`, RTX 5090). Unpacking the planes and
-    gathering the legal logits stay in PyTorch, as two small CUDA graphs
-    either side of the TensorRT call, all queued on one stream. An Lc0 net's
-    translation goes into the same two graphs (`Cut`).
+    gathering the legal logits stay in PyTorch, either side of the TensorRT
+    call, and the three are recorded together as one CUDA graph. An Lc0 net's
+    translation goes into the same two steps (`Cut`).
 
     One engine is built per batch size, in a couple of seconds each, and kept
     under `cache_dir()` keyed by the weights, the size, the TensorRT version
@@ -330,8 +330,17 @@ class TrtForward(PlayForward):
         logger = trt.Logger(trt.Logger.ERROR)
         runtime = trt.Runtime(logger)
 
+        # Unpacking, the engine and the gathering are recorded as one CUDA graph, so a call
+        # is one launch instead of two graphs either side of TensorRT's own queueing: 3 to
+        # 8 % more nodes a second (`bench/results/2026-12-30-call-split`). The engine is
+        # then built without auxiliary streams, which a recording on one stream cannot
+        # follow. AZ_TRT_ONE_GRAPH=0 keeps the three launches, for `bench/call_split.py`.
+        one_graph = os.environ.get("AZ_TRT_ONE_GRAPH", "1") != "0"
+        self.one_graph = one_graph
+
         def plan_for(b: int) -> bytes:
-            file = plans / f"{tag}-b{b}-trt{trt.__version__}-{card}.plan"
+            kind = "-aux0" if one_graph else ""
+            file = plans / f"{tag}-b{b}-trt{trt.__version__}-{card}{kind}.plan"
             if file.exists():
                 return file.read_bytes()
             builder = trt.Builder(logger)
@@ -346,6 +355,8 @@ class TrtForward(PlayForward):
             shape = (b, cut.planes, h, w)
             profile.set_shape("planes", shape, shape, shape)
             config.add_optimization_profile(profile)
+            if one_graph:
+                config.max_aux_streams = 0
             plan = builder.build_serialized_network(network, config)
             if plan is None:
                 raise RuntimeError(f"TensorRT built no engine for {b} positions")
@@ -397,6 +408,19 @@ class TrtForward(PlayForward):
                 ctx.set_input_shape("planes", (b, cut.planes, h, w))
                 for name, t in (("planes", x), ("policy", first), ("value", second)):
                     ctx.set_tensor_address(name, t.data_ptr())
+                if one_graph:
+                    def whole(ctx=ctx, bits=bits, scale=scale, x=x, marks=marks,
+                              first=first, second=second, legal=legal):
+                        unpack(bits, scale, x, marks)
+                        # Whatever stream is current: the side stream while warming up
+                        # and recording, never the engine's own.
+                        ctx.execute_async_v3(torch.cuda.current_stream().cuda_stream)
+                        return gather(first, second, legal, marks)
+
+                    graph, out = captured(whole)
+                    self.graphs[b] = (graph.replay, bits, scale, legal, out)
+                    self.keep.append((engine, ctx, x, first, second, marks, graph, None))
+                    continue
                 before, _ = captured(unpack, bits, scale, x, marks)
                 after, out = captured(gather, first, second, legal, marks)
 

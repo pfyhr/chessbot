@@ -1,0 +1,18 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+build has the level walk
+== speed: Leaves=128
+start        first  nodes    169008  nps   172942
+start        again  nodes    261597  nps   268187
+middlegame   first  nodes    129814  nps   133165
+middlegame   again  nodes    207796  nps   213137
+rook ending  first  nodes    302135  nps   310593
+rook ending  again  nodes    484798  nps   498914
+== speed: lc0 at its defaults
+start        first  nodes    175086  nps   327263
+start        again  nodes    352228  nps   381861
+middlegame   first  nodes    123448  nps   252449
+middlegame   again  nodes    224041  nps   281609
+rook ending  first  nodes    197556  nps   572626
+rook ending  again  nodes    349796  nps   763316
+SETUP_DONE
