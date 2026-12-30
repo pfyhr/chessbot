@@ -73,6 +73,11 @@ the positions). Two searches that differ in nothing that matters read about 0.02
   gathered.** They carry no value back. Taking them back when the gather ends changes nothing
   without overlap and nearly halves the distance with it.
 
+- **Narrower calls do not buy overlap's distance back** (`runs4.sh`, the fixed build at its
+  defaults): overlap at 48, 64, 96 and 128 leaves reads 0.032, 0.048, 0.042 and 0.042; without
+  overlap 64, 96 and 128 read 0.028, 0.035 and 0.019. Differences of this size are inside what
+  the measure resolves.
+
 ## 4. What changed in the code
 
 `4f5d135`, `f2d5517`: a level-walk call never commits more collisions than allowed (a full pass
