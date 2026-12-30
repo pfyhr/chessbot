@@ -1,0 +1,481 @@
+Indexing opening suite...
+Started game 1 of 200 (n1-attn vs n1-r10)
+Started game 6 of 200 (n1-r10 vs n1-attn)
+Started game 9 of 200 (n1-attn vs n1-r10)
+Started game 5 of 200 (n1-attn vs n1-r10)
+Started game 7 of 200 (n1-attn vs n1-r10)
+Started game 3 of 200 (n1-attn vs n1-r10)
+Started game 4 of 200 (n1-r10 vs n1-attn)
+Started game 8 of 200 (n1-r10 vs n1-attn)
+Started game 2 of 200 (n1-r10 vs n1-attn)
+Finished game 6 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 10 of 200 (n1-r10 vs n1-attn)
+Finished game 4 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 11 of 200 (n1-attn vs n1-r10)
+Finished game 3 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 12 of 200 (n1-r10 vs n1-attn)
+Finished game 9 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 13 of 200 (n1-attn vs n1-r10)
+Finished game 10 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 14 of 200 (n1-r10 vs n1-attn)
+Finished game 8 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 15 of 200 (n1-attn vs n1-r10)
+Finished game 1 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 16 of 200 (n1-r10 vs n1-attn)
+Finished game 7 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 17 of 200 (n1-attn vs n1-r10)
+Finished game 12 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 18 of 200 (n1-r10 vs n1-attn)
+Finished game 13 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 19 of 200 (n1-attn vs n1-r10)
+Finished game 11 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (n1-r10 vs n1-attn)
+Finished game 14 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 21 of 200 (n1-attn vs n1-r10)
+Finished game 2 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 22 of 200 (n1-r10 vs n1-attn)
+Finished game 20 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 23 of 200 (n1-attn vs n1-r10)
+Finished game 5 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 24 of 200 (n1-r10 vs n1-attn)
+Finished game 17 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 25 of 200 (n1-attn vs n1-r10)
+Finished game 15 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 200 (n1-r10 vs n1-attn)
+Finished game 16 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 27 of 200 (n1-attn vs n1-r10)
+Finished game 21 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 28 of 200 (n1-r10 vs n1-attn)
+Finished game 25 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 29 of 200 (n1-attn vs n1-r10)
+Finished game 23 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (n1-r10 vs n1-attn)
+Finished game 18 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 200 (n1-attn vs n1-r10)
+Finished game 22 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 32 of 200 (n1-r10 vs n1-attn)
+Finished game 19 (n1-attn vs n1-r10): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -15.80 +/- 115.55, nElo: -20.62 +/- 145.18
+LOS: 39.04 %, DrawRatio: 36.36 %, PairsRatio: 0.75
+Games: 22, Wins: 8, Losses: 9, Draws: 5, Points: 10.5 (47.73 %)
+Ptnml(0-2): [1, 3, 4, 2, 1], WL/DD Ratio: inf
+--------------------------------------------------
+Started game 33 of 200 (n1-attn vs n1-r10)
+Finished game 31 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (n1-r10 vs n1-attn)
+Finished game 32 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 200 (n1-attn vs n1-r10)
+Finished game 26 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 36 of 200 (n1-r10 vs n1-attn)
+Finished game 27 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 37 of 200 (n1-attn vs n1-r10)
+Finished game 30 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 38 of 200 (n1-r10 vs n1-attn)
+Finished game 35 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 39 of 200 (n1-attn vs n1-r10)
+Finished game 29 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 40 of 200 (n1-r10 vs n1-attn)
+Finished game 24 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 41 of 200 (n1-attn vs n1-r10)
+Finished game 36 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 42 of 200 (n1-r10 vs n1-attn)
+Finished game 33 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 43 of 200 (n1-attn vs n1-r10)
+Finished game 34 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (n1-r10 vs n1-attn)
+Finished game 37 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 45 of 200 (n1-attn vs n1-r10)
+Finished game 38 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 46 of 200 (n1-r10 vs n1-attn)
+Finished game 40 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 200 (n1-attn vs n1-r10)
+Finished game 28 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 48 of 200 (n1-r10 vs n1-attn)
+Finished game 42 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 49 of 200 (n1-attn vs n1-r10)
+Finished game 43 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 50 of 200 (n1-r10 vs n1-attn)
+Finished game 45 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 51 of 200 (n1-attn vs n1-r10)
+Finished game 47 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (n1-r10 vs n1-attn)
+Finished game 39 (n1-attn vs n1-r10): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -43.66 +/- 86.08, nElo: -56.36 +/- 107.67
+LOS: 15.25 %, DrawRatio: 35.00 %, PairsRatio: 0.62
+Games: 40, Wins: 11, Losses: 16, Draws: 13, Points: 17.5 (43.75 %)
+Ptnml(0-2): [3, 5, 7, 4, 1], WL/DD Ratio: 2.50
+--------------------------------------------------
+Started game 53 of 200 (n1-attn vs n1-r10)
+Finished game 46 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 54 of 200 (n1-r10 vs n1-attn)
+Finished game 44 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 55 of 200 (n1-attn vs n1-r10)
+Finished game 41 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 56 of 200 (n1-r10 vs n1-attn)
+Finished game 49 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 57 of 200 (n1-attn vs n1-r10)
+Finished game 51 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 200 (n1-r10 vs n1-attn)
+Finished game 48 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 59 of 200 (n1-attn vs n1-r10)
+Finished game 53 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 200 (n1-r10 vs n1-attn)
+Finished game 52 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 61 of 200 (n1-attn vs n1-r10)
+Finished game 55 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 62 of 200 (n1-r10 vs n1-attn)
+Finished game 56 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 63 of 200 (n1-attn vs n1-r10)
+Finished game 50 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 64 of 200 (n1-r10 vs n1-attn)
+Finished game 54 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 65 of 200 (n1-attn vs n1-r10)
+Finished game 57 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 66 of 200 (n1-r10 vs n1-attn)
+Finished game 60 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 67 of 200 (n1-attn vs n1-r10)
+Finished game 59 (n1-attn vs n1-r10): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -60.51 +/- 78.48, nElo: -71.64 +/- 89.41
+LOS: 5.82 %, DrawRatio: 31.03 %, PairsRatio: 0.54
+Games: 58, Wins: 16, Losses: 26, Draws: 16, Points: 24.0 (41.38 %)
+Ptnml(0-2): [6, 7, 9, 5, 2], WL/DD Ratio: 3.50
+--------------------------------------------------
+Started game 68 of 200 (n1-r10 vs n1-attn)
+Finished game 58 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 200 (n1-attn vs n1-r10)
+Finished game 62 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 70 of 200 (n1-r10 vs n1-attn)
+Finished game 66 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 71 of 200 (n1-attn vs n1-r10)
+Finished game 64 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 72 of 200 (n1-r10 vs n1-attn)
+Finished game 61 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 73 of 200 (n1-attn vs n1-r10)
+Finished game 65 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 74 of 200 (n1-r10 vs n1-attn)
+Finished game 63 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 75 of 200 (n1-attn vs n1-r10)
+Finished game 69 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 76 of 200 (n1-r10 vs n1-attn)
+Finished game 68 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 77 of 200 (n1-attn vs n1-r10)
+Finished game 67 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 200 (n1-r10 vs n1-attn)
+Finished game 70 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 79 of 200 (n1-attn vs n1-r10)
+Finished game 71 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (n1-r10 vs n1-attn)
+Finished game 74 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 81 of 200 (n1-attn vs n1-r10)
+Finished game 78 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 200 (n1-r10 vs n1-attn)
+Finished game 77 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 83 of 200 (n1-attn vs n1-r10)
+Finished game 80 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 84 of 200 (n1-r10 vs n1-attn)
+Finished game 76 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 85 of 200 (n1-attn vs n1-r10)
+Finished game 72 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 86 of 200 (n1-r10 vs n1-attn)
+Finished game 75 (n1-attn vs n1-r10): 1/2-1/2 {Draw by insufficient mating material}
+Started game 87 of 200 (n1-attn vs n1-r10)
+Finished game 82 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 88 of 200 (n1-r10 vs n1-attn)
+Finished game 73 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 89 of 200 (n1-attn vs n1-r10)
+Finished game 79 (n1-attn vs n1-r10): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -34.86 +/- 66.53, nElo: -40.66 +/- 76.13
+LOS: 14.76 %, DrawRatio: 25.00 %, PairsRatio: 0.76
+Games: 80, Wins: 24, Losses: 32, Draws: 24, Points: 36.0 (45.00 %)
+Ptnml(0-2): [7, 10, 10, 10, 3], WL/DD Ratio: 4.00
+--------------------------------------------------
+Started game 90 of 200 (n1-r10 vs n1-attn)
+Finished game 83 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 91 of 200 (n1-attn vs n1-r10)
+Finished game 87 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (n1-r10 vs n1-attn)
+Finished game 81 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 93 of 200 (n1-attn vs n1-r10)
+Finished game 89 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (n1-r10 vs n1-attn)
+Finished game 88 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (n1-attn vs n1-r10)
+Finished game 85 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 96 of 200 (n1-r10 vs n1-attn)
+Finished game 84 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 97 of 200 (n1-attn vs n1-r10)
+Finished game 95 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 98 of 200 (n1-r10 vs n1-attn)
+Finished game 86 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 99 of 200 (n1-attn vs n1-r10)
+Finished game 93 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 100 of 200 (n1-r10 vs n1-attn)
+Finished game 91 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 101 of 200 (n1-attn vs n1-r10)
+Finished game 92 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 102 of 200 (n1-r10 vs n1-attn)
+Finished game 90 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 103 of 200 (n1-attn vs n1-r10)
+Finished game 97 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (n1-r10 vs n1-attn)
+Finished game 98 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 105 of 200 (n1-attn vs n1-r10)
+Finished game 96 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 106 of 200 (n1-r10 vs n1-attn)
+Finished game 105 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 107 of 200 (n1-attn vs n1-r10)
+Finished game 99 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 108 of 200 (n1-r10 vs n1-attn)
+Finished game 100 (n1-r10 vs n1-attn): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -35.58 +/- 56.67, nElo: -43.88 +/- 68.79
+LOS: 10.56 %, DrawRatio: 32.65 %, PairsRatio: 0.74
+Games: 98, Wins: 29, Losses: 39, Draws: 30, Points: 44.0 (44.90 %)
+Ptnml(0-2): [8, 11, 16, 11, 3], WL/DD Ratio: 3.00
+--------------------------------------------------
+Started game 109 of 200 (n1-attn vs n1-r10)
+Finished game 101 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 110 of 200 (n1-r10 vs n1-attn)
+Finished game 107 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 111 of 200 (n1-attn vs n1-r10)
+Finished game 94 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 112 of 200 (n1-r10 vs n1-attn)
+Finished game 104 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 113 of 200 (n1-attn vs n1-r10)
+Finished game 102 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 114 of 200 (n1-r10 vs n1-attn)
+Finished game 108 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 115 of 200 (n1-attn vs n1-r10)
+Finished game 103 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 116 of 200 (n1-r10 vs n1-attn)
+Finished game 110 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 117 of 200 (n1-attn vs n1-r10)
+Finished game 109 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 118 of 200 (n1-r10 vs n1-attn)
+Finished game 114 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 119 of 200 (n1-attn vs n1-r10)
+Finished game 112 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 120 of 200 (n1-r10 vs n1-attn)
+Finished game 113 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 121 of 200 (n1-attn vs n1-r10)
+Finished game 111 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 122 of 200 (n1-r10 vs n1-attn)
+Finished game 117 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 123 of 200 (n1-attn vs n1-r10)
+Finished game 116 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 124 of 200 (n1-r10 vs n1-attn)
+Finished game 106 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 125 of 200 (n1-attn vs n1-r10)
+Finished game 119 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 126 of 200 (n1-r10 vs n1-attn)
+Finished game 120 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -27.01 +/- 53.78, nElo: -32.14 +/- 63.23
+LOS: 15.96 %, DrawRatio: 34.48 %, PairsRatio: 0.81
+Games: 116, Wins: 38, Losses: 47, Draws: 31, Points: 53.5 (46.12 %)
+Ptnml(0-2): [10, 11, 20, 12, 5], WL/DD Ratio: 4.00
+--------------------------------------------------
+Started game 127 of 200 (n1-attn vs n1-r10)
+Finished game 115 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 128 of 200 (n1-r10 vs n1-attn)
+Finished game 126 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 129 of 200 (n1-attn vs n1-r10)
+Finished game 121 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 130 of 200 (n1-r10 vs n1-attn)
+Finished game 123 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 131 of 200 (n1-attn vs n1-r10)
+Finished game 122 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 132 of 200 (n1-r10 vs n1-attn)
+Finished game 125 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 133 of 200 (n1-attn vs n1-r10)
+Finished game 124 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 134 of 200 (n1-r10 vs n1-attn)
+Finished game 130 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 135 of 200 (n1-attn vs n1-r10)
+Finished game 129 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (n1-r10 vs n1-attn)
+Finished game 127 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 137 of 200 (n1-attn vs n1-r10)
+Finished game 134 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 138 of 200 (n1-r10 vs n1-attn)
+Finished game 136 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 139 of 200 (n1-attn vs n1-r10)
+Finished game 128 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (n1-r10 vs n1-attn)
+Finished game 131 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 141 of 200 (n1-attn vs n1-r10)
+Finished game 135 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 142 of 200 (n1-r10 vs n1-attn)
+Finished game 132 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 143 of 200 (n1-attn vs n1-r10)
+Finished game 133 (n1-attn vs n1-r10): 1/2-1/2 {Draw by fifty moves rule}
+Started game 144 of 200 (n1-r10 vs n1-attn)
+Finished game 142 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 145 of 200 (n1-attn vs n1-r10)
+Finished game 139 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 146 of 200 (n1-r10 vs n1-attn)
+Finished game 118 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by fifty moves rule}
+Started game 147 of 200 (n1-attn vs n1-r10)
+Finished game 137 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 148 of 200 (n1-r10 vs n1-attn)
+Finished game 138 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 149 of 200 (n1-attn vs n1-r10)
+Finished game 140 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -24.86 +/- 48.36, nElo: -29.88 +/- 57.55
+LOS: 15.44 %, DrawRatio: 32.86 %, PairsRatio: 0.88
+Games: 140, Wins: 46, Losses: 56, Draws: 38, Points: 65.0 (46.43 %)
+Ptnml(0-2): [12, 13, 23, 17, 5], WL/DD Ratio: 4.75
+--------------------------------------------------
+Started game 150 of 200 (n1-r10 vs n1-attn)
+Finished game 141 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 151 of 200 (n1-attn vs n1-r10)
+Finished game 144 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 152 of 200 (n1-r10 vs n1-attn)
+Finished game 146 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 153 of 200 (n1-attn vs n1-r10)
+Finished game 143 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 154 of 200 (n1-r10 vs n1-attn)
+Finished game 150 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 155 of 200 (n1-attn vs n1-r10)
+Finished game 145 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 156 of 200 (n1-r10 vs n1-attn)
+Finished game 149 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 157 of 200 (n1-attn vs n1-r10)
+Finished game 151 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 158 of 200 (n1-r10 vs n1-attn)
+Finished game 153 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 159 of 200 (n1-attn vs n1-r10)
+Finished game 155 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 160 of 200 (n1-r10 vs n1-attn)
+Finished game 154 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 161 of 200 (n1-attn vs n1-r10)
+Finished game 152 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 162 of 200 (n1-r10 vs n1-attn)
+Finished game 148 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 163 of 200 (n1-attn vs n1-r10)
+Finished game 162 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 164 of 200 (n1-r10 vs n1-attn)
+Finished game 156 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 165 of 200 (n1-attn vs n1-r10)
+Finished game 158 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+Started game 166 of 200 (n1-r10 vs n1-attn)
+Finished game 160 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 167 of 200 (n1-attn vs n1-r10)
+Finished game 157 (n1-attn vs n1-r10): 1-0 {White mates}
+Started game 168 of 200 (n1-r10 vs n1-attn)
+Finished game 159 (n1-attn vs n1-r10): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -28.65 +/- 45.11, nElo: -34.76 +/- 54.17
+LOS: 10.43 %, DrawRatio: 34.18 %, PairsRatio: 0.86
+Games: 158, Wins: 52, Losses: 65, Draws: 41, Points: 72.5 (45.89 %)
+Ptnml(0-2): [14, 14, 27, 19, 5], WL/DD Ratio: 5.75
+--------------------------------------------------
+Started game 169 of 200 (n1-attn vs n1-r10)
+Finished game 169 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 170 of 200 (n1-r10 vs n1-attn)
+Finished game 147 (n1-attn vs n1-r10): 1/2-1/2 {Draw by insufficient mating material}
+Started game 171 of 200 (n1-attn vs n1-r10)
+Finished game 161 (n1-attn vs n1-r10): 1/2-1/2 {Draw by insufficient mating material}
+Started game 172 of 200 (n1-r10 vs n1-attn)
+Finished game 167 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 173 of 200 (n1-attn vs n1-r10)
+Finished game 166 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 174 of 200 (n1-r10 vs n1-attn)
+Finished game 168 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 175 of 200 (n1-attn vs n1-r10)
+Finished game 164 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (n1-r10 vs n1-attn)
+Finished game 163 (n1-attn vs n1-r10): 1/2-1/2 {Draw by insufficient mating material}
+Started game 177 of 200 (n1-attn vs n1-r10)
+Finished game 171 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 178 of 200 (n1-r10 vs n1-attn)
+Finished game 170 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 179 of 200 (n1-attn vs n1-r10)
+Finished game 173 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 180 of 200 (n1-r10 vs n1-attn)
+Finished game 174 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 181 of 200 (n1-attn vs n1-r10)
+Finished game 180 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 182 of 200 (n1-r10 vs n1-attn)
+Finished game 172 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 183 of 200 (n1-attn vs n1-r10)
+Finished game 178 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 184 of 200 (n1-r10 vs n1-attn)
+Finished game 182 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 185 of 200 (n1-attn vs n1-r10)
+Finished game 165 (n1-attn vs n1-r10): 1/2-1/2 {Draw by fifty moves rule}
+Started game 186 of 200 (n1-r10 vs n1-attn)
+Finished game 175 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (n1-attn vs n1-r10)
+Finished game 184 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 188 of 200 (n1-r10 vs n1-attn)
+Finished game 176 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 189 of 200 (n1-attn vs n1-r10)
+Finished game 179 (n1-attn vs n1-r10): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -35.25 +/- 41.90, nElo: -43.45 +/- 51.04
+LOS: 4.76 %, DrawRatio: 35.96 %, PairsRatio: 0.78
+Games: 178, Wins: 54, Losses: 72, Draws: 52, Points: 80.0 (44.94 %)
+Ptnml(0-2): [16, 16, 32, 20, 5], WL/DD Ratio: 3.00
+--------------------------------------------------
+Started game 190 of 200 (n1-r10 vs n1-attn)
+Finished game 185 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 191 of 200 (n1-attn vs n1-r10)
+Finished game 177 (n1-attn vs n1-r10): 1/2-1/2 {Draw by insufficient mating material}
+Started game 192 of 200 (n1-r10 vs n1-attn)
+Finished game 183 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (n1-attn vs n1-r10)
+Finished game 188 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 194 of 200 (n1-r10 vs n1-attn)
+Finished game 181 (n1-attn vs n1-r10): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 195 of 200 (n1-attn vs n1-r10)
+Finished game 186 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Started game 196 of 200 (n1-r10 vs n1-attn)
+Finished game 189 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 197 of 200 (n1-attn vs n1-r10)
+Finished game 195 (n1-attn vs n1-r10): 0-1 {Black mates}
+Started game 198 of 200 (n1-r10 vs n1-attn)
+Finished game 194 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 199 of 200 (n1-attn vs n1-r10)
+Finished game 190 (n1-r10 vs n1-attn): 1-0 {White mates}
+Started game 200 of 200 (n1-r10 vs n1-attn)
+Finished game 192 (n1-r10 vs n1-attn): 1-0 {White mates}
+Finished game 191 (n1-attn vs n1-r10): 0-1 {Black mates}
+Finished game 193 (n1-attn vs n1-r10): 0-1 {Black mates}
+Finished game 187 (n1-attn vs n1-r10): 0-1 {Black mates}
+Finished game 197 (n1-attn vs n1-r10): 1-0 {White mates}
+Finished game 196 (n1-r10 vs n1-attn): 1-0 {White mates}
+Finished game 200 (n1-r10 vs n1-attn): 0-1 {Black mates}
+Finished game 199 (n1-attn vs n1-r10): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -51.26 +/- 40.96, nElo: -61.74 +/- 48.39
+LOS: 0.62 %, DrawRatio: 34.34 %, PairsRatio: 0.67
+Games: 198, Wins: 57, Losses: 86, Draws: 55, Points: 84.5 (42.68 %)
+Ptnml(0-2): [21, 18, 34, 21, 5], WL/DD Ratio: 3.25
+--------------------------------------------------
+Finished game 198 (n1-r10 vs n1-attn): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of n1-attn vs n1-r10 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -48.96 +/- 40.72, nElo: -58.95 +/- 48.15
+LOS: 0.82 %, DrawRatio: 34.00 %, PairsRatio: 0.69
+Games: 200, Wins: 58, Losses: 86, Draws: 56, Points: 86.0 (43.00 %)
+Ptnml(0-2): [21, 18, 34, 22, 5], WL/DD Ratio: 3.25
+--------------------------------------------------
+Finished match
+Total Time: 03:02:01 (hours:minutes:seconds)
+

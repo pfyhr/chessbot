@@ -1,0 +1,11 @@
+2026-12-29 19:57:30 TRAIN_DONE pilot-res-6x96-1e-3 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 19:58:23 TRAIN_DONE pilot-res-6x96-2e-3 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 19:59:15 TRAIN_DONE pilot-res-6x96-4e-3 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 20:05:25 TRAIN_DONE pilot-attn-10x256-5e-4 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 20:11:19 TRAIN_DONE pilot-attn-10x256-1e-3 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 20:17:12 TRAIN_DONE pilot-attn-10x256-2e-3 stopped: step 2150, 8,806,400 positions, 0 branches unfinished
+2026-12-29 21:25:59 TRAIN_DONE res-6x96 stopped: step 91309, 374,001,664 positions, 0 branches unfinished
+2026-12-29 22:31:23 TRAIN_DONE res-10x128 stopped: step 91309, 374,001,664 positions, 0 branches unfinished
+2026-12-30 02:00:44 TRAIN_DONE res-15x192 stopped: step 91309, 374,001,664 positions, 0 branches unfinished
+2026-12-30 06:21:43 TRAIN_DONE attn-10x256 stopped: step 91309, 374,001,664 positions, 0 branches unfinished
+2026-12-30 06:21:43 N1_DONE

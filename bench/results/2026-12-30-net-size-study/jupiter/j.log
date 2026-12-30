@@ -1,0 +1,6 @@
+2026-12-30 01:32:09 n1-r6 off the line: ours                   MSE 0.074 r 0.816         MSE 0.210 r 0.713         MSE 0.305 r 0.689         MSE 0.309 r 0.692
+2026-12-30 01:41:31 n1-r10 off the line: ours                   MSE 0.072 r 0.818         MSE 0.206 r 0.716         MSE 0.280 r 0.698         MSE 0.297 r 0.700
+2026-12-30 03:03:43 n1-r10 against n1-r6 at 800, seed 7401: Elo: 63.23 +/- 43.78, nElo: 71.49 +/- 48.15 Games: 200, Wins: 87, Losses: 51, Draws: 62, Points: 118.0 (59.00 %) ; faults 0
+2026-12-30 06:47:48 n1-r6 against A2 at 800, seed 7402: Elo: -33.11 +/- 37.37, nElo: -43.08 +/- 48.15 Games: 200, Wins: 62, Losses: 81, Draws: 57, Points: 90.5 (45.25 %) ; faults 0
+2026-12-30 11:08:40 n1-r15 against n1-r10 at 800, seed 7403: Elo: 75.88 +/- 40.36, nElo: 93.92 +/- 48.15 Games: 200, Wins: 88, Losses: 45, Draws: 67, Points: 121.5 (60.75 %) ; faults 0
+2026-12-30 14:11:05 n1-attn against n1-r10 at 800, seed 7404: Elo: -48.96 +/- 40.72, nElo: -58.95 +/- 48.15 Games: 200, Wins: 58, Losses: 86, Draws: 56, Points: 86.0 (43.00 %) ; faults 0

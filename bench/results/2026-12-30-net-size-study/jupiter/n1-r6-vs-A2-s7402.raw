@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (n1-r6 vs A2)
+Started game 3 of 200 (n1-r6 vs A2)
+Started game 7 of 200 (n1-r6 vs A2)
+Started game 2 of 200 (A2 vs n1-r6)
+Started game 5 of 200 (n1-r6 vs A2)
+Started game 4 of 200 (A2 vs n1-r6)
+Started game 9 of 200 (n1-r6 vs A2)
+Started game 6 of 200 (A2 vs n1-r6)
+Started game 8 of 200 (A2 vs n1-r6)
+Finished game 7 (n1-r6 vs A2): 1-0 {White mates}
+Started game 10 of 200 (A2 vs n1-r6)
+Finished game 4 (A2 vs n1-r6): 1-0 {White mates}
+Started game 11 of 200 (n1-r6 vs A2)
+Finished game 5 (n1-r6 vs A2): 1-0 {White mates}
+Started game 12 of 200 (A2 vs n1-r6)
+Finished game 1 (n1-r6 vs A2): 1-0 {White mates}
+Started game 13 of 200 (n1-r6 vs A2)
+Finished game 3 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 14 of 200 (A2 vs n1-r6)
+Finished game 9 (n1-r6 vs A2): 1-0 {White mates}
+Started game 15 of 200 (n1-r6 vs A2)
+Finished game 8 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 16 of 200 (A2 vs n1-r6)
+Finished game 13 (n1-r6 vs A2): 1-0 {White mates}
+Started game 17 of 200 (n1-r6 vs A2)
+Finished game 2 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 18 of 200 (A2 vs n1-r6)
+Finished game 10 (A2 vs n1-r6): 1-0 {White mates}
+Started game 19 of 200 (n1-r6 vs A2)
+Finished game 6 (A2 vs n1-r6): 1-0 {White mates}
+Started game 20 of 200 (A2 vs n1-r6)
+Finished game 11 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 21 of 200 (n1-r6 vs A2)
+Finished game 15 (n1-r6 vs A2): 1-0 {White mates}
+Started game 22 of 200 (A2 vs n1-r6)
+Finished game 12 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 23 of 200 (n1-r6 vs A2)
+Finished game 14 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 24 of 200 (A2 vs n1-r6)
+Finished game 23 (n1-r6 vs A2): 1-0 {White mates}
+Started game 25 of 200 (n1-r6 vs A2)
+Finished game 18 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 26 of 200 (A2 vs n1-r6)
+Finished game 22 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 27 of 200 (n1-r6 vs A2)
+Finished game 16 (A2 vs n1-r6): 1-0 {White mates}
+Started game 28 of 200 (A2 vs n1-r6)
+Finished game 20 (A2 vs n1-r6): 1-0 {White mates}
+Started game 29 of 200 (n1-r6 vs A2)
+Finished game 21 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (A2 vs n1-r6)
+Finished game 17 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 31 of 200 (n1-r6 vs A2)
+Finished game 19 (n1-r6 vs A2): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 80.37 +/- 132.27, nElo: 96.51 +/- 145.18
+LOS: 90.37 %, DrawRatio: 54.55 %, PairsRatio: 4.00
+Games: 22, Wins: 13, Losses: 8, Draws: 1, Points: 13.5 (61.36 %)
+Ptnml(0-2): [1, 0, 6, 1, 3], WL/DD Ratio: inf
+--------------------------------------------------
+Started game 32 of 200 (A2 vs n1-r6)
+Finished game 32 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 33 of 200 (n1-r6 vs A2)
+Finished game 24 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (A2 vs n1-r6)
+Finished game 27 (n1-r6 vs A2): 1-0 {White mates}
+Started game 35 of 200 (n1-r6 vs A2)
+Finished game 28 (A2 vs n1-r6): 1-0 {White mates}
+Started game 36 of 200 (A2 vs n1-r6)
+Finished game 33 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 37 of 200 (n1-r6 vs A2)
+Finished game 31 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 38 of 200 (A2 vs n1-r6)
+Finished game 25 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 39 of 200 (n1-r6 vs A2)
+Finished game 26 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 40 of 200 (A2 vs n1-r6)
+Finished game 35 (n1-r6 vs A2): 1-0 {White mates}
+Started game 41 of 200 (n1-r6 vs A2)
+Finished game 30 (A2 vs n1-r6): 1-0 {White mates}
+Started game 42 of 200 (A2 vs n1-r6)
+Finished game 37 (n1-r6 vs A2): 1-0 {White mates}
+Started game 43 of 200 (n1-r6 vs A2)
+Finished game 29 (n1-r6 vs A2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 44 of 200 (A2 vs n1-r6)
+Finished game 34 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 45 of 200 (n1-r6 vs A2)
+Finished game 38 (A2 vs n1-r6): 1-0 {White mates}
+Started game 46 of 200 (A2 vs n1-r6)
+Finished game 42 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 47 of 200 (n1-r6 vs A2)
+Finished game 36 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 200 (A2 vs n1-r6)
+Finished game 39 (n1-r6 vs A2): 1-0 {White mates}
+Started game 49 of 200 (n1-r6 vs A2)
+Finished game 41 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 50 of 200 (A2 vs n1-r6)
+Finished game 47 (n1-r6 vs A2): 1-0 {White mates}
+Started game 51 of 200 (n1-r6 vs A2)
+Finished game 43 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (A2 vs n1-r6)
+Finished game 48 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 53 of 200 (n1-r6 vs A2)
+Finished game 45 (n1-r6 vs A2): 1-0 {White mates}
+Started game 54 of 200 (A2 vs n1-r6)
+Finished game 49 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 55 of 200 (n1-r6 vs A2)
+Finished game 40 (A2 vs n1-r6): 1/2-1/2 {Draw by stalemate}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 72.08 +/- 75.91, nElo: 102.10 +/- 102.66
+LOS: 97.44 %, DrawRatio: 54.55 %, PairsRatio: 4.00
+Games: 44, Wins: 24, Losses: 15, Draws: 5, Points: 26.5 (60.23 %)
+Ptnml(0-2): [1, 1, 12, 4, 4], WL/DD Ratio: inf
+--------------------------------------------------
+Started game 56 of 200 (A2 vs n1-r6)
+Finished game 46 (A2 vs n1-r6): 1-0 {White mates}
+Started game 57 of 200 (n1-r6 vs A2)
+Finished game 51 (n1-r6 vs A2): 1-0 {White mates}
+Started game 58 of 200 (A2 vs n1-r6)
+Finished game 50 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 59 of 200 (n1-r6 vs A2)
+Finished game 52 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 200 (A2 vs n1-r6)
+Finished game 57 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 61 of 200 (n1-r6 vs A2)
+Finished game 44 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 62 of 200 (A2 vs n1-r6)
+Finished game 55 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 63 of 200 (n1-r6 vs A2)
+Finished game 53 (n1-r6 vs A2): 1-0 {White mates}
+Started game 64 of 200 (A2 vs n1-r6)
+Finished game 56 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 65 of 200 (n1-r6 vs A2)
+Finished game 59 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (A2 vs n1-r6)
+Finished game 60 (A2 vs n1-r6): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 69.14 +/- 63.62, nElo: 102.80 +/- 91.00
+LOS: 98.66 %, DrawRatio: 50.00 %, PairsRatio: 3.67
+Games: 56, Wins: 29, Losses: 18, Draws: 9, Points: 33.5 (59.82 %)
+Ptnml(0-2): [1, 2, 14, 7, 4], WL/DD Ratio: inf
+--------------------------------------------------
+Started game 67 of 200 (n1-r6 vs A2)
+Finished game 54 (A2 vs n1-r6): 1-0 {White mates}
+Started game 68 of 200 (A2 vs n1-r6)
+Finished game 58 (A2 vs n1-r6): 1-0 {White mates}
+Started game 69 of 200 (n1-r6 vs A2)
+Finished game 61 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 70 of 200 (A2 vs n1-r6)
+Finished game 67 (n1-r6 vs A2): 1-0 {White mates}
+Started game 71 of 200 (n1-r6 vs A2)
+Finished game 66 (A2 vs n1-r6): 1-0 {White mates}
+Started game 72 of 200 (A2 vs n1-r6)
+Finished game 65 (n1-r6 vs A2): 1-0 {White mates}
+Started game 73 of 200 (n1-r6 vs A2)
+Finished game 68 (A2 vs n1-r6): 1-0 {White mates}
+Started game 74 of 200 (A2 vs n1-r6)
+Finished game 70 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 75 of 200 (n1-r6 vs A2)
+Finished game 62 (A2 vs n1-r6): 1/2-1/2 {Draw by insufficient mating material}
+Started game 76 of 200 (A2 vs n1-r6)
+Finished game 63 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 77 of 200 (n1-r6 vs A2)
+Finished game 64 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 200 (A2 vs n1-r6)
+Finished game 76 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 79 of 200 (n1-r6 vs A2)
+Finished game 71 (n1-r6 vs A2): 1-0 {White mates}
+Started game 80 of 200 (A2 vs n1-r6)
+Finished game 77 (n1-r6 vs A2): 1-0 {White mates}
+Started game 81 of 200 (n1-r6 vs A2)
+Finished game 74 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 200 (A2 vs n1-r6)
+Finished game 69 (n1-r6 vs A2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 83 of 200 (n1-r6 vs A2)
+Finished game 75 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 84 of 200 (A2 vs n1-r6)
+Finished game 72 (A2 vs n1-r6): 1/2-1/2 {Draw by insufficient mating material}
+Started game 85 of 200 (n1-r6 vs A2)
+Finished game 73 (n1-r6 vs A2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 86 of 200 (A2 vs n1-r6)
+Finished game 83 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 87 of 200 (n1-r6 vs A2)
+Finished game 79 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 88 of 200 (A2 vs n1-r6)
+Finished game 78 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 89 of 200 (n1-r6 vs A2)
+Finished game 81 (n1-r6 vs A2): 1-0 {White mates}
+Started game 90 of 200 (A2 vs n1-r6)
+Finished game 84 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 91 of 200 (n1-r6 vs A2)
+Finished game 80 (A2 vs n1-r6): 1-0 {White mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 29.73 +/- 55.85, nElo: 40.58 +/- 75.20
+LOS: 85.49 %, DrawRatio: 48.78 %, PairsRatio: 1.62
+Games: 82, Wins: 36, Losses: 29, Draws: 17, Points: 44.5 (54.27 %)
+Ptnml(0-2): [3, 5, 20, 8, 5], WL/DD Ratio: 9.00
+--------------------------------------------------
+Started game 92 of 200 (A2 vs n1-r6)
+Finished game 86 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 93 of 200 (n1-r6 vs A2)
+Finished game 88 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (A2 vs n1-r6)
+Finished game 91 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (n1-r6 vs A2)
+Finished game 82 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 200 (A2 vs n1-r6)
+Finished game 89 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 97 of 200 (n1-r6 vs A2)
+Finished game 85 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 98 of 200 (A2 vs n1-r6)
+Finished game 92 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 99 of 200 (n1-r6 vs A2)
+Finished game 87 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (A2 vs n1-r6)
+Finished game 96 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 101 of 200 (n1-r6 vs A2)
+Finished game 93 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 102 of 200 (A2 vs n1-r6)
+Finished game 90 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 103 of 200 (n1-r6 vs A2)
+Finished game 95 (n1-r6 vs A2): 1-0 {White mates}
+Started game 104 of 200 (A2 vs n1-r6)
+Finished game 97 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 105 of 200 (n1-r6 vs A2)
+Finished game 94 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 106 of 200 (A2 vs n1-r6)
+Finished game 100 (A2 vs n1-r6): 1-0 {White mates}
+Started game 107 of 200 (n1-r6 vs A2)
+Finished game 102 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 108 of 200 (A2 vs n1-r6)
+Finished game 101 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 109 of 200 (n1-r6 vs A2)
+Finished game 106 (A2 vs n1-r6): 1-0 {White mates}
+Started game 110 of 200 (A2 vs n1-r6)
+Finished game 99 (n1-r6 vs A2): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 27.85 +/- 50.11, nElo: 38.28 +/- 68.10
+LOS: 86.47 %, DrawRatio: 46.00 %, PairsRatio: 1.70
+Games: 100, Wins: 42, Losses: 34, Draws: 24, Points: 54.0 (54.00 %)
+Ptnml(0-2): [4, 6, 23, 12, 5], WL/DD Ratio: 6.67
+--------------------------------------------------
+Started game 111 of 200 (n1-r6 vs A2)
+Finished game 98 (A2 vs n1-r6): 1-0 {White mates}
+Started game 112 of 200 (A2 vs n1-r6)
+Finished game 105 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 113 of 200 (n1-r6 vs A2)
+Finished game 107 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 114 of 200 (A2 vs n1-r6)
+Finished game 104 (A2 vs n1-r6): 1-0 {White mates}
+Started game 115 of 200 (n1-r6 vs A2)
+Finished game 103 (n1-r6 vs A2): 1-0 {White mates}
+Started game 116 of 200 (A2 vs n1-r6)
+Finished game 112 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (n1-r6 vs A2)
+Finished game 108 (A2 vs n1-r6): 1-0 {White mates}
+Started game 118 of 200 (A2 vs n1-r6)
+Finished game 111 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 119 of 200 (n1-r6 vs A2)
+Finished game 116 (A2 vs n1-r6): 1-0 {White mates}
+Started game 120 of 200 (A2 vs n1-r6)
+Finished game 109 (n1-r6 vs A2): 1-0 {White mates}
+Started game 121 of 200 (n1-r6 vs A2)
+Finished game 110 (A2 vs n1-r6): 1-0 {White mates}
+Started game 122 of 200 (A2 vs n1-r6)
+Finished game 117 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (n1-r6 vs A2)
+Finished game 115 (n1-r6 vs A2): 1-0 {White mates}
+Started game 124 of 200 (A2 vs n1-r6)
+Finished game 119 (n1-r6 vs A2): 1-0 {White mates}
+Started game 125 of 200 (n1-r6 vs A2)
+Finished game 118 (A2 vs n1-r6): 1-0 {White mates}
+Started game 126 of 200 (A2 vs n1-r6)
+Finished game 114 (A2 vs n1-r6): 1-0 {White mates}
+Started game 127 of 200 (n1-r6 vs A2)
+Finished game 125 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 128 of 200 (A2 vs n1-r6)
+Finished game 124 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 129 of 200 (n1-r6 vs A2)
+Finished game 113 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 130 of 200 (A2 vs n1-r6)
+Finished game 121 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 131 of 200 (n1-r6 vs A2)
+Finished game 120 (A2 vs n1-r6): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 2.90 +/- 48.80, nElo: 3.71 +/- 62.16
+LOS: 54.66 %, DrawRatio: 43.33 %, PairsRatio: 1.12
+Games: 120, Wins: 47, Losses: 46, Draws: 27, Points: 60.5 (50.42 %)
+Ptnml(0-2): [7, 9, 26, 12, 6], WL/DD Ratio: 7.67
+--------------------------------------------------
+Started game 132 of 200 (A2 vs n1-r6)
+Finished game 123 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 133 of 200 (n1-r6 vs A2)
+Finished game 129 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 134 of 200 (A2 vs n1-r6)
+Finished game 132 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 135 of 200 (n1-r6 vs A2)
+Finished game 122 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 136 of 200 (A2 vs n1-r6)
+Finished game 128 (A2 vs n1-r6): 1-0 {White mates}
+Started game 137 of 200 (n1-r6 vs A2)
+Finished game 127 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 138 of 200 (A2 vs n1-r6)
+Finished game 130 (A2 vs n1-r6): 1-0 {White mates}
+Started game 139 of 200 (n1-r6 vs A2)
+Finished game 135 (n1-r6 vs A2): 1-0 {White mates}
+Started game 140 of 200 (A2 vs n1-r6)
+Finished game 131 (n1-r6 vs A2): 1-0 {White mates}
+Started game 141 of 200 (n1-r6 vs A2)
+Finished game 126 (A2 vs n1-r6): 1-0 {White mates}
+Started game 142 of 200 (A2 vs n1-r6)
+Finished game 136 (A2 vs n1-r6): 1-0 {White mates}
+Started game 143 of 200 (n1-r6 vs A2)
+Finished game 134 (A2 vs n1-r6): 1-0 {White mates}
+Started game 144 of 200 (A2 vs n1-r6)
+Finished game 142 (A2 vs n1-r6): 1-0 {White mates}
+Started game 145 of 200 (n1-r6 vs A2)
+Finished game 141 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 146 of 200 (A2 vs n1-r6)
+Finished game 139 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 147 of 200 (n1-r6 vs A2)
+Finished game 138 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 148 of 200 (A2 vs n1-r6)
+Finished game 137 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (n1-r6 vs A2)
+Finished game 140 (A2 vs n1-r6): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -12.41 +/- 46.65, nElo: -15.42 +/- 57.55
+LOS: 29.97 %, DrawRatio: 42.86 %, PairsRatio: 0.90
+Games: 140, Wins: 51, Losses: 56, Draws: 33, Points: 67.5 (48.21 %)
+Ptnml(0-2): [10, 11, 30, 12, 7], WL/DD Ratio: 5.00
+--------------------------------------------------
+Started game 150 of 200 (A2 vs n1-r6)
+Finished game 133 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 151 of 200 (n1-r6 vs A2)
+Finished game 146 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 152 of 200 (A2 vs n1-r6)
+Finished game 145 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 153 of 200 (n1-r6 vs A2)
+Finished game 143 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 154 of 200 (A2 vs n1-r6)
+Finished game 148 (A2 vs n1-r6): 1-0 {White mates}
+Started game 155 of 200 (n1-r6 vs A2)
+Finished game 150 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 156 of 200 (A2 vs n1-r6)
+Finished game 147 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 157 of 200 (n1-r6 vs A2)
+Finished game 144 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (A2 vs n1-r6)
+Finished game 149 (n1-r6 vs A2): 1-0 {White mates}
+Started game 159 of 200 (n1-r6 vs A2)
+Finished game 157 (n1-r6 vs A2): 1-0 {White mates}
+Started game 160 of 200 (A2 vs n1-r6)
+Finished game 151 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 161 of 200 (n1-r6 vs A2)
+Finished game 155 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (A2 vs n1-r6)
+Finished game 152 (A2 vs n1-r6): 1-0 {White mates}
+Started game 163 of 200 (n1-r6 vs A2)
+Finished game 154 (A2 vs n1-r6): 1-0 {White mates}
+Started game 164 of 200 (A2 vs n1-r6)
+Finished game 161 (n1-r6 vs A2): 1-0 {White mates}
+Started game 165 of 200 (n1-r6 vs A2)
+Finished game 153 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 166 of 200 (A2 vs n1-r6)
+Finished game 162 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 167 of 200 (n1-r6 vs A2)
+Finished game 159 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 168 of 200 (A2 vs n1-r6)
+Finished game 156 (A2 vs n1-r6): 1-0 {White mates}
+Started game 169 of 200 (n1-r6 vs A2)
+Finished game 164 (A2 vs n1-r6): 1-0 {White mates}
+Started game 170 of 200 (A2 vs n1-r6)
+Finished game 160 (A2 vs n1-r6): 0-1 {Black mates}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -28.29 +/- 44.54, nElo: -34.54 +/- 53.83
+LOS: 10.43 %, DrawRatio: 38.75 %, PairsRatio: 0.75
+Games: 160, Wins: 54, Losses: 67, Draws: 39, Points: 73.5 (45.94 %)
+Ptnml(0-2): [13, 15, 31, 14, 7], WL/DD Ratio: 5.20
+--------------------------------------------------
+Started game 171 of 200 (n1-r6 vs A2)
+Finished game 167 (n1-r6 vs A2): 1-0 {White mates}
+Started game 172 of 200 (A2 vs n1-r6)
+Finished game 163 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (n1-r6 vs A2)
+Finished game 166 (A2 vs n1-r6): 1-0 {White mates}
+Started game 174 of 200 (A2 vs n1-r6)
+Finished game 165 (n1-r6 vs A2): 1/2-1/2 {Draw by stalemate}
+Started game 175 of 200 (n1-r6 vs A2)
+Finished game 171 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (A2 vs n1-r6)
+Finished game 174 (A2 vs n1-r6): 1-0 {White mates}
+Started game 177 of 200 (n1-r6 vs A2)
+Finished game 168 (A2 vs n1-r6): 1-0 {White mates}
+Started game 178 of 200 (A2 vs n1-r6)
+Finished game 158 (A2 vs n1-r6): 1-0 {White mates}
+Started game 179 of 200 (n1-r6 vs A2)
+Finished game 170 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 180 of 200 (A2 vs n1-r6)
+Finished game 173 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 181 of 200 (n1-r6 vs A2)
+Finished game 169 (n1-r6 vs A2): 1-0 {White mates}
+Started game 182 of 200 (A2 vs n1-r6)
+Finished game 172 (A2 vs n1-r6): 1-0 {White mates}
+Started game 183 of 200 (n1-r6 vs A2)
+Finished game 176 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 184 of 200 (A2 vs n1-r6)
+Finished game 180 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 185 of 200 (n1-r6 vs A2)
+Finished game 181 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 186 of 200 (A2 vs n1-r6)
+Finished game 178 (A2 vs n1-r6): 1/2-1/2 {Draw by insufficient mating material}
+Started game 187 of 200 (n1-r6 vs A2)
+Finished game 179 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -33.66 +/- 41.85, nElo: -41.75 +/- 51.33
+LOS: 5.54 %, DrawRatio: 38.64 %, PairsRatio: 0.69
+Games: 176, Wins: 57, Losses: 74, Draws: 45, Points: 79.5 (45.17 %)
+Ptnml(0-2): [14, 18, 34, 15, 7], WL/DD Ratio: 4.67
+--------------------------------------------------
+Started game 188 of 200 (A2 vs n1-r6)
+Finished game 175 (n1-r6 vs A2): 1/2-1/2 {Draw by insufficient mating material}
+Started game 189 of 200 (n1-r6 vs A2)
+Finished game 182 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 190 of 200 (A2 vs n1-r6)
+Finished game 185 (n1-r6 vs A2): 1-0 {White mates}
+Started game 191 of 200 (n1-r6 vs A2)
+Finished game 177 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 192 of 200 (A2 vs n1-r6)
+Finished game 183 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 193 of 200 (n1-r6 vs A2)
+Finished game 189 (n1-r6 vs A2): 1-0 {White mates}
+Started game 194 of 200 (A2 vs n1-r6)
+Finished game 186 (A2 vs n1-r6): 1-0 {White mates}
+Started game 195 of 200 (n1-r6 vs A2)
+Finished game 188 (A2 vs n1-r6): 0-1 {Black mates}
+Started game 196 of 200 (A2 vs n1-r6)
+Finished game 191 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 197 of 200 (n1-r6 vs A2)
+Finished game 190 (A2 vs n1-r6): 1-0 {White mates}
+Started game 198 of 200 (A2 vs n1-r6)
+Finished game 192 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 199 of 200 (n1-r6 vs A2)
+Finished game 187 (n1-r6 vs A2): 0-1 {Black mates}
+Started game 200 of 200 (A2 vs n1-r6)
+Finished game 184 (A2 vs n1-r6): 0-1 {Black mates}
+Finished game 194 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 200 (A2 vs n1-r6): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 193 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 196 (A2 vs n1-r6): 0-1 {Black mates}
+Finished game 195 (n1-r6 vs A2): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 197 (n1-r6 vs A2): 1/2-1/2 {Draw by stalemate}
+Finished game 198 (A2 vs n1-r6): 1-0 {White mates}
+Finished game 199 (n1-r6 vs A2): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of n1-r6 vs A2 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -33.11 +/- 37.37, nElo: -43.08 +/- 48.15
+LOS: 3.97 %, DrawRatio: 42.00 %, PairsRatio: 0.66
+Games: 200, Wins: 62, Losses: 81, Draws: 57, Points: 90.5 (45.25 %)
+Ptnml(0-2): [14, 21, 42, 16, 7], WL/DD Ratio: 3.20
+--------------------------------------------------
+Finished match
+Total Time: 01:11:45 (hours:minutes:seconds)
+
