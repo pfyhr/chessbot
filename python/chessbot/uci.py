@@ -39,6 +39,10 @@ Options exposed to the GUI:
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
+    KeepTree     keep the tree from one move to the next (false by default):
+                 a search starts from what the last one built under the moves
+                 played since, as Lc0's does, and `go nodes` counts those
+                 visits as searched. PUCT only
     Device       mps / cpu / cuda
 """
 
@@ -247,6 +251,20 @@ class Engine:
         # About 200 bytes each, and they stay until the oldest are dropped.
         self.cache_size = 1_000_000
         self.evals = None  # (what the evaluations depend on, the cache)
+        # Start a move's search from the tree the last one built under the
+        # moves played since, instead of from nothing. The cache above saves
+        # the next search the network calls for what the last one saw; every
+        # node is still made and walked again, and where the card is fast
+        # that walk is what the time goes to. PUCT only
+        # (`Search::advance` in `mcts.rs`).
+        self.keep_tree = False
+        # The last move's search while the next may go on from it: what its
+        # tree depends on (`tree_stamp`), where its line starts, the moves
+        # from there to the position it searched, and the `ChessSearch`.
+        self.tree = None
+        # Tree nodes the search in hand started with. `report` leaves them
+        # out of the speed.
+        self.reused = 0
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
         # back to back, and swallowing the last two desyncs it permanently.
@@ -259,6 +277,11 @@ class Engine:
         self.searches_done = 0
         self.cache: dict[int, Net] = {}
         self.pos = cc.Position()
+        # How `pos` came about: the position `position` set, where its line
+        # starts ("startpos" or a FEN) and the moves from there. The position
+        # is kept to tell whether `pos` is still that one: tools set `pos`
+        # themselves, and the line then says nothing about it.
+        self.line = (self.pos, "startpos", ())
         # Rolling estimate of simulations per second, for time controls. Starts
         # deliberately low: overestimating loses games on time, underestimating
         # only loses a little depth, and the average corrects upward within a
@@ -339,6 +362,38 @@ class Engine:
             self.evals = (stamp, cc.EvalCache(self.cache_size))
         return self.evals[1]
 
+    def tree_stamp(self, cache) -> tuple:
+        """What a kept tree depends on besides its moves: the net and the
+        numeric path its values came by, the constants its visits were
+        steered by, the width its `ChessSearch` hands leaves out at, and the
+        cache it reads and fills. A search goes on from a tree only where all
+        of it still holds.
+        """
+        return (self.search, self.generation, self.lc0_net, self.device, self.forward_kind(),
+                self.precision, self.width(), self.cpuct, self.fpu_reduction,
+                self.policy_temperature, cache)
+
+    def continued(self, sims: int, cache):
+        """The last move's search with its tree advanced to the current
+        position, and the simulations it kept there; `(None, 0)` where this
+        search starts from nothing.
+
+        The position has to be the one that search had plus the moves played
+        since: usually our move and the reply, but any number will do, none
+        included, as long as the last search looked at them. A line that
+        starts elsewhere, takes a move back or leaves the tree gets a new
+        search, as does anything `tree_stamp` covers having changed.
+        """
+        pos, start, moves = self.line
+        if self.tree is None or pos is not self.pos:
+            return None, 0
+        stamp, start_then, moves_then, search = self.tree
+        if (stamp != self.tree_stamp(cache) or start != start_then
+                or moves[:len(moves_then)] != moves_then):
+            return None, 0
+        kept = search.advance(list(moves[len(moves_then):]), sims)
+        return (None, 0) if kept is None else (search, kept)
+
     def forward(self):
         """The graphed network call for this net and call width, or None where
         the eager call is used: off CUDA and on request.
@@ -401,6 +456,7 @@ class Engine:
             out(f"option name Compile type check default {str(self.compile).lower()}")
             out(f"option name NNCacheSize type spin default {self.cache_size} "
                 "min 0 max 100000000")
+            out(f"option name KeepTree type check default {str(self.keep_tree).lower()}")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
@@ -415,6 +471,8 @@ class Engine:
             self.set_option(args)
         elif cmd == "ucinewgame":
             self.pos = cc.Position()
+            self.line = (self.pos, "startpos", ())
+            self.tree = None
         elif cmd == "position":
             self.set_position(args)
         elif cmd == "go":
@@ -427,6 +485,8 @@ class Engine:
         return True
 
     def set_option(self, args: list[str]) -> None:
+        # Most options change what a kept tree depends on. None outlives one.
+        self.tree = None
         if "name" not in args:
             return
         text = " ".join(args)
@@ -472,6 +532,8 @@ class Engine:
             self.compile = value.lower() in ("true", "1", "on", "yes")
         elif name == "NNCacheSize":
             self.cache_size = max(0, int(value))
+        elif name == "KeepTree":
+            self.keep_tree = value.lower() in ("true", "1", "on", "yes")
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -482,16 +544,17 @@ class Engine:
             return
         if args[0] == "startpos":
             self.pos = cc.Position()
-            rest = args[1:]
+            start, rest = "startpos", args[1:]
         elif args[0] == "fen":
-            fen = " ".join(args[1:7])
-            self.pos = cc.Position.from_fen(fen)
+            start = " ".join(args[1:7])
+            self.pos = cc.Position.from_fen(start)
             rest = args[7:]
         else:
             return
-        if rest and rest[0] == "moves":
-            for mv in rest[1:]:
-                self.pos = self.pos.after(mv)
+        moves = rest[1:] if rest and rest[0] == "moves" else []
+        for mv in moves:
+            self.pos = self.pos.after(mv)
+        self.line = (self.pos, start, tuple(moves))
 
     # --- search -------------------------------------------------------------
 
@@ -545,10 +608,10 @@ class Engine:
             sims = MAX_TIMED_SIMS
         else:
             sims = budget_for(target, legal, self.root_actions)
-        best, detail, elapsed, done, nodes = self.run_search(sims, deadline)
+        best, detail, elapsed, done, nodes = self.run_search(sims, deadline, keep=True)
         self.report(detail, elapsed, done, nodes, best)
         log("#", f"clock allowed {seconds:.3f} used {elapsed:.3f} sims {done}/{sims} "
-                 f"sps {self.sps:.0f} cut {self.last['cut']}")
+                 f"sps {self.sps:.0f} cut {self.last['cut']} kept {self.last['kept']}")
         out(f"bestmove {best}")
         if self.last["quit"]:
             raise SystemExit(0)
@@ -680,34 +743,48 @@ class Engine:
             np.ascontiguousarray(values.astype(np.float32)[:n]),
         )
 
-    def run_search(self, sims: int, deadline: float | None = None):
+    def run_search(self, sims: int, deadline: float | None = None, keep: bool = False):
         """Search the current position for `sims` simulations.
 
         With a `deadline` (on `self.now`'s clock) the search also stops when
         the next network call would run past it, or when the GUI says `stop`,
         and reports its progress every `INFO_EVERY` seconds. The root is always
         evaluated first: without it there is no move to return.
+
+        `keep` marks the search for a move of a game. With `KeepTree` it goes
+        on from the last such search's tree where it can (`continued`) and
+        leaves its own for the next. The simulations kept count as done, as a
+        node limit counts them in Lc0: 300 kept and `sims` of 800 is 500 more,
+        and `done` comes back as 800. Any other search starts from nothing
+        and leaves nothing.
         """
         started = self.now()
         self.searches_done += 1
         cache = self.eval_cache()
         hits = cache.stats()[1] if cache is not None else 0
-        search = cc.ChessSearch(
-            [self.pos],
-            sims=sims,
-            max_considered=self.root_actions,
-            seed=self.rng.getrandbits(63),
-            root_noise=self.root_noise,
-            leaves=self.width(),
-            per_move=self.per_move,
-            c_visit=self.c_visit,
-            c_scale=self.c_scale,
-            puct=self.search == "puct",
-            cpuct=self.cpuct,
-            fpu_reduction=self.fpu_reduction,
-            policy_temperature=self.policy_temperature,
-            cache=cache,
-        )
+        keep = keep and self.keep_tree and self.search == "puct"
+        search, kept = self.continued(sims, cache) if keep else (None, 0)
+        # The last tree is in hand, advanced, or of no use to this search:
+        # let go of it before a new one is built.
+        self.tree = None
+        self.reused = int(search.nodes()[0]) if search is not None else 0
+        if search is None:
+            search = cc.ChessSearch(
+                [self.pos],
+                sims=sims,
+                max_considered=self.root_actions,
+                seed=self.rng.getrandbits(63),
+                root_noise=self.root_noise,
+                leaves=self.width(),
+                per_move=self.per_move,
+                c_visit=self.c_visit,
+                c_scale=self.c_scale,
+                puct=self.search == "puct",
+                cpuct=self.cpuct,
+                fpu_reduction=self.fpu_reduction,
+                policy_temperature=self.policy_temperature,
+                cache=cache,
+            )
         fwd = self.forward()
         # With `overlap`, `flying` is the call on the card while the tree is
         # walked for the next one. The core allows that under PUCT with
@@ -734,8 +811,9 @@ class Engine:
                     break
                 if (self.early_stop and self.search == "puct" and batches
                         and batches % EARLY_STOP_EVERY == 0 and t > started):
-                    to_come = ((deadline - t) * int(search.simulations()[0]) / (t - started)
-                               * 100.0 / self.early_stop)
+                    # The speed is that of the simulations run, not kept.
+                    run = int(search.simulations()[0]) - kept
+                    to_come = (deadline - t) * run / (t - started) * 100.0 / self.early_stop
                     if settled([v for _, v in search.root_visits()[0]], to_come):
                         cut = "settled"
                         break
@@ -791,14 +869,18 @@ class Engine:
             worst = max(worst, self.now() - t0)
         elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
-        # A handful of simulations is mostly the root call, not a speed.
-        if done >= 8:
-            self.sps = 0.5 * self.sps + 0.5 * (done / elapsed)
+        # A handful of simulations is mostly the root call, not a speed. The
+        # ones kept from the last search took none of this one's time.
+        if done - kept >= 8:
+            self.sps = 0.5 * self.sps + 0.5 * ((done - kept) / elapsed)
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
                          worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net,
-                         cached=cache.stats()[1] - hits if cache is not None else 0)
+                         cached=cache.stats()[1] - hits if cache is not None else 0,
+                         kept=kept)
+        if keep and self.line[0] is self.pos:
+            self.tree = (self.tree_stamp(cache), *self.line[1:], search)
         return (
             search.moves()[0],
             search.root_detail(),
@@ -812,9 +894,10 @@ class Engine:
 
         `nodes` is the cumulative total, which is what UCI means by the word and
         what a GUI counts against its own limits. Per-move counts belong in the
-        `info string` lines instead.
+        `info string` lines instead. Nodes of a kept tree are in the total and
+        not in the speed, as Lc0 reports them.
         """
-        ms, nps = int(elapsed * 1000), int(nodes / max(elapsed, 1e-6))
+        ms, nps = int(elapsed * 1000), int((nodes - self.reused) / max(elapsed, 1e-6))
         # The move being played goes first. `detail` is ranked over every root
         # move, but the search plays the best of the moves that survived the
         # halving, and a move dropped early can keep a higher score than the
@@ -863,14 +946,14 @@ class Engine:
 
         sims = self.budget(args)
         if sims > 0:
-            best, detail, elapsed, done, nodes = self.run_search(sims)
+            best, detail, elapsed, done, nodes = self.run_search(sims, keep=True)
             self.report(detail, elapsed, done, nodes, best)
             out(f"bestmove {best}")
             return
 
         seconds = self.seconds_available(args)
         if seconds is None:
-            best, detail, elapsed, done, nodes = self.run_search(self.sims)
+            best, detail, elapsed, done, nodes = self.run_search(self.sims, keep=True)
             self.report(detail, elapsed, done, nodes, best)
             out(f"bestmove {best}")
         else:
