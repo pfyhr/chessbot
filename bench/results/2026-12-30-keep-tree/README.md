@@ -50,7 +50,7 @@ row is yesterday's log from the other box.
 
 1. Spend the time early stop saves: scale the allowance by the measured share used, as Lc0's
    time manager does, then play the two pair matches again.
-2. KeepTree on by default: 440 games on TensorRT here without a fault or a loss on time, and
+2. KeepTree on by default: 640 games on TensorRT here without a fault or a loss on time, and
    the box passed the 193 tests of the card, cache, clock and keep-tree files. Its use together
    with overlap has not been run.
 3. The second thread walking the tree is still the large step: Lc0's is worth 104 Elo.

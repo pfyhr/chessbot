@@ -73,6 +73,8 @@ MOVE_OVERHEAD = 0.02  # seconds held back for picking the move and writing it
 CLOCK_SHARE = 0.5  # never plan to spend more than this share of the clock on one move
 MAX_TIMED_SIMS = 500_000  # about 1 KB a node; this is where memory, not time, decides
 EARLY_STOP_EVERY = 8  # network calls between two looks at whether the move is settled
+TIME_USE_RATE = 0.2  # weight of the last move in the running share of the allowance used
+TIME_USE_FLOOR = 0.3  # the allowance is never raised by more than one over this
 INFO_EVERY = 1.0  # seconds between progress reports during a clock search
 # Batch sizes the network is called with. A search asks for anything from 1 to
 # `Leaves` positions, and MPS builds a graph for every new input shape: about
@@ -242,6 +244,12 @@ class Engine:
         # speed so far times the time left, divided by this over 100 (Lc0's
         # smart pruning, which divides by 1.33). 0 is off. PUCT only.
         self.early_stop = 0
+        # The share of its allowance a clock move has been using, as a running
+        # mean over the moves played with early stop on. A game clock's share
+        # for the move is divided by it, so the time early stops leave is
+        # spent on the moves that do not stop early instead of being left on
+        # the clock at the end of the game (Lc0's time manager does the same).
+        self.time_use = 1.0
         # `torch.compile` the network before the graphs are captured: a
         # cheaper call, for a few seconds of start-up per batch size.
         self.compile = False
@@ -528,6 +536,7 @@ class Engine:
             self.overlap = value.lower() in ("true", "1", "on", "yes")
         elif name == "EarlyStop":
             self.early_stop = max(0, int(value))
+            self.time_use = 1.0
         elif name == "Compile":
             self.compile = value.lower() in ("true", "1", "on", "yes")
         elif name == "NNCacheSize":
@@ -610,8 +619,14 @@ class Engine:
             sims = budget_for(target, legal, self.root_actions)
         best, detail, elapsed, done, nodes = self.run_search(sims, deadline, keep=True)
         self.report(detail, elapsed, done, nodes, best)
+        use = ""
+        if self.early_stop and seconds > 0:
+            share = min(1.0, elapsed / seconds)
+            self.time_use = max(TIME_USE_FLOOR,
+                                self.time_use + TIME_USE_RATE * (share - self.time_use))
+            use = f" use {self.time_use:.2f}"
         log("#", f"clock allowed {seconds:.3f} used {elapsed:.3f} sims {done}/{sims} "
-                 f"sps {self.sps:.0f} cut {self.last['cut']} kept {self.last['kept']}")
+                 f"sps {self.sps:.0f} cut {self.last['cut']} kept {self.last['kept']}{use}")
         out(f"bestmove {best}")
         if self.last["quit"]:
             raise SystemExit(0)
@@ -635,7 +650,8 @@ class Engine:
         call after the last check of the clock. A game clock is a budget: the
         move gets an even share of what is left plus the increment, never more
         than `CLOCK_SHARE` of the clock, and a late move costs a little of the
-        rest rather than the game.
+        rest rather than the game. With early stop on, the even share is
+        divided by the share of it the moves so far have used.
         """
         opts = {}
         for i, a in enumerate(args):
@@ -651,7 +667,8 @@ class Engine:
                 return None
             inc = opts.get("winc" if self.pos.turn == "white" else "binc", 0)
             moves_left = max(10, opts.get("movestogo", 30))
-            seconds = min(ours / moves_left + inc, CLOCK_SHARE * ours) / 1000.0
+            share = (ours / moves_left + inc) / self.time_use
+            seconds = min(share, CLOCK_SHARE * ours) / 1000.0
         return max(0.0, seconds - MOVE_OVERHEAD)
 
     def pending_input(self) -> list[str]:
