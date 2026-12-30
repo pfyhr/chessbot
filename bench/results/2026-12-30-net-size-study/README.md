@@ -26,8 +26,9 @@ pilot (`logs/pilot.log`). Scripts in `box/`, logs in `logs/`.
 
 Top-1 and policy loss are on the held-out validation shards, for the annealed copy at each mark.
 
-- The 6x96 run took as long as the 10x128 run although its main line was done in 0.53 h at its
-  median rate. I have not found where the rest of its wall time went.
+- The 6x96 run took as long as the 10x128 run although its main line was done in 0.53 h. Its
+  last annealed copy took 0.6 h for 34M positions, where the 10x128's took 0.09 h. The download
+  had ended by then, so it was not waiting for data; I have not found the cause.
 - The attention net is behind at 85M and still closing at 340M (41.8, 45.3, 47.8 %), so one pass
   does not say where it ends. It costs four times the 10x128's time per position.
 - The 6x96 of this study reads 33 ± 37 Elo below the 6x96 we had (warm-A2) at 800 nodes: one
