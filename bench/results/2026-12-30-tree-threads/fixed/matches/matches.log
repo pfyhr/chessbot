@@ -1,0 +1,6 @@
+2026-12-30 14:56:35 pair_ov256-t3-c12: Elo: -31.35 +/- 23.00, nElo: -66.10 +/- 48.15 | Games: 200, Wins: 22, Losses: 40, Draws: 138, Points: 91.0 (45.50 %) | on time: 0
+2026-12-30 14:56:35 DONE pair ov256-t3-c12
+2026-12-30 15:46:09 pair_ov128-t3: Elo: -26.11 +/- 19.62, nElo: -64.39 +/- 48.15 | Games: 200, Wins: 10, Losses: 25, Draws: 165, Points: 92.5 (46.25 %) | on time: 0
+2026-12-30 15:46:09 DONE pair ov128-t3
+2026-12-30 15:46:09 best of the two: none (ov256-t3-c12 -66.10, ov128-t3 -64.39)
+2026-12-30 15:46:09 CHAIN_DONE

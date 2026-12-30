@@ -8,8 +8,13 @@ session), 5+0.05, TensorRT, Lc0's 96x8 net, one game at a time. Tree: `tree-thre
 leaves, -98 ± 26 with overlap at 256. At equal nodes it moved the root's visits as far from a
 narrow search as the old walk does at two to four times the width, because one call could carry
 several times the collisions it is allowed. Bounding them restores the old walk's quality, and
-taking the collisions back when the gather ends halves the cost of overlap for both walks. The
-fixed walk's games are in `fixed/`.**
+taking the collisions back when the gather ends halves the cost of overlap for both walks.**
+
+**The fixed walk still lost at the clock (section 5): -26 ± 20 with three threads and overlap at
+128 leaves, -31 ± 23 at 256 leaves, with 34 % and 64 % more nodes a second. One thread, 128
+leaves and no overlap stays the setting to play. The profile of a call says where its time goes:
+58 % in the network call, which costs about 0.3 ms before the first position, and almost none
+in Python between the calls.**
 
 ## 1. Matches (first version)
 
@@ -76,7 +81,77 @@ both walks take collisions back when the gather ends; the allowance is the optio
 (percent of `Leaves`, default 25). With one thread and no overlap the engine's output is what
 it was.
 
+## 5. The fixed walk on a card
+
+A second box of the same kind (RTX 5090, Ryzen 7 7800X3D, $0.40 an hour), tree `tree-threads`
+at `acb14e4` built from scratch, profile script from `call-profile` at `a38720e`. `fixed/`.
+
+**Matches.** Against one thread, 128 leaves, no overlap; all arms KeepTree, EarlyStop 133,
+TensorRT; 5+0.05, 200 games each, no game lost on time.
+
+| setting | won / drawn / lost | Elo | nodes a second, start position |
+|---|---|---:|---:|
+| 128 leaves, Overlap, TreeThreads 3 | 10 / 165 / 25 | **-26 ± 20** | 352k against 263k |
+| 256 leaves, Overlap, TreeThreads 3, Collisions 12 | 22 / 138 / 40 | **-31 ± 23** | 432k against 263k |
+
+Neither won, so the gate match against Lc0 was not played. Overlap and threads were not
+separated in these two matches.
+
+**Speeds.** One move of 1 s, first search, thousand nodes a second: start, middlegame, rook
+ending (`fixed/box/setup.log`).
+
+| setting | speed |
+|---|---|
+| 128 leaves | 263 / 196 / 510 |
+| 128, 3 threads | 277 / 216 / 520 |
+| 128, overlap | 319 / 260 / 563 |
+| 128, overlap, 3 threads | 352 / 299 / 594 |
+| 256, overlap | 388 / 304 / 606 |
+| 256, overlap, 3 threads | 429 / 400 / 708 |
+| 256, overlap, 4 threads | 456 / 413 / 798 |
+| 256, overlap, 3 threads, Collisions 12 | 432 / 388 / 709 |
+| 256, overlap, 4 threads, Collisions 12 | 454 / 411 / 771 |
+| Lc0 at its defaults | 792 / 577 / 1198 |
+
+**Where a call's time goes.** `bench/search_profile.py --phases`, 51,200 nodes on six positions,
+cache of a million, microseconds a node (`fixed/box/profile.log`). Gather is the tree walk with
+move generation, the cache and the encoding; apply is the backup; other is Python between them.
+
+| setting | nodes/s | network | gather | apply | other |
+|---|---:|---:|---:|---:|---:|
+| 128 leaves | 262k | 2.22 | 1.31 | 0.27 | 0.02 |
+| 256 leaves | 334k | 1.46 | 1.24 | 0.28 | 0.01 |
+| 128, 3 threads | 272k | 2.23 | 1.22 | 0.21 | 0.02 |
+| 256, 3 threads | 370k | 1.49 | 1.02 | 0.19 | 0.01 |
+| 128, overlap | 371k | 1.06 | 1.33 | 0.28 | 0.02 |
+| 256, overlap | 466k | 0.63 | 1.23 | 0.28 | 0.01 |
+| 128, overlap, 3 threads | 389k | 1.11 | 1.23 | 0.21 | 0.02 |
+| 256, overlap, 3 threads | 534k | 0.65 | 1.03 | 0.18 | 0.01 |
+| 256, overlap, 3 threads, Collisions 12 | 494k | 0.68 | 1.13 | 0.21 | 0.01 |
+| 256, overlap, 4 threads, Collisions 12 | 515k | 0.69 | 1.06 | 0.18 | 0.01 |
+
+The network by itself (same call, no search), milliseconds a call: 0.277 for 1 position, 0.351
+for 8, 0.355 for 32, 0.470 for 128, 0.605 for 256.
+
+- **Python between the calls is 1 % or less.** Moving the loop into Rust would not show.
+- **The network call is 58 % at the setting we play, and most of it does not depend on the
+  batch.** A call in the search takes 0.483 ms for 125 positions, the same as the network by
+  itself. About 0.3 ms of it is there for a single position; each further position between 128
+  and 256 costs about 1 µs. The profile does not say how those 0.3 ms split between the card,
+  the copies and the Python call into TensorRT.
+- **Three threads take 7 to 17 % off the gather**, not the factor the thread count suggests.
+- **With overlap the search waits on the network, not on the tree**: gather and apply of a call
+  at 256 leaves take 0.35 ms, the network call for its positions about 0.5 ms.
+- **The table of section 3 does not explain the two losses.** At 700 Elo for a unit it gives
+  -16 for overlap at 128 and -45 at 256 before any gain from speed; the games gave -26 and -31
+  after it.
+- 257 tests passed on the box, the card tests among them. The first try at this section, on
+  the box of the first version, never played: the sources were unpacked with dates older than
+  the first build, so the build step kept the old library (`fixed/box/setup.sh` now checks the
+  import).
+
 ## Files
 
 `matches/`, `box/`: the first version's games and the box's log. `width/`: scripts, each arm's
-root visits (`r25600/*.json`) and `width-table.txt`. `fixed/`: the fixed walk on a card.
+root visits (`r25600/*.json`) and `width-table.txt`. `fixed/`: the fixed walk on a card
+(section 5): games, the box's scripts and logs, the profile.
