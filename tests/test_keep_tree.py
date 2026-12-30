@@ -23,6 +23,7 @@ import torch
 
 from chessbot import uci
 from chessbot.net import Net, save_checkpoint, wdl_to_scalar
+from chessbot.pipeline import unpack_obs
 
 CALL = 0.010  # fake seconds per network call
 
@@ -47,18 +48,17 @@ def answer(search, net, packed: bool = False) -> int:
             return rows
         if packed:
             bits, scale, legal = batch
-            squares = (bits[:, :, None] >> np.arange(64, dtype=np.uint64)) & np.uint64(1)
-            obs = (squares * scale[:, :, None]).astype(np.float32).reshape(len(bits), *cc.OBS_SHAPE)
+            obs = unpack_obs(torch.from_numpy(bits.view(np.int64)), torch.from_numpy(scale), cc.OBS_SHAPE)
         else:
-            obs = batch
+            obs = torch.from_numpy(batch)
         with torch.no_grad():
-            logits, wdl = net(torch.from_numpy(obs))
-        logits = np.ascontiguousarray(logits.numpy())
+            logits, wdl = net(obs)
         values = wdl_to_scalar(wdl).numpy().astype(np.float32)
         if packed:
-            search.submit_packed(np.take_along_axis(logits, legal, axis=1), values)
+            compact = logits.gather(1, torch.from_numpy(legal).long())
+            search.submit_packed(np.ascontiguousarray(compact.numpy()), values)
         else:
-            search.submit(logits, values)
+            search.submit(np.ascontiguousarray(logits.numpy()), values)
         rows += len(obs)
 
 
