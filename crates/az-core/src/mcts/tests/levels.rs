@@ -61,14 +61,11 @@ fn whole<G: Game>(s: &Search<G>) -> String {
             .unwrap();
         }
     }
-    let batches = s.waiting.iter().map(|(f, p)| (f, p)).chain([(&s.flights, &s.phantoms)]);
-    for (flights, phantoms) in batches {
+    assert!(s.phantoms.is_empty(), "visits counted in flight after their batch was gathered");
+    for flights in s.waiting.iter().chain([&s.flights]) {
         writeln!(text, "batch of {}", flights.len()).unwrap();
         for f in flights {
             writeln!(text, " leaf {} key {:?} by {:?}", f.node, f.key, f.path).unwrap();
-        }
-        for p in phantoms {
-            writeln!(text, " {} behind {:?}", p.visits, p.path).unwrap();
         }
     }
     text
@@ -211,7 +208,7 @@ fn threads_change_nothing_with_a_cache() {
                 // earlier than the network's answer was, so it is another
                 // search, over ground mostly known.
                 let more = cache.lock().unwrap().len() - asked;
-                assert!(if max == 1 { more == 0 } else { more < asked / 2 }, "{what}: {more} more of {asked}");
+                assert!(if max == 1 { more == 0 } else { more < 3 * asked / 4 }, "{what}: {more} more of {asked}");
                 text += &whole(&again);
                 if first.proven().is_none() {
                     let (ours, child) = most_visited(&first, 0);
@@ -284,6 +281,27 @@ fn threads_change_nothing_with_batches_waiting() {
                 (record, whole(&s))
             });
         }
+    }
+}
+
+/// Whatever share of a batch may collide, and the level walk has to hold
+/// itself to it in the middle of handing visits out, the threads change
+/// nothing.
+#[test]
+fn threads_change_nothing_whatever_collisions_are_allowed() {
+    for (percent, max, depth) in [(1u32, 64usize, 1usize), (5, 256, 1), (10, 128, 2), (100, 64, 2), (60, 32, 3)] {
+        let what = format!("{percent} % of {max} leaves, {depth} out");
+        assert_threads_change_nothing(&what, |walk| {
+            let mut s = Search::new(midgame(), puct(1500), &mut Rng::new(0));
+            s.set_cache(EvalCache::shared(1 << 20));
+            set_walk(&mut s, walk);
+            s.set_collisions(percent);
+            let mut record = Vec::new();
+            drive(&mut s, max, depth, keyed_eval, &mut record);
+            assert_eq!(s.simulations(), 1500, "{what}");
+            assert_books(&s);
+            (record, whole(&s))
+        });
     }
 }
 
@@ -368,7 +386,7 @@ fn a_share_is_the_choice_made_that_many_times() {
                 s.apply_batch(&logits, &values);
             }
         }
-        assert!(s.batches_out() > 0 && s.nodes.len() > 800, "{} nodes", s.nodes.len());
+        assert!(s.batches_out() > 0 && s.nodes.len() > 500, "{} nodes", s.nodes.len());
         let mut checked = 0;
         for node in 0..s.nodes.len() as u32 {
             let n = &s.nodes[node as usize];

@@ -50,6 +50,11 @@ Options exposed to the GUI:
                  search for every number of threads, and another one than
                  at 1. For where the network is fast and the tree is what
                  the time goes to. PUCT only
+    Collisions   how many simulations of a network call may run into leaves
+                 that are waiting before the call goes out as it is, in
+                 percent of `Leaves` (25 by default). Lower, calls go out
+                 less full and their leaves are chosen closer to how one at
+                 a time would choose them. PUCT only
     Device       mps / cpu / cuda
 """
 
@@ -279,6 +284,10 @@ class Engine:
         # visits down the tree level by level, on that many threads: the
         # same search whatever the number, and another one than at 1.
         self.tree_threads = 1
+        # How many simulations of a network call may run into leaves that
+        # are waiting before the call goes out as it is, in percent of its
+        # leaves (`set_collisions` in `mcts.rs`). PUCT only.
+        self.collisions = 25
         # The last move's search while the next may go on from it: what its
         # tree depends on (`tree_stamp`), where its line starts, the moves
         # from there to the position it searched, and the `ChessSearch`.
@@ -392,7 +401,7 @@ class Engine:
         """
         return (self.search, self.generation, self.lc0_net, self.device, self.forward_kind(),
                 self.precision, self.width(), self.cpuct, self.fpu_reduction,
-                self.policy_temperature, cache, self.tree_threads)
+                self.policy_temperature, cache, self.tree_threads, self.collisions)
 
     def continued(self, sims: int, cache):
         """The last move's search with its tree advanced to the current
@@ -479,6 +488,7 @@ class Engine:
                 "min 0 max 100000000")
             out(f"option name KeepTree type check default {str(self.keep_tree).lower()}")
             out(f"option name TreeThreads type spin default {self.tree_threads} min 1 max 16")
+            out(f"option name Collisions type spin default {self.collisions} min 1 max 100")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
@@ -559,6 +569,8 @@ class Engine:
             self.keep_tree = value.lower() in ("true", "1", "on", "yes")
         elif name == "TreeThreads":
             self.tree_threads = min(16, max(1, int(value)))
+        elif name == "Collisions":
+            self.collisions = min(100, max(1, int(value)))
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -818,6 +830,7 @@ class Engine:
                 policy_temperature=self.policy_temperature,
                 cache=cache,
                 tree_threads=self.tree_threads,
+                collisions=self.collisions,
             )
         fwd = self.forward()
         # With `overlap`, `flying` is the call on the card while the tree is

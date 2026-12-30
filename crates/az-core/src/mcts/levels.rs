@@ -35,7 +35,7 @@
 //!
 //! * **A move never tried** whose position needs the network: one leaf to
 //!   send. Further visits handed to the same move have nothing to evaluate;
-//!   they stay counted in flight until the batch comes back, as the
+//!   they stay counted in flight until the batch is gathered, as the
 //!   collisions of the one-at-a-time walk do ([`Phantom`]).
 //! * **A leaf already waiting**: counted in flight in the same way.
 //! * **A position that ends the game, or one the search has settled**: every
@@ -45,8 +45,16 @@
 //!   pass has them, and by then the node has its edges.
 //!
 //! The passes of one call go on until the batch is full, the budget is
-//! spent, or a quarter of the batch size has run into waiting leaves, which
-//! is where the one-at-a-time walk sends a batch out too.
+//! spent, or as many visits as a batch is allowed
+//! ([`Search::set_collisions`], a quarter of its size unless set) have run
+//! into waiting leaves, which is where the one-at-a-time walk sends a batch
+//! out too. A pass is never handed more visits than may still collide, so
+//! that a call cannot collide more often than it is allowed: every one of
+//! those visits pushes the ones after it away from where the search would
+//! have gone, and a pass that was handed the whole batch while a third of
+//! it collided chose its leaves far from where the one-at-a-time walk
+//! does (0.18 against 0.06 in total variation of the root's visit shares,
+//! at 25,600 nodes and 256 leaves a call).
 //!
 //! This is not the search the one-at-a-time walk makes, except with one leaf
 //! to a call, where it is that search to the last bit. There a value found on
@@ -520,7 +528,7 @@ impl<G: Game> Search<G> {
     pub(super) fn prepare_batch_levels(&mut self, max: usize) -> usize {
         // As one simulation after another: a batch with this many visits
         // gone to waiting leaves goes out as it is.
-        let allowed = max.div_ceil(4) as u32;
+        let allowed = self.allowed(max) as u32;
         let patience = (32 * max).max(64);
         let mut tally = Tally::default();
         let mut rested = false;
@@ -532,6 +540,8 @@ impl<G: Game> Search<G> {
             // Every visit handed out is at most one simulation, so the
             // budget is never overrun.
             let want = ((max - self.flights.len()) as u32).min(self.cfg.sims - self.sims_done);
+            // Nor are the collisions allowed: a visit is at most one.
+            let want = want.min(allowed - tally.collided);
             let (chunk, mut tasks) = self.walk_from_root(want);
             self.commit(chunk, &mut tasks, &mut tally);
             if tally.collided >= allowed {
@@ -1001,9 +1011,9 @@ impl<G: Game> Search<G> {
     /// A leaf's edges depend on its own position and logits and on nothing
     /// in the tree.
     pub(super) fn apply_batch_levels<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a> + Sync) {
-        let (flights, phantoms) = match self.waiting.pop_front() {
+        let flights = match self.waiting.pop_front() {
             Some(batch) => batch,
-            None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
+            None => std::mem::take(&mut self.flights),
         };
         debug_assert_eq!(values.len(), flights.len());
         const ROWS: usize = 16;
@@ -1067,7 +1077,6 @@ impl<G: Game> Search<G> {
             self.backup(flight.node, values[k]);
             self.spare_paths.push(path);
         }
-        self.take_back(phantoms);
     }
 
     // --- the batch, for the network ----------------------------------------------
@@ -1137,18 +1146,12 @@ impl<G: Game> Search<G> {
                 add(code(e.proven));
             }
         }
-        let batches = self.waiting.iter().map(|(f, p)| (f, p)).chain([(&self.flights, &self.phantoms)]);
-        for (flights, phantoms) in batches {
+        for flights in self.waiting.iter().chain([&self.flights]) {
             add(flights.len() as u64);
             for f in flights {
                 add(u64::from(f.node));
                 add(f.key.map_or(1, |k| k.wrapping_mul(3)));
                 f.path.iter().for_each(|&(n, e)| add(u64::from(n) << 32 | e as u64));
-            }
-            add(phantoms.len() as u64);
-            for p in phantoms {
-                add(u64::from(p.visits));
-                p.path.iter().for_each(|&(n, e)| add(u64::from(n) << 32 | e as u64));
             }
         }
         h

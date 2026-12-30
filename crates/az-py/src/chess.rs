@@ -682,7 +682,12 @@ impl PyChessSearch {
     /// count. `level_walk=True` asks for that walk whatever the count, so
     /// with `tree_threads=1` it runs on the calling thread alone; `False`
     /// keeps the old walk.
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None, cache=None, tree_threads=1, level_walk=None))]
+    ///
+    /// `collisions` is how many simulations of a call may run into leaves
+    /// that are waiting before the call goes out as it is, as a percentage
+    /// of `leaves`, from 1 to 100 (`az_core::mcts::Search::set_collisions`).
+    /// Under PUCT; 25 is what it always was.
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None, cache=None, tree_threads=1, level_walk=None, collisions=25))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         positions: Vec<PyPosition>,
@@ -701,6 +706,7 @@ impl PyChessSearch {
         cache: Option<PyRef<'_, PyEvalCache>>,
         tree_threads: usize,
         level_walk: Option<bool>,
+        collisions: u32,
     ) -> Self {
         let base = Config::default();
         let rule = Puct::default();
@@ -729,6 +735,7 @@ impl PyChessSearch {
                 if puct && level_walk.unwrap_or(tree_threads > 1) {
                     s.set_level_walk(tree_threads);
                 }
+                s.set_collisions(collisions);
                 s
             })
             .collect();
@@ -926,6 +933,13 @@ impl PyChessSearch {
     #[getter]
     fn tree_threads(&self) -> usize {
         self.searches.first().map_or(1, |s| s.tree_threads())
+    }
+
+    /// The share of a call's leaves that may collide before it goes out, in
+    /// percent.
+    #[getter]
+    fn collisions(&self) -> u32 {
+        self.searches.first().map_or(25, |s| s.collisions())
     }
 
     /// Whether batches are gathered by the level walk.

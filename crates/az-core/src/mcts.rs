@@ -414,14 +414,22 @@ pub struct Search<G: Game> {
     /// Batched driving only: simulations that reached a leaf and are waiting
     /// for the network.
     flights: Vec<Flight>,
-    /// Batched driving under PUCT only: paths of simulations that ran into a
-    /// leaf already waiting. They stay counted in flight until the batch
-    /// comes back, so the simulations after them go elsewhere.
+    /// Batched driving under PUCT only, while a batch is gathered: paths of
+    /// simulations that ran into a leaf already waiting. They stay counted
+    /// in flight until the batch is gathered, so the simulations after them
+    /// go elsewhere, and no longer: see [`Search::close_batch`].
     phantoms: Vec<Phantom>,
-    /// Batched driving under PUCT only: batches handed out before the newest
-    /// one whose results have not come back, oldest first, each with its
-    /// flights and its phantoms. See [`Search::prepare_batch`].
-    waiting: VecDeque<(Vec<Flight>, Vec<Phantom>)>,
+    /// Batched driving under PUCT only: the leaves of batches handed out
+    /// before the newest one whose results have not come back, oldest
+    /// first. See [`Search::prepare_batch`].
+    waiting: VecDeque<Vec<Flight>>,
+    /// Batched driving under PUCT only: how many simulations of a batch may
+    /// run into waiting leaves before it goes out as it is, as a percentage
+    /// of the batch's size. See [`Search::set_collisions`].
+    collisions: u32,
+    /// In tests: how many did, in the batch gathered last.
+    #[cfg(test)]
+    collided: u32,
     /// Scratch for `expand_node` under PUCT: a prior and the raw logit, one
     /// per legal move.
     keys: Vec<(f32, f32)>,
@@ -508,6 +516,9 @@ impl<G: Game> Search<G> {
             flights: Vec::new(),
             phantoms: Vec::new(),
             waiting: VecDeque::new(),
+            collisions: 25,
+            #[cfg(test)]
+            collided: 0,
             keys: Vec::new(),
             spare_paths: Vec::new(),
             cache: None,
@@ -775,7 +786,7 @@ impl<G: Game> Search<G> {
                 return 0;
             }
             if !self.flights.is_empty() {
-                let batch = (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms));
+                let batch = std::mem::take(&mut self.flights);
                 self.waiting.push_back(batch);
             }
             return self.prepare_batch_puct(max);
@@ -875,16 +886,16 @@ impl<G: Game> Search<G> {
     /// flight, until `max` of them wait on the network.
     ///
     /// A simulation that arrives at a leaf already waiting has found nothing
-    /// to evaluate. Its path is kept in flight for this batch all the same,
-    /// which is what sends the next one somewhere else, and taken back when
-    /// the results arrive. A batch made mostly of those would be a search of
-    /// where the network is slow rather than of the position, so after a
-    /// quarter of `max` the batch goes out as it is.
+    /// to evaluate. Its path is kept in flight while the batch is gathered
+    /// all the same, which is what sends the next one somewhere else. A
+    /// batch made mostly of those would be a search of where the network is
+    /// slow rather than of the position, so after a quarter of `max`
+    /// ([`Search::set_collisions`]) the batch goes out as it is.
     fn prepare_batch_puct(&mut self, max: usize) -> usize {
         if self.levels.is_some() {
             return self.prepare_batch_levels(max);
         }
-        let allowed = max.div_ceil(4);
+        let allowed = self.allowed(max);
         // Leaves found in the cache cost no call, so a walk through cached
         // ground could go on for a long time before `max` leaves need one.
         // After this many of them the call returns with the leaves it has,
@@ -933,26 +944,58 @@ impl<G: Game> Search<G> {
         self.close_batch(rested)
     }
 
-    /// The end of a PUCT batch's gathering, however it was gathered: with no
-    /// leaf to send, say whether the search is over, and take back what no
-    /// batch will carry. Returns the leaves waiting.
+    /// The end of a PUCT batch's gathering, however it was gathered: stop
+    /// counting the simulations that found nothing to evaluate, and with no
+    /// leaf to send say whether the search is over. Returns the leaves
+    /// waiting.
+    ///
+    /// The simulations that ran into waiting leaves were counted in flight
+    /// to send the rest of the batch elsewhere. That is all they are for.
+    /// Kept until the batch came back, as they were at first, they changed
+    /// nothing as long as a batch was answered before the next was asked
+    /// for; but a batch gathered while this one is out would have been
+    /// steered away from where they went by visits that never bring a value
+    /// back. Measured at 25,600 nodes with 256 leaves a call and one batch
+    /// out, that put the root's visit shares 0.14 from the narrow search's
+    /// in total variation, against 0.08 with them taken back here
+    /// (`bench/results/2026-12-30-tree-threads`). The leaves themselves
+    /// stay counted until their results arrive.
     fn close_batch(&mut self, rested: bool) -> usize {
-        if self.flights.is_empty() {
-            if self.waiting.is_empty() {
-                // Out of budget, or the root is settled -- or resting, and
-                // then the search is not over. A collision needs a leaf in
-                // flight, so there is nothing to take back.
-                debug_assert!(self.phantoms.is_empty());
-                self.finished = !rested;
-            } else {
-                // Every simulation ran into a leaf of a batch still out, or
-                // the budget is spent. No batch goes out to carry these
-                // paths, so they are taken back now.
-                let phantoms = std::mem::take(&mut self.phantoms);
-                self.take_back(phantoms);
-            }
+        #[cfg(test)]
+        {
+            self.collided = self.phantoms.iter().map(|p| p.visits).sum();
+        }
+        let phantoms = std::mem::take(&mut self.phantoms);
+        self.take_back(phantoms);
+        if self.flights.is_empty() && self.waiting.is_empty() {
+            // Out of budget, or the root is settled -- or resting, and then
+            // the search is not over.
+            self.finished = !rested;
         }
         self.flights.len()
+    }
+
+    /// How many simulations of a batch of `max` may run into waiting leaves
+    /// before it goes out as it is.
+    fn allowed(&self, max: usize) -> usize {
+        (max * self.collisions as usize).div_ceil(100).max(1)
+    }
+
+    /// How many simulations of a batch may run into leaves that are waiting
+    /// before the batch goes out as it is, as a percentage of the size
+    /// asked for: 25 unless set, between 1 and 100. Under PUCT, batched;
+    /// the halving search has no collisions.
+    ///
+    /// Each such simulation is counted in flight while the batch is
+    /// gathered, so the more of them a batch may have, the fuller it gets
+    /// and the further from the best lines its last leaves are chosen.
+    pub fn set_collisions(&mut self, percent: u32) {
+        self.collisions = percent.clamp(1, 100);
+    }
+
+    /// See [`Search::set_collisions`].
+    pub fn collisions(&self) -> u32 {
+        self.collisions
     }
 
     /// Stop counting `phantoms` as visits in flight.
@@ -1014,9 +1057,9 @@ impl<G: Game> Search<G> {
         if self.levels.is_some() && self.cfg.puct.is_some() {
             return self.apply_batch_levels(values, row);
         }
-        let (flights, phantoms) = match self.waiting.pop_front() {
+        let flights = match self.waiting.pop_front() {
             Some(batch) => batch,
-            None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
+            None => std::mem::take(&mut self.flights),
         };
         debug_assert_eq!(values.len(), flights.len());
         for (k, flight) in flights.into_iter().enumerate() {
@@ -1036,7 +1079,6 @@ impl<G: Game> Search<G> {
             self.backup(flight.node, values[k]);
             self.spare_paths.push(path);
         }
-        self.take_back(phantoms);
     }
 
     /// A copy of the path just walked, for a simulation that has to wait. The
@@ -3501,5 +3543,6 @@ mod tests {
         assert!(!s.advance(&[], 64) && !s.advance(&[3], 64));
     }
 
+    mod collisions;
     mod levels;
 }
