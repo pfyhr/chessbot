@@ -2,5 +2,7 @@ change,against,games,won,drawn,lost,elo,err,verdict
 Kept tree,plain,200,33,148,19,24,23,kept
 Kept tree and early stop,plain,200,23,153,24,-2,21,replaced
 Early stop with its time spent,kept tree,200,42,148,10,56,22,kept
-Three tree threads (first walk),one thread,200,18,155,27,-16,22,rejected; fixed walk in test
-Three tree threads with overlap and 256 leaves (first walk),one thread,200,10,125,65,-98,26,rejected; fixed walk in test
+Three tree threads (first walk),one thread,200,18,155,27,-16,22,rejected
+Three tree threads with overlap and 256 leaves (first walk),one thread,200,10,125,65,-98,26,rejected
+Three tree threads with overlap (fixed walk),one thread,200,10,165,25,-26,20,rejected
+Three tree threads with overlap and 256 leaves (fixed walk),one thread,200,22,138,40,-31,23,rejected
