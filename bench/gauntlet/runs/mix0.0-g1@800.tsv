@@ -1,0 +1,5 @@
+# mix0.0-g1@800: mix0.0 generation 1, 800 nodes, PUCT, 8 leaves a call; engine 750a5b8-dirty
+mix0.0-g1@800	lc0-96x8@200	44	32	24
+mix0.0-g1@800	lc0-96x8@800	12	30	58
+mix0.0-g1@800	sf19@1000	53	24	23
+mix0.0-g1@800	sf19@4000	6	15	79

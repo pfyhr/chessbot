@@ -1,0 +1,5 @@
+# offline-g1@800: offline generation 1, 800 nodes, PUCT, 8 leaves a call; engine c7949d6
+offline-g1@800	lc0-96x8@200	58	22	20
+offline-g1@800	lc0-96x8@800	24	45	31
+offline-g1@800	sf19@1000	66	20	14
+offline-g1@800	sf19@4000	6	32	62
