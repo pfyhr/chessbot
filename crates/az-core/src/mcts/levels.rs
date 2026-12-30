@@ -28,8 +28,8 @@
 //! So a pass is a function of the tree it started from and the visits it was
 //! given, and of nothing else: not of how many threads there are, nor of
 //! which of them ran first. Every thread count builds the same tree, node
-//! for node and bit for bit, and so does this walk on one thread with no
-//! pool at all, which is the test that holds it there.
+//! for node and bit for bit, and so does this walk on the calling thread
+//! alone, which is the test that holds it there.
 //!
 //! What a visit comes to:
 //!
@@ -419,7 +419,8 @@ impl<G: Game> Search<G> {
     /// another, on the calling thread: the search as it was before there was
     /// a choice. Two or more is the level walk (see the notes of this
     /// module's source) on that many threads, the caller's among them; which
-    /// number makes no difference to the result. The halving search does not read this.
+    /// number makes no difference to the result. The halving search does
+    /// not read this.
     ///
     /// Without the `parallel` feature there are no threads, and two or more
     /// is the level walk on the calling thread, with the same result.
@@ -687,8 +688,10 @@ impl<G: Game> Search<G> {
             shares: shares[from..to].to_vec(),
             path: s.path.clone(),
         });
-        grab(&board.waiting).extend(tasks);
+        // Counted before they are there: a thread that looks too soon finds
+        // nothing and looks again.
         board.queued.fetch_add(count as usize, Ordering::AcqRel);
+        grab(&board.waiting).extend(tasks);
         (runs[0].1, Some(Step::Fork { first, count }))
     }
 
