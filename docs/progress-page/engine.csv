@@ -6,3 +6,4 @@ Three tree threads (first walk),one thread,200,18,155,27,-16,22,rejected
 Three tree threads with overlap and 256 leaves (first walk),one thread,200,10,125,65,-98,26,rejected
 Three tree threads with overlap (fixed walk),one thread,200,10,165,25,-26,20,rejected
 Three tree threads with overlap and 256 leaves (fixed walk),one thread,200,22,138,40,-31,23,rejected
+40 % more time (7+0.07 against 5+0.05),same engine,200,32,161,7,44,20,yardstick: about 90 Elo a doubling
