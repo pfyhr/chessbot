@@ -1613,6 +1613,9 @@ impl<G: Game> Search<G> {
             || !self.flights.is_empty()
             || !self.phantoms.is_empty()
             || !self.waiting.is_empty()
+            // One leaf at a time keeps no list of what is out: between
+            // `prepare` and `apply` the leaf is `pending`, not yet expanded.
+            || !self.nodes[self.pending as usize].expanded
         {
             return false;
         }
@@ -1639,15 +1642,9 @@ impl<G: Game> Search<G> {
             if index[i] == NO_CHILD {
                 continue;
             }
-            let node = &self.nodes[i];
-            // One leaf at a time (`prepare`) keeps no list of what is out:
-            // a leaf waiting for `apply` shows only as a node not expanded.
-            if !node.expanded {
-                return false;
-            }
             index[i] = kept;
             kept += 1;
-            for e in &node.edges {
+            for e in &self.nodes[i].edges {
                 if e.inflight != 0 {
                     return false;
                 }
@@ -3229,20 +3226,26 @@ mod tests {
         assert_advancing_is_the_search_of_the_new_root(queen_ending(), 4000, 2000, false);
         assert_advancing_is_the_search_of_the_new_root(queen_ending(), 4000, 2000, true);
 
-        // A reply the search has settled without it ending the game: there
-        // is nothing left to search, and the proof is the answer.
+        // A position the search has settled without it ending the game,
+        // and came back to afterwards, so that it has more visits than its
+        // moves account for: there is nothing left to search, and the proof
+        // is the answer.
         let mut s = run(queen_ending(), puct(4000), 0, hashed_eval);
-        let root = &s.nodes[0];
-        let (ours, theirs, target) = root
-            .edges
-            .iter()
-            .filter(|e| e.child != NO_CHILD)
-            .flat_map(|e| s.nodes[e.child as usize].edges.iter().map(move |r| (e.mv, r.mv, r.child)))
-            .find(|&(_, _, t)| t != NO_CHILD && s.nodes[t as usize].terminal.is_none() && s.nodes[t as usize].proven.is_some())
-            .expect("no settled reply in the tree");
+        let mut stack = vec![(0u32, Vec::new())];
+        let (target, line) = loop {
+            let (i, line) = stack.pop().expect("no settled position that was visited again");
+            let n = &s.nodes[i as usize];
+            let through: u32 = n.edges.iter().map(|e| e.visits).sum();
+            if i != 0 && n.terminal.is_none() && n.proven.is_some() && n.visits > 1 + through {
+                break (i, line);
+            }
+            for e in n.edges.iter().filter(|e| e.child != NO_CHILD) {
+                stack.push((e.child, [&line[..], &[e.mv]].concat()));
+            }
+        };
         let proof = s.nodes[target as usize].proven;
         let (size, before) = subtree(&s, target);
-        assert!(s.advance(&[ours, theirs], 100_000));
+        assert!(s.advance(&line, 100_000));
         assert_eq!(subtree(&s, 0), (size, before));
         assert_books(&s);
         let kept = s.simulations();
@@ -3251,8 +3254,7 @@ mod tests {
         // A new search of that position stops at the same proof, with the
         // same to say about every move.
         let mut pos = queen_ending();
-        pos.play(ours);
-        pos.play(theirs);
+        line.iter().for_each(|&mv| pos.play(mv));
         let fresh = run(pos, puct(100_000), 0, hashed_eval);
         assert_eq!(outcome_of(&s), outcome_of(&fresh));
         if proof == Some(Outcome::Win) {
@@ -3370,6 +3372,18 @@ mod tests {
         let (logits, values) = eval_all(&s);
         s.apply_batch(&logits, &values);
         assert_books(&s);
+        // Nor under a move none of the waiting leaves is under: their
+        // results still have to come back to this tree.
+        assert!(s.prepare_batch(8, 1) > 0);
+        let clear = |s: &Search<ChessPos>| {
+            let quiet = |e: &&Edge<ChessPos>| e.child != NO_CHILD && e.inflight == 0;
+            s.nodes[0].edges.iter().find(quiet).map(|e| e.mv)
+        };
+        let aside = clear(&s).expect("every move tried has a leaf waiting under it");
+        assert!(!s.advance(&[aside], 100), "leaves are waiting elsewhere in the tree");
+        let (logits, values) = eval_all(&s);
+        s.apply_batch(&logits, &values);
+        assert_books(&s);
 
         // At rest: not a move never tried, not a move that is not one here.
         let before = subtree(&s, 0);
@@ -3392,9 +3406,17 @@ mod tests {
             let (logits, value) = hashed_eval(s.pending());
             s.apply(&logits, value);
         }
+        // Nor under another move than the one the waiting leaf is under.
+        assert_eq!(s.prepare(), Status::NeedsEval);
+        let under = s.path[0].1;
+        let aside = s.nodes[0].edges.iter().enumerate().find(|&(k, e)| k != under && e.child != NO_CHILD).unwrap().1.mv;
+        assert!(!s.advance(&[aside], 50), "a leaf is waiting elsewhere in the tree");
+        let (logits, value) = hashed_eval(s.pending());
+        s.apply(&logits, value);
         assert!(s.advance(&[], 50));
         finish(&mut s, hashed_eval);
         assert_eq!(outcome_of(&s), outcome_of(&run(ChessPos::new(), puct(50), 0, hashed_eval)));
+        assert!(s.advance(&[aside], 50));
 
         // Not a position that ends the game, and not under the halving search.
         let win = Connect4::from_moves(&[3, 0, 3, 1, 3, 2]).unwrap();
