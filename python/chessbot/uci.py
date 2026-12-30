@@ -43,6 +43,13 @@ Options exposed to the GUI:
                  a search starts from what the last one built under the moves
                  played since, as Lc0's does, and `go nodes` counts those
                  visits as searched. PUCT only
+    TreeThreads  threads that gather a network call's leaves and take in its
+                 results (1 by default, which is the walk as it always was).
+                 With 2 or more the call's visits are handed down the tree
+                 level by level, each subtree on its own thread: the same
+                 search for every number of threads, and another one than
+                 at 1. For where the network is fast and the tree is what
+                 the time goes to. PUCT only
     Device       mps / cpu / cuda
 """
 
@@ -266,6 +273,12 @@ class Engine:
         # that walk is what the time goes to. PUCT only
         # (`Search::advance` in `mcts.rs`).
         self.keep_tree = False
+        # Threads that gather a network call's leaves and take in its results
+        # (`set_tree_threads` in `mcts.rs`), under PUCT. 1 is the walk that
+        # runs one simulation after another. 2 and more hand the call's
+        # visits down the tree level by level, on that many threads: the
+        # same search whatever the number, and another one than at 1.
+        self.tree_threads = 1
         # The last move's search while the next may go on from it: what its
         # tree depends on (`tree_stamp`), where its line starts, the moves
         # from there to the position it searched, and the `ChessSearch`.
@@ -379,7 +392,7 @@ class Engine:
         """
         return (self.search, self.generation, self.lc0_net, self.device, self.forward_kind(),
                 self.precision, self.width(), self.cpuct, self.fpu_reduction,
-                self.policy_temperature, cache)
+                self.policy_temperature, cache, self.tree_threads)
 
     def continued(self, sims: int, cache):
         """The last move's search with its tree advanced to the current
@@ -465,6 +478,7 @@ class Engine:
             out(f"option name NNCacheSize type spin default {self.cache_size} "
                 "min 0 max 100000000")
             out(f"option name KeepTree type check default {str(self.keep_tree).lower()}")
+            out(f"option name TreeThreads type spin default {self.tree_threads} min 1 max 16")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
@@ -543,6 +557,8 @@ class Engine:
             self.cache_size = max(0, int(value))
         elif name == "KeepTree":
             self.keep_tree = value.lower() in ("true", "1", "on", "yes")
+        elif name == "TreeThreads":
+            self.tree_threads = min(16, max(1, int(value)))
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -801,6 +817,7 @@ class Engine:
                 fpu_reduction=self.fpu_reduction,
                 policy_temperature=self.policy_temperature,
                 cache=cache,
+                tree_threads=self.tree_threads,
             )
         fwd = self.forward()
         # With `overlap`, `flying` is the call on the card while the tree is

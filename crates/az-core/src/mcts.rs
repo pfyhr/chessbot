@@ -102,6 +102,7 @@ use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
 
 mod levels;
+pub use levels::set_tree_awake;
 
 /// Not created yet.
 const NO_CHILD: u32 = u32::MAX;

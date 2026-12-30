@@ -160,6 +160,9 @@ fn threads_change_nothing() {
             });
         }
     }
+    // And the threads did take part.
+    #[cfg(feature = "parallel")]
+    assert!(crate::mcts::levels::HELPED.load(std::sync::atomic::Ordering::Relaxed) > 1000);
     // A game with a result on nearly every line.
     for moves in [&[][..], &[3, 3], &[3, 0, 3, 1, 3], &[0, 1, 2, 4, 5, 6]] {
         let pos = Connect4::from_moves(moves).unwrap();

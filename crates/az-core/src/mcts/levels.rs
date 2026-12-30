@@ -67,13 +67,14 @@ use super::*;
 pub(super) struct Levels {
     threads: usize,
     #[cfg(feature = "parallel")]
-    pool: Option<Arc<rayon::ThreadPool>>,
-    /// A node handed at least this many visits gives its children's shares
-    /// to other threads, in runs of at least `grain` visits. The result does
-    /// not depend on either; the speed does.
+    team: Option<Arc<Team>>,
+    /// A node handed at least this many visits leaves its children's shares
+    /// for other threads to take, in runs of at least `grain` visits. The
+    /// result does not depend on either; the speed does.
     fork: u32,
     grain: u32,
-    /// In tests: hold threads up at random, to shuffle who finishes first.
+    /// In tests: hold threads up at random, to shuffle who finishes first,
+    /// and share every piece of work with every helper, asleep or not.
     #[cfg(test)]
     jitter: bool,
 }
@@ -92,29 +93,213 @@ fn jitter() {
     }
 }
 
-/// The pool of `threads` threads, made once and kept for the life of the
-/// process: a batch is a fraction of a millisecond of work, and threads
-/// started for each would cost more than they saved.
+/// The threads that share a batch's work with the thread that asks for it.
+///
+/// A batch is a fraction of a millisecond of work, in a few pieces, and
+/// comes round once for every network call. Waking a sleeping thread costs
+/// tens of microseconds, which is a good part of the work itself, so three
+/// things are done about it:
+///
+/// * The threads are made once and kept for the life of the process.
+/// * The calling thread does its share of every piece, and never sleeps
+///   waiting for the others.
+/// * After a piece of work the others keep looking for more, awake, for a
+///   while ([`set_tree_awake`]) before they go to sleep. A piece is shared
+///   only with those that are looking: one that is asleep is woken for the
+///   next piece and this one goes on without it. So where the network
+///   answers within that while the helpers are awake for the whole search,
+///   and where it is slower they are of little use, and the tree is not
+///   what the time goes to.
+///
+/// The threads are rayon's and the borrowing is rayon's scope; what they do
+/// in a piece of work is up to the piece ([`Team::all_hands`]).
 #[cfg(feature = "parallel")]
-fn pool(threads: usize) -> Arc<rayon::ThreadPool> {
-    static POOLS: Mutex<Vec<(usize, Arc<rayon::ThreadPool>)>> = Mutex::new(Vec::new());
-    let mut pools = POOLS.lock().unwrap();
-    if let Some((_, pool)) = pools.iter().find(|(n, _)| *n == threads) {
-        return pool.clone();
+struct Team {
+    /// One thread fewer than the team: the caller is the other.
+    pool: rayon::ThreadPool,
+    helpers: usize,
+    awake: Arc<Awake>,
+}
+
+/// How long a helper looks for work after the team's last piece of it, in
+/// nanoseconds.
+static AWAKE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(3_000_000);
+
+/// How long the tree threads stay awake, looking for work, after a batch:
+/// 3 ms unless set. While they look they each keep a processor busy. It
+/// should be longer than a network call takes, or they are asleep when the
+/// next batch is asked for and no help with it. It changes the speed only:
+/// the search is the same search. For every search in the process.
+pub fn set_tree_awake(awake: std::time::Duration) {
+    AWAKE.store(awake.as_nanos().min(u128::from(u64::MAX)) as u64, std::sync::atomic::Ordering::Relaxed);
+}
+
+#[cfg(feature = "parallel")]
+struct Awake {
+    /// Helpers that are looking for work now.
+    looking: std::sync::atomic::AtomicUsize,
+    /// When the team last worked, in nanoseconds on [`now`]'s clock.
+    last: std::sync::atomic::AtomicU64,
+}
+
+/// In tests: pieces of work helpers took part in.
+#[cfg(all(test, feature = "parallel"))]
+pub(super) static HELPED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Nanoseconds since the first call.
+#[cfg(feature = "parallel")]
+fn now() -> u64 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START.get_or_init(std::time::Instant::now).elapsed().as_nanos() as u64
+}
+
+#[cfg(feature = "parallel")]
+impl Team {
+    /// The team of `threads` threads, the caller's included.
+    fn of(threads: usize) -> Arc<Team> {
+        static TEAMS: Mutex<Vec<Arc<Team>>> = Mutex::new(Vec::new());
+        let helpers = threads - 1;
+        let mut teams = TEAMS.lock().unwrap();
+        if let Some(team) = teams.iter().find(|t| t.helpers == helpers) {
+            return team.clone();
+        }
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(helpers)
+            .thread_name(|i| format!("tree-{}", i + 1))
+            .build()
+            .expect("threads for the tree walk");
+        let awake = Awake { looking: Default::default(), last: Default::default() };
+        let team = Arc::new(Team { pool, helpers, awake: Arc::new(awake) });
+        teams.push(team.clone());
+        team
     }
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(threads)
-        .thread_name(|i| format!("tree-{i}"))
-        .build()
-        .expect("threads for the tree walk");
-    let pool = Arc::new(pool);
-    pools.push((threads, pool.clone()));
-    pool
+
+    /// Run `work` on the calling thread and, at the same time, on every
+    /// helper that is looking for work, and come back when all of them
+    /// have. `work` is to share out among its callers whatever there is to
+    /// do and to return when none is left; it must come to the same
+    /// whether one thread runs it or many. With `all`, helpers that are
+    /// asleep are waited for too.
+    fn all_hands(&self, all: bool, work: &(impl Fn() + Sync)) {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        // Those asleep are woken now, for the next piece.
+        self.stay_awake();
+        let hands = match all {
+            true => self.helpers,
+            false => self.awake.looking.load(Ordering::Relaxed).min(self.helpers),
+        };
+        if hands == 0 {
+            return work();
+        }
+        let out = AtomicUsize::new(hands);
+        self.pool.in_place_scope(|scope| {
+            for _ in 0..hands {
+                scope.spawn(|_| {
+                    #[cfg(test)]
+                    HELPED.fetch_add(1, Ordering::Relaxed);
+                    work();
+                    out.fetch_sub(1, Ordering::Release);
+                });
+            }
+            work();
+            // The helpers are a moment behind. Wait for them awake: the
+            // scope's own wait is a sleep, and waking from one costs more
+            // than the work did. One that went to sleep just now, with its
+            // share not begun, is left to that wait.
+            let started = now();
+            while out.load(Ordering::Acquire) > 0 && now() - started < 50_000 {
+                std::hint::spin_loop();
+            }
+        });
+        self.awake.last.store(now(), Ordering::Relaxed);
+    }
+
+    /// Keep the helpers looking for work for a while from now, and wake
+    /// those that are not.
+    fn stay_awake(&self) {
+        use std::sync::atomic::Ordering;
+        self.awake.last.store(now(), Ordering::Relaxed);
+        if self.awake.looking.load(Ordering::Relaxed) < self.helpers {
+            let awake = self.awake.clone();
+            self.pool.spawn_broadcast(move |_| awake.look_for_work());
+        }
+    }
+}
+
+#[cfg(feature = "parallel")]
+impl Awake {
+    /// On a helper: take the pool's work as it comes, without sleeping,
+    /// until the team has had none for as long as [`set_tree_awake`] says.
+    fn look_for_work(&self) {
+        use std::cell::Cell;
+        use std::sync::atomic::Ordering;
+        thread_local! {
+            static LOOKING: Cell<bool> = const { Cell::new(false) };
+        }
+        // Asked twice, a thread that is looking already goes on as it was.
+        if LOOKING.replace(true) {
+            return;
+        }
+        self.looking.fetch_add(1, Ordering::Relaxed);
+        let mut idle = 0u32;
+        loop {
+            if let Some(rayon::Yield::Executed) = rayon::yield_now() {
+                idle = 0;
+                continue;
+            }
+            std::hint::spin_loop();
+            idle += 1;
+            let rested = || now().saturating_sub(self.last.load(Ordering::Relaxed));
+            if idle & 63 == 0 && rested() > AWAKE.load(Ordering::Relaxed) {
+                break;
+            }
+        }
+        self.looking.fetch_sub(1, Ordering::Relaxed);
+        LOOKING.set(false);
+    }
+}
+
+/// A lock that is held for a fraction of a microsecond at a time, by threads
+/// that have nothing better to do than try again: a thread put to sleep over
+/// it would take longer to wake than the lock is ever held.
+fn grab<T>(lock: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    for _ in 0..2000 {
+        if let Ok(guard) = lock.try_lock() {
+            return guard;
+        }
+        std::hint::spin_loop();
+    }
+    lock.lock().unwrap()
+}
+
+/// Where the threads of one walk leave work for each other and put what
+/// they found.
+#[cfg_attr(not(feature = "parallel"), allow(dead_code))]
+struct Board<G: Game> {
+    waiting: Mutex<VecDeque<Task>>,
+    /// How many are waiting, for a thread to see without taking the lock.
+    queued: std::sync::atomic::AtomicUsize,
+    /// Tasks not finished, the walk from the root among them. The walk is
+    /// over when there are none.
+    open: std::sync::atomic::AtomicUsize,
+    /// Tasks made so far; a task's number is its place in the order.
+    made: std::sync::atomic::AtomicU32,
+    done: Mutex<Vec<(u32, Chunk<G>)>>,
+}
+
+/// Shares of one node's visits for another thread to follow.
+#[cfg_attr(not(feature = "parallel"), allow(dead_code))]
+struct Task {
+    id: u32,
+    node: u32,
+    shares: Vec<Share>,
+    /// The way from the root to the node.
+    path: Vec<(u32, usize)>,
 }
 
 /// What one thread's walk found, in the order a walk down the edges meets
-/// it. The steps say what; their paths, swaps, new nodes and the notes of
-/// the threads forked from here lie in the other lists in the same order.
+/// it. The steps say what; their paths, swaps and new nodes lie in the other
+/// lists in the same order.
 pub(super) struct Chunk<G: Game> {
     steps: Vec<Step>,
     paths: Vec<(u32, usize)>,
@@ -122,7 +307,6 @@ pub(super) struct Chunk<G: Game> {
     /// A node to add, and for a leaf the key its evaluation is to be kept
     /// under.
     news: Vec<(Node<G>, Option<u64>)>,
-    forks: Vec<Vec<Chunk<G>>>,
 }
 
 impl<G: Game> Chunk<G> {
@@ -132,7 +316,6 @@ impl<G: Game> Chunk<G> {
             paths: Vec::new(),
             swaps: Vec::new(),
             news: Vec::new(),
-            forks: Vec::new(),
         }
     }
 }
@@ -157,8 +340,9 @@ enum Step {
     Collision { depth: u32, visits: u32 },
     /// `visits` visits to a node whose result is known.
     Settled { depth: u32, child: u32, visits: u32, value: f32 },
-    /// The notes of the threads forked here: the next of [`Chunk::forks`].
-    Fork,
+    /// Here go the notes of the `count` tasks from number `first`, in their
+    /// order.
+    Fork { first: u32, count: u32 },
 }
 
 /// An edge in reach of [`Search::select_puct`] while a node's visits are
@@ -196,12 +380,10 @@ struct Scratch {
     shares: Vec<Share>,
     row: Vec<f32>,
     keys: Vec<(f32, f32)>,
-    /// Whether this walk runs on the pool and may hand work to its threads.
-    forking: bool,
 }
 
 impl Scratch {
-    fn new(forking: bool) -> Self {
+    fn new() -> Self {
         Self {
             path: Vec::new(),
             live: Vec::new(),
@@ -209,7 +391,6 @@ impl Scratch {
             shares: Vec::new(),
             row: Vec::new(),
             keys: Vec::new(),
-            forking,
         }
     }
 }
@@ -237,8 +418,8 @@ impl<G: Game> Search<G> {
     /// take in its results. One is the walk that runs one simulation after
     /// another, on the calling thread: the search as it was before there was
     /// a choice. Two or more is the level walk (see the notes of this
-    /// module's source) on a pool of that many threads; which number makes
-    /// no difference to the result. The halving search does not read this.
+    /// module's source) on that many threads, the caller's among them; which
+    /// number makes no difference to the result. The halving search does not read this.
     ///
     /// Without the `parallel` feature there are no threads, and two or more
     /// is the level walk on the calling thread, with the same result.
@@ -253,14 +434,14 @@ impl<G: Game> Search<G> {
     }
 
     /// The level walk on `threads` threads, one included: then it runs on
-    /// the calling thread without a pool, which is what to compare a thread
+    /// the calling thread with no others, which is what to compare a thread
     /// count against.
     pub fn set_level_walk(&mut self, threads: usize) {
         let threads = threads.max(1);
         self.levels = Some(Levels {
             threads,
             #[cfg(feature = "parallel")]
-            pool: (threads > 1).then(|| pool(threads)),
+            team: (threads > 1).then(|| Team::of(threads)),
             fork: 16,
             grain: 8,
             #[cfg(test)]
@@ -289,41 +470,45 @@ impl<G: Game> Search<G> {
     /// and how many each gets.
     #[cfg(test)]
     pub(super) fn shares_at(&self, node: u32, visits: u32) -> Vec<(G::Move, u32)> {
-        let mut s = Scratch::new(false);
+        let mut s = Scratch::new();
         self.share_out(node, visits, &mut s, &mut Chunk::new());
         let edges = &self.nodes[node as usize].edges;
         s.shares.iter().map(|share| (edges[share.at as usize].mv, share.visits)).collect()
     }
 
     #[cfg(feature = "parallel")]
-    fn pool(&self) -> Option<&rayon::ThreadPool> {
-        self.levels.as_ref()?.pool.as_deref()
+    fn team(&self) -> Option<&Team> {
+        self.levels.as_ref()?.team.as_deref()
     }
 
-    /// `f` of every item, in the items' order, on the pool where there is
-    /// one. `init` makes a buffer for each thread that takes part.
-    fn fan_out<T: Sync, R: Send, S>(
-        &self,
-        items: &[T],
-        min_len: usize,
-        init: impl Fn() -> S + Sync + Send,
-        f: impl Fn(&mut S, usize, &T) -> R + Sync + Send,
-    ) -> Vec<R> {
+    /// Whether a piece of work waits for helpers that are asleep. In tests
+    /// that shuffle the threads, so that every piece is shared.
+    #[cfg(feature = "parallel")]
+    fn all(&self) -> bool {
+        #[cfg(test)]
+        return self.levels.as_ref().is_some_and(|l| l.jitter);
+        #[cfg(not(test))]
+        false
+    }
+
+    /// `work` on every item, each on whichever of the team's threads asks
+    /// for the next one first; on the calling thread where there is no team
+    /// or `shared` is false.
+    fn share_work<I: Iterator + Send>(&self, shared: bool, items: I, work: impl Fn(I::Item) + Sync) {
         #[cfg(feature = "parallel")]
-        if let Some(pool) = self.pool().filter(|_| items.len() > min_len) {
-            use rayon::prelude::*;
-            return pool.install(|| {
-                items
-                    .par_iter()
-                    .enumerate()
-                    .with_min_len(min_len)
-                    .map_init(&init, |s, (i, item)| f(s, i, item))
-                    .collect()
+        if let Some(team) = self.team().filter(|_| shared) {
+            let items = Mutex::new(items);
+            team.all_hands(self.all(), &|| loop {
+                let item = grab(&items).next();
+                match item {
+                    Some(item) => work(item),
+                    None => break,
+                }
             });
+            return;
         }
-        let _ = min_len;
-        let mut s = init();
-        items.iter().enumerate().map(|(i, item)| f(&mut s, i, item)).collect()
+        let _ = shared;
+        items.for_each(work);
     }
 
     // --- gathering -------------------------------------------------------------
@@ -346,8 +531,8 @@ impl<G: Game> Search<G> {
             // Every visit handed out is at most one simulation, so the
             // budget is never overrun.
             let want = ((max - self.flights.len()) as u32).min(self.cfg.sims - self.sims_done);
-            let chunk = self.walk_from_root(want);
-            self.commit(chunk, &mut tally);
+            let (chunk, mut tasks) = self.walk_from_root(want);
+            self.commit(chunk, &mut tasks, &mut tally);
             if tally.collided >= allowed {
                 break;
             }
@@ -360,47 +545,123 @@ impl<G: Game> Search<G> {
     }
 
     /// Hand `visits` visits down from the root. Reads the tree only.
-    fn walk_from_root(&self, visits: u32) -> Chunk<G> {
-        let walk = |forking: bool| {
-            let mut out = Chunk::new();
-            self.walk(0, visits, &mut Scratch::new(forking), &mut out);
-            out
-        };
+    /// Returns the walk's notes, and those of the tasks other threads took
+    /// from it, by task number.
+    fn walk_from_root(&self, visits: u32) -> (Chunk<G>, Vec<Option<Chunk<G>>>) {
         #[cfg(feature = "parallel")]
-        if let (Some(pool), Some(levels)) = (self.pool(), &self.levels) {
-            // A few visits are less work than handing them over.
+        if let (Some(team), Some(levels)) = (self.team(), &self.levels) {
+            // A few visits are less work than sharing them.
             if visits >= levels.fork {
-                return pool.install(|| walk(true));
+                use std::sync::atomic::{AtomicBool, Ordering};
+                let board = Board {
+                    waiting: Mutex::new(VecDeque::new()),
+                    queued: 0.into(),
+                    open: 1.into(),
+                    made: 0.into(),
+                    done: Mutex::new(Vec::new()),
+                };
+                let root = Mutex::new(None);
+                let unclaimed = AtomicBool::new(true);
+                team.all_hands(self.all(), &|| {
+                    let mut s = Scratch::new();
+                    // Whoever comes first starts from the root; everyone
+                    // takes the tasks that walk and its tasks leave.
+                    if unclaimed.swap(false, Ordering::AcqRel) {
+                        let mut out = Chunk::new();
+                        self.walk(0, visits, &mut s, &mut out, Some(&board));
+                        *root.lock().unwrap() = Some(out);
+                        board.open.fetch_sub(1, Ordering::AcqRel);
+                    }
+                    self.work_off(&board, &mut s);
+                });
+                let made = board.made.into_inner() as usize;
+                let mut tasks: Vec<Option<Chunk<G>>> = (0..made).map(|_| None).collect();
+                for (id, chunk) in board.done.into_inner().unwrap() {
+                    tasks[id as usize] = Some(chunk);
+                }
+                let root = root.into_inner().unwrap().expect("the walk from the root");
+                return (root, tasks);
             }
         }
-        walk(false)
+        let mut out = Chunk::new();
+        self.walk(0, visits, &mut Scratch::new(), &mut out, None);
+        (out, Vec::new())
+    }
+
+    /// Take tasks off the board until the walk is over.
+    #[cfg(feature = "parallel")]
+    fn work_off(&self, board: &Board<G>, s: &mut Scratch) {
+        use std::sync::atomic::Ordering;
+        loop {
+            let task = match board.queued.load(Ordering::Acquire) {
+                0 => None,
+                _ => grab(&board.waiting).pop_front(),
+            };
+            let Some(task) = task else {
+                if board.open.load(Ordering::Acquire) == 0 {
+                    return;
+                }
+                // Someone is still walking and may leave more.
+                std::hint::spin_loop();
+                continue;
+            };
+            board.queued.fetch_sub(1, Ordering::AcqRel);
+            #[cfg(test)]
+            if self.levels.as_ref().is_some_and(|l| l.jitter) {
+                jitter();
+            }
+            let mut out = Chunk::new();
+            s.path.clear();
+            s.path.extend_from_slice(&task.path);
+            for &share in &task.shares {
+                self.follow(task.node, share, s, &mut out, Some(board));
+            }
+            grab(&board.done).push((task.id, out));
+            board.open.fetch_sub(1, Ordering::AcqRel);
+        }
     }
 
     /// Share `visits` out among the moves of `node`, which has been
     /// evaluated and is not settled, and follow each share down.
-    fn walk(&self, node: u32, visits: u32, s: &mut Scratch, out: &mut Chunk<G>) {
+    fn walk(&self, node: u32, visits: u32, s: &mut Scratch, out: &mut Chunk<G>, board: Option<&Board<G>>) {
         let base = s.shares.len();
         self.share_out(node, visits, s, out);
-        let end = s.shares.len();
-        if !self.fork(node, visits, base, s, out) {
-            for i in base..end {
-                let share = s.shares[i];
-                self.follow(node, share, s, out);
-            }
+        // Shares left on the board are someone else's to follow. Their
+        // notes go after this thread's own, as the shares do.
+        let (kept, left) = self.fork(node, visits, base, s, board);
+        for i in base..base + kept {
+            let share = s.shares[i];
+            self.follow(node, share, s, out, board);
         }
+        out.steps.extend(left);
         s.shares.truncate(base);
     }
 
-    /// Give the shares of `node` past `base` to the pool's threads, a run of
-    /// at least `grain` visits to each. False, with nothing done, where that
-    /// is not worth it or there is no pool.
-    fn fork(&self, node: u32, visits: u32, base: usize, s: &Scratch, out: &mut Chunk<G>) -> bool {
-        let Some(levels) = self.levels.as_ref().filter(|l| s.forking && visits >= l.fork) else {
-            return false;
-        };
-        // Runs of neighbouring shares: put together in their order, the
-        // notes read as one walk's would.
+    /// Leave shares of `node` past `base` on the board for other threads,
+    /// in runs of at least `grain` visits. Returns how many of the first
+    /// are left for the caller to follow, and the step that stands for the
+    /// rest: all of them and none where there is no board or the visits are
+    /// too few to be worth sharing.
+    ///
+    /// The runs are of neighbouring shares and the caller's comes first, so
+    /// its notes followed by the tasks' in their order read as one walk's
+    /// would.
+    fn fork(
+        &self,
+        node: u32,
+        visits: u32,
+        base: usize,
+        s: &Scratch,
+        board: Option<&Board<G>>,
+    ) -> (usize, Option<Step>) {
+        use std::sync::atomic::Ordering;
         let shares = &s.shares[base..];
+        let (Some(board), Some(levels)) = (board, &self.levels) else {
+            return (shares.len(), None);
+        };
+        if visits < levels.fork {
+            return (shares.len(), None);
+        }
         let mut runs: Vec<(usize, usize)> = Vec::new();
         let (mut from, mut sum) = (0, 0);
         for (i, share) in shares.iter().enumerate() {
@@ -415,30 +676,20 @@ impl<G: Game> Search<G> {
             last.1 = shares.len();
         }
         if runs.len() < 2 {
-            return false;
+            return (shares.len(), None);
         }
-        let path = &s.path;
-        let chunks = self.fan_out(
-            &runs,
-            1,
-            || (),
-            |_, _, &(from, to)| {
-                #[cfg(test)]
-                if levels.jitter {
-                    jitter();
-                }
-                let mut scratch = Scratch::new(true);
-                scratch.path.extend_from_slice(path);
-                let mut chunk = Chunk::new();
-                for &share in &shares[from..to] {
-                    self.follow(node, share, &mut scratch, &mut chunk);
-                }
-                chunk
-            },
-        );
-        out.forks.push(chunks);
-        out.steps.push(Step::Fork);
-        true
+        let count = runs.len() as u32 - 1;
+        let first = board.made.fetch_add(count, Ordering::AcqRel);
+        board.open.fetch_add(count as usize, Ordering::AcqRel);
+        let tasks = runs[1..].iter().enumerate().map(|(k, &(from, to))| Task {
+            id: first + k as u32,
+            node,
+            shares: shares[from..to].to_vec(),
+            path: s.path.clone(),
+        });
+        grab(&board.waiting).extend(tasks);
+        board.queued.fetch_add(count as usize, Ordering::AcqRel);
+        (runs[0].1, Some(Step::Fork { first, count }))
     }
 
     /// PUCT's choice at `node`, `visits` times over, each choice counted in
@@ -549,7 +800,7 @@ impl<G: Game> Search<G> {
     }
 
     /// Take one move's share of `node`'s visits where it leads.
-    fn follow(&self, node: u32, share: Share, s: &mut Scratch, out: &mut Chunk<G>) {
+    fn follow(&self, node: u32, share: Share, s: &mut Scratch, out: &mut Chunk<G>, board: Option<&Board<G>>) {
         let n = &self.nodes[node as usize];
         let e = &n.edges[share.at as usize];
         s.path.push((node, share.place as usize));
@@ -570,7 +821,7 @@ impl<G: Game> Search<G> {
                 out.paths.extend_from_slice(&s.path);
                 out.steps.push(Step::Settled { depth, child: e.child, visits, value: o.value() });
             } else {
-                self.walk(e.child, visits, s, out);
+                self.walk(e.child, visits, s, out, board);
             }
         }
         s.path.pop();
@@ -603,7 +854,7 @@ impl<G: Game> Search<G> {
         }
         let key = self.cache.as_ref().and_then(|_| node.pos.eval_key());
         if let (Some(key), Some(cache)) = (key, &self.cache) {
-            let hit = cache.lock().unwrap().get(key, node.moves.len(), &mut s.row);
+            let hit = grab(cache).get(key, node.moves.len(), &mut s.row);
             if let Some(value) = hit {
                 let moves = std::mem::take(&mut node.moves);
                 node.edges = Self::make_edges(self.cfg.puct, &node.pos, &moves, Logits::Legal(&s.row), &mut s.keys);
@@ -619,12 +870,12 @@ impl<G: Game> Search<G> {
         out.news.push((node, key));
     }
 
-    /// Do what a walk wrote down, in its order.
-    fn commit(&mut self, chunk: Chunk<G>, tally: &mut Tally) {
-        let Chunk { steps, paths, swaps, news, forks } = chunk;
+    /// Do what a walk wrote down, in its order. `tasks` are the notes of
+    /// the tasks left for other threads, by number.
+    fn commit(&mut self, chunk: Chunk<G>, tasks: &mut [Option<Chunk<G>>], tally: &mut Tally) {
+        let Chunk { steps, paths, swaps, news } = chunk;
         let (mut path_at, mut swap_at) = (0, 0);
         let mut news = news.into_iter();
-        let mut forks = forks.into_iter();
         let mut next_path = |depth: u32| {
             let path = &paths[path_at..path_at + depth as usize];
             path_at += depth as usize;
@@ -649,9 +900,10 @@ impl<G: Game> Search<G> {
                         assert!(n.edges[front..].iter().all(|e| e.prior <= last));
                     }
                 }
-                Step::Fork => {
-                    for chunk in forks.next().expect("a fork without its notes") {
-                        self.commit(chunk, tally);
+                Step::Fork { first, count } => {
+                    for id in first..first + count {
+                        let chunk = tasks[id as usize].take().expect("a task without its notes");
+                        self.commit(chunk, tasks, tally);
                     }
                 }
                 Step::Leaf { depth, visits } => {
@@ -751,10 +1003,11 @@ impl<G: Game> Search<G> {
             None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
         };
         debug_assert_eq!(values.len(), flights.len());
+        const ROWS: usize = 16;
         let puct = self.cfg.puct;
         let keeping = self.cache.is_some();
         let nodes = &self.nodes;
-        let grown: Vec<Grown<G>> = self.fan_out(&flights, 16, Vec::new, |keys, k, flight| {
+        let grow = |keys: &mut Vec<(f32, f32)>, k: usize, flight: &Flight| {
             let node = &nodes[flight.node as usize];
             // As `expand_node`: only a node that somehow has no move list
             // regenerates it.
@@ -771,7 +1024,19 @@ impl<G: Game> Search<G> {
             let mut ordered = node.ordered;
             order_front(&mut edges, node.taken, &mut ordered);
             Grown { edges, ordered, raw }
+        };
+        // A few leaves at a time to whichever thread is free; put back in
+        // the batch's order afterwards.
+        let parts = Mutex::new(Vec::new());
+        self.share_work(flights.len() > ROWS, flights.chunks(ROWS).enumerate(), |(i, some)| {
+            let mut keys = Vec::new();
+            let grown: Vec<Grown<G>> =
+                some.iter().enumerate().map(|(j, flight)| grow(&mut keys, i * ROWS + j, flight)).collect();
+            grab(&parts).push((i, grown));
         });
+        let mut parts = parts.into_inner().unwrap();
+        parts.sort_unstable_by_key(|part| part.0);
+        let grown = parts.into_iter().flat_map(|part| part.1);
         for (k, (flight, Grown { edges, ordered, raw })) in flights.into_iter().zip(grown).enumerate() {
             let node = &mut self.nodes[flight.node as usize];
             node.value = values[k];
@@ -810,43 +1075,35 @@ impl<G: Game> Search<G> {
     /// tree threads the rows are written on them.
     pub fn batch_packed(&self, bits: &mut [u64], scale: &mut [f32], out: &mut Vec<i32>, lens: &mut Vec<u16>) {
         // Rows to a thread at a time.
-        #[cfg(feature = "parallel")]
         const ROWS: usize = 16;
         let planes = G::OBS_SHAPE.0;
         debug_assert_eq!(bits.len(), self.flights.len() * planes);
         debug_assert_eq!(scale.len(), self.flights.len() * planes);
-        let pack = |flights: &[Flight], bits: &mut [u64], scale: &mut [f32], out: &mut Vec<i32>, lens: &mut Vec<u16>| {
+        let rows = self
+            .flights
+            .chunks(ROWS)
+            .zip(bits.chunks_mut(ROWS * planes))
+            .zip(scale.chunks_mut(ROWS * planes))
+            .enumerate();
+        let parts = Mutex::new(Vec::new());
+        self.share_work(self.flights.len() > ROWS, rows, |(i, ((flights, bits), scale))| {
+            let (mut indices, mut lens) = (Vec::new(), Vec::new());
             for (j, flight) in flights.iter().enumerate() {
-                let rows = j * planes..(j + 1) * planes;
+                let row = j * planes..(j + 1) * planes;
                 let node = &self.nodes[flight.node as usize];
-                node.pos.encode_packed(&mut bits[rows.clone()], &mut scale[rows]);
-                let before = out.len();
-                self.policy_indices_of(flight.node, out);
-                lens.push((out.len() - before) as u16);
+                node.pos.encode_packed(&mut bits[row.clone()], &mut scale[row]);
+                let before = indices.len();
+                self.policy_indices_of(flight.node, &mut indices);
+                lens.push((indices.len() - before) as u16);
             }
-        };
-        #[cfg(feature = "parallel")]
-        if let Some(pool) = self.pool().filter(|_| self.flights.len() > ROWS) {
-            use rayon::prelude::*;
-            let parts: Vec<(Vec<i32>, Vec<u16>)> = pool.install(|| {
-                self.flights
-                    .par_chunks(ROWS)
-                    .zip(bits.par_chunks_mut(ROWS * planes))
-                    .zip(scale.par_chunks_mut(ROWS * planes))
-                    .map(|((flights, bits), scale)| {
-                        let (mut out, mut lens) = (Vec::new(), Vec::new());
-                        pack(flights, bits, scale, &mut out, &mut lens);
-                        (out, lens)
-                    })
-                    .collect()
-            });
-            for (part, part_lens) in parts {
-                out.extend(part);
-                lens.extend(part_lens);
-            }
-            return;
+            grab(&parts).push((i, indices, lens));
+        });
+        let mut parts = parts.into_inner().unwrap();
+        parts.sort_unstable_by_key(|part| part.0);
+        for (_, indices, part_lens) in parts {
+            out.extend(indices);
+            lens.extend(part_lens);
         }
-        pack(&self.flights, bits, scale, out, lens);
     }
 
     /// The whole tree and everything waiting in it as one number: every
