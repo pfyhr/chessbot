@@ -1,0 +1,22 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+== tests
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+.................................................                        [100%]
+193 passed in 46.62s
+== speed: ours, tensorrt, 128 leaves
+start        first  nodes     49746  nps   388637
+start        again  nodes     66741  nps   523102
+middlegame   first  nodes     27347  nps   213157
+middlegame   again  nodes     47942  nps   376059
+rook ending  first  nodes     63813  nps   498365
+rook ending  again  nodes    108806  nps   851107
+== speed: ours, tensorrt, 128 leaves, KeepTree
+start        first  nodes     49393  nps   385478
+start        again  nodes     80306  nps   241286
+middlegame   first  nodes     24539  nps   193348
+middlegame   again  nodes     51250  nps   212514
+rook ending  first  nodes     58950  nps   467641
+rook ending  again  nodes    129907  nps   558612
+SETUP_DONE
