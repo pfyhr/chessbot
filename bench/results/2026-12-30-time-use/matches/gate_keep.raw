@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (ours-keep vs lc0-96x8)
+Finished game 1 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 2 of 200 (lc0-96x8 vs ours-keep)
+Finished game 2 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 3 of 200 (ours-keep vs lc0-96x8)
+Finished game 3 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 4 of 200 (lc0-96x8 vs ours-keep)
+Finished game 4 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 5 of 200 (ours-keep vs lc0-96x8)
+Finished game 5 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 6 of 200 (lc0-96x8 vs ours-keep)
+Finished game 6 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 7 of 200 (ours-keep vs lc0-96x8)
+Finished game 7 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 8 of 200 (lc0-96x8 vs ours-keep)
+Finished game 8 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 9 of 200 (ours-keep vs lc0-96x8)
+Finished game 9 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 10 of 200 (lc0-96x8 vs ours-keep)
+Finished game 10 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 11 of 200 (ours-keep vs lc0-96x8)
+Finished game 11 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 200 (lc0-96x8 vs ours-keep)
+Finished game 12 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 13 of 200 (ours-keep vs lc0-96x8)
+Finished game 13 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 200 (lc0-96x8 vs ours-keep)
+Finished game 14 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (ours-keep vs lc0-96x8)
+Finished game 15 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 16 of 200 (lc0-96x8 vs ours-keep)
+Finished game 16 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 17 of 200 (ours-keep vs lc0-96x8)
+Finished game 17 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 18 of 200 (lc0-96x8 vs ours-keep)
+Finished game 18 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (ours-keep vs lc0-96x8)
+Finished game 19 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 20 of 200 (lc0-96x8 vs ours-keep)
+Finished game 20 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -147.19 +/- 99.87, nElo: -262.64 +/- 152.27
+LOS: 0.04 %, DrawRatio: 40.00 %, PairsRatio: 0.00
+Games: 20, Wins: 0, Losses: 8, Draws: 12, Points: 6.0 (30.00 %)
+Ptnml(0-2): [2, 4, 4, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 21 of 200 (ours-keep vs lc0-96x8)
+Finished game 21 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 22 of 200 (lc0-96x8 vs ours-keep)
+Finished game 22 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 23 of 200 (ours-keep vs lc0-96x8)
+Finished game 23 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 24 of 200 (lc0-96x8 vs ours-keep)
+Finished game 24 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 25 of 200 (ours-keep vs lc0-96x8)
+Finished game 25 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 26 of 200 (lc0-96x8 vs ours-keep)
+Finished game 26 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 200 (ours-keep vs lc0-96x8)
+Finished game 27 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 200 (lc0-96x8 vs ours-keep)
+Finished game 28 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 29 of 200 (ours-keep vs lc0-96x8)
+Finished game 29 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (lc0-96x8 vs ours-keep)
+Finished game 30 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 31 of 200 (ours-keep vs lc0-96x8)
+Finished game 31 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 200 (lc0-96x8 vs ours-keep)
+Finished game 32 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 33 of 200 (ours-keep vs lc0-96x8)
+Finished game 33 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 34 of 200 (lc0-96x8 vs ours-keep)
+Finished game 34 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 35 of 200 (ours-keep vs lc0-96x8)
+Finished game 35 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 200 (lc0-96x8 vs ours-keep)
+Finished game 36 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 37 of 200 (ours-keep vs lc0-96x8)
+Finished game 37 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 200 (lc0-96x8 vs ours-keep)
+Finished game 38 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 39 of 200 (ours-keep vs lc0-96x8)
+Finished game 39 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 40 of 200 (lc0-96x8 vs ours-keep)
+Finished game 40 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -157.66 +/- 68.85, nElo: -287.52 +/- 107.67
+LOS: 0.00 %, DrawRatio: 35.00 %, PairsRatio: 0.00
+Games: 40, Wins: 0, Losses: 17, Draws: 23, Points: 11.5 (28.75 %)
+Ptnml(0-2): [4, 9, 7, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 41 of 200 (ours-keep vs lc0-96x8)
+Finished game 41 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 42 of 200 (lc0-96x8 vs ours-keep)
+Finished game 42 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 43 of 200 (ours-keep vs lc0-96x8)
+Finished game 43 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (lc0-96x8 vs ours-keep)
+Finished game 44 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (ours-keep vs lc0-96x8)
+Finished game 45 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 46 of 200 (lc0-96x8 vs ours-keep)
+Finished game 46 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 200 (ours-keep vs lc0-96x8)
+Finished game 47 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 200 (lc0-96x8 vs ours-keep)
+Finished game 48 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 49 of 200 (ours-keep vs lc0-96x8)
+Finished game 49 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 50 of 200 (lc0-96x8 vs ours-keep)
+Finished game 50 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 51 of 200 (ours-keep vs lc0-96x8)
+Finished game 51 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (lc0-96x8 vs ours-keep)
+Finished game 52 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 53 of 200 (ours-keep vs lc0-96x8)
+Finished game 53 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 200 (lc0-96x8 vs ours-keep)
+Finished game 54 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 55 of 200 (ours-keep vs lc0-96x8)
+Finished game 55 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 56 of 200 (lc0-96x8 vs ours-keep)
+Finished game 56 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 200 (ours-keep vs lc0-96x8)
+Finished game 57 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 200 (lc0-96x8 vs ours-keep)
+Finished game 58 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 59 of 200 (ours-keep vs lc0-96x8)
+Finished game 59 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 60 of 200 (lc0-96x8 vs ours-keep)
+Finished game 60 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -147.19 +/- 52.57, nElo: -279.82 +/- 87.91
+LOS: 0.00 %, DrawRatio: 36.67 %, PairsRatio: 0.00
+Games: 60, Wins: 0, Losses: 24, Draws: 36, Points: 18.0 (30.00 %)
+Ptnml(0-2): [5, 14, 11, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 61 of 200 (ours-keep vs lc0-96x8)
+Finished game 61 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (lc0-96x8 vs ours-keep)
+Finished game 62 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 63 of 200 (ours-keep vs lc0-96x8)
+Finished game 63 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 64 of 200 (lc0-96x8 vs ours-keep)
+Finished game 64 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 65 of 200 (ours-keep vs lc0-96x8)
+Finished game 65 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (lc0-96x8 vs ours-keep)
+Finished game 66 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 67 of 200 (ours-keep vs lc0-96x8)
+Finished game 67 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 68 of 200 (lc0-96x8 vs ours-keep)
+Finished game 68 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 200 (ours-keep vs lc0-96x8)
+Finished game 69 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 70 of 200 (lc0-96x8 vs ours-keep)
+Finished game 70 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 71 of 200 (ours-keep vs lc0-96x8)
+Finished game 71 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 200 (lc0-96x8 vs ours-keep)
+Finished game 72 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 73 of 200 (ours-keep vs lc0-96x8)
+Finished game 73 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 74 of 200 (lc0-96x8 vs ours-keep)
+Finished game 74 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 75 of 200 (ours-keep vs lc0-96x8)
+Finished game 75 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 76 of 200 (lc0-96x8 vs ours-keep)
+Finished game 76 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (ours-keep vs lc0-96x8)
+Finished game 77 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 78 of 200 (lc0-96x8 vs ours-keep)
+Finished game 78 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 79 of 200 (ours-keep vs lc0-96x8)
+Finished game 79 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (lc0-96x8 vs ours-keep)
+Finished game 80 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -142.05 +/- 43.97, nElo: -276.44 +/- 76.13
+LOS: 0.00 %, DrawRatio: 37.50 %, PairsRatio: 0.00
+Games: 80, Wins: 0, Losses: 31, Draws: 49, Points: 24.5 (30.63 %)
+Ptnml(0-2): [6, 19, 15, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 81 of 200 (ours-keep vs lc0-96x8)
+Finished game 81 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 200 (lc0-96x8 vs ours-keep)
+Finished game 82 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 83 of 200 (ours-keep vs lc0-96x8)
+Finished game 83 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 84 of 200 (lc0-96x8 vs ours-keep)
+Finished game 84 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 85 of 200 (ours-keep vs lc0-96x8)
+Finished game 85 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 86 of 200 (lc0-96x8 vs ours-keep)
+Finished game 86 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 200 (ours-keep vs lc0-96x8)
+Finished game 87 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 88 of 200 (lc0-96x8 vs ours-keep)
+Finished game 88 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 89 of 200 (ours-keep vs lc0-96x8)
+Finished game 89 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 90 of 200 (lc0-96x8 vs ours-keep)
+Finished game 90 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 200 (ours-keep vs lc0-96x8)
+Finished game 91 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (lc0-96x8 vs ours-keep)
+Finished game 92 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 93 of 200 (ours-keep vs lc0-96x8)
+Finished game 93 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (lc0-96x8 vs ours-keep)
+Finished game 94 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 95 of 200 (ours-keep vs lc0-96x8)
+Finished game 95 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 96 of 200 (lc0-96x8 vs ours-keep)
+Finished game 96 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 97 of 200 (ours-keep vs lc0-96x8)
+Finished game 97 (ours-keep vs lc0-96x8): 1-0 {White mates}
+Started game 98 of 200 (lc0-96x8 vs ours-keep)
+Finished game 98 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 99 of 200 (ours-keep vs lc0-96x8)
+Finished game 99 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (lc0-96x8 vs ours-keep)
+Finished game 100 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -138.99 +/- 40.14, nElo: -263.42 +/- 68.10
+LOS: 0.00 %, DrawRatio: 34.00 %, PairsRatio: 0.03
+Games: 100, Wins: 1, Losses: 39, Draws: 60, Points: 31.0 (31.00 %)
+Ptnml(0-2): [7, 25, 17, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 101 of 200 (ours-keep vs lc0-96x8)
+Finished game 101 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 102 of 200 (lc0-96x8 vs ours-keep)
+Finished game 102 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 103 of 200 (ours-keep vs lc0-96x8)
+Finished game 103 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (lc0-96x8 vs ours-keep)
+Finished game 104 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 105 of 200 (ours-keep vs lc0-96x8)
+Finished game 105 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 106 of 200 (lc0-96x8 vs ours-keep)
+Finished game 106 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 107 of 200 (ours-keep vs lc0-96x8)
+Finished game 107 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 108 of 200 (lc0-96x8 vs ours-keep)
+Finished game 108 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 109 of 200 (ours-keep vs lc0-96x8)
+Finished game 109 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 110 of 200 (lc0-96x8 vs ours-keep)
+Finished game 110 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 111 of 200 (ours-keep vs lc0-96x8)
+Finished game 111 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 112 of 200 (lc0-96x8 vs ours-keep)
+Finished game 112 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 113 of 200 (ours-keep vs lc0-96x8)
+Finished game 113 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 114 of 200 (lc0-96x8 vs ours-keep)
+Finished game 114 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 115 of 200 (ours-keep vs lc0-96x8)
+Finished game 115 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (lc0-96x8 vs ours-keep)
+Finished game 116 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (ours-keep vs lc0-96x8)
+Finished game 117 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 118 of 200 (lc0-96x8 vs ours-keep)
+Finished game 118 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 119 of 200 (ours-keep vs lc0-96x8)
+Finished game 119 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 120 of 200 (lc0-96x8 vs ours-keep)
+Finished game 120 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -147.19 +/- 38.20, nElo: -270.82 +/- 62.16
+LOS: 0.00 %, DrawRatio: 33.33 %, PairsRatio: 0.03
+Games: 120, Wins: 1, Losses: 49, Draws: 70, Points: 36.0 (30.00 %)
+Ptnml(0-2): [10, 29, 20, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 121 of 200 (ours-keep vs lc0-96x8)
+Finished game 121 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by stalemate}
+Started game 122 of 200 (lc0-96x8 vs ours-keep)
+Finished game 122 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 123 of 200 (ours-keep vs lc0-96x8)
+Finished game 123 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 124 of 200 (lc0-96x8 vs ours-keep)
+Finished game 124 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 125 of 200 (ours-keep vs lc0-96x8)
+Finished game 125 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 126 of 200 (lc0-96x8 vs ours-keep)
+Finished game 126 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 127 of 200 (ours-keep vs lc0-96x8)
+Finished game 127 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 128 of 200 (lc0-96x8 vs ours-keep)
+Finished game 128 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 129 of 200 (ours-keep vs lc0-96x8)
+Finished game 129 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 130 of 200 (lc0-96x8 vs ours-keep)
+Finished game 130 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 131 of 200 (ours-keep vs lc0-96x8)
+Finished game 131 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 132 of 200 (lc0-96x8 vs ours-keep)
+Finished game 132 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 133 of 200 (ours-keep vs lc0-96x8)
+Finished game 133 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 134 of 200 (lc0-96x8 vs ours-keep)
+Finished game 134 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 135 of 200 (ours-keep vs lc0-96x8)
+Finished game 135 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (lc0-96x8 vs ours-keep)
+Finished game 136 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (ours-keep vs lc0-96x8)
+Finished game 137 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 138 of 200 (lc0-96x8 vs ours-keep)
+Finished game 138 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 139 of 200 (ours-keep vs lc0-96x8)
+Finished game 139 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (lc0-96x8 vs ours-keep)
+Finished game 140 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -144.25 +/- 34.57, nElo: -269.97 +/- 57.55
+LOS: 0.00 %, DrawRatio: 34.29 %, PairsRatio: 0.02
+Games: 140, Wins: 1, Losses: 56, Draws: 83, Points: 42.5 (30.36 %)
+Ptnml(0-2): [11, 34, 24, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 141 of 200 (ours-keep vs lc0-96x8)
+Finished game 141 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 142 of 200 (lc0-96x8 vs ours-keep)
+Finished game 142 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 143 of 200 (ours-keep vs lc0-96x8)
+Finished game 143 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 144 of 200 (lc0-96x8 vs ours-keep)
+Finished game 144 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 145 of 200 (ours-keep vs lc0-96x8)
+Finished game 145 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 146 of 200 (lc0-96x8 vs ours-keep)
+Finished game 146 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 147 of 200 (ours-keep vs lc0-96x8)
+Finished game 147 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 148 of 200 (lc0-96x8 vs ours-keep)
+Finished game 148 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (ours-keep vs lc0-96x8)
+Finished game 149 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 150 of 200 (lc0-96x8 vs ours-keep)
+Finished game 150 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 151 of 200 (ours-keep vs lc0-96x8)
+Finished game 151 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 152 of 200 (lc0-96x8 vs ours-keep)
+Finished game 152 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 153 of 200 (ours-keep vs lc0-96x8)
+Finished game 153 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 154 of 200 (lc0-96x8 vs ours-keep)
+Finished game 154 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 155 of 200 (ours-keep vs lc0-96x8)
+Finished game 155 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 156 of 200 (lc0-96x8 vs ours-keep)
+Finished game 156 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 157 of 200 (ours-keep vs lc0-96x8)
+Finished game 157 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (lc0-96x8 vs ours-keep)
+Finished game 158 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 159 of 200 (ours-keep vs lc0-96x8)
+Finished game 159 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 160 of 200 (lc0-96x8 vs ours-keep)
+Finished game 160 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -152.39 +/- 33.21, nElo: -281.24 +/- 53.83
+LOS: 0.00 %, DrawRatio: 32.50 %, PairsRatio: 0.02
+Games: 160, Wins: 1, Losses: 67, Draws: 92, Points: 47.0 (29.38 %)
+Ptnml(0-2): [14, 39, 26, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 161 of 200 (ours-keep vs lc0-96x8)
+Finished game 161 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 162 of 200 (lc0-96x8 vs ours-keep)
+Finished game 162 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 163 of 200 (ours-keep vs lc0-96x8)
+Finished game 163 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 164 of 200 (lc0-96x8 vs ours-keep)
+Finished game 164 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 165 of 200 (ours-keep vs lc0-96x8)
+Finished game 165 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by fifty moves rule}
+Started game 166 of 200 (lc0-96x8 vs ours-keep)
+Finished game 166 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 167 of 200 (ours-keep vs lc0-96x8)
+Finished game 167 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 168 of 200 (lc0-96x8 vs ours-keep)
+Finished game 168 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 169 of 200 (ours-keep vs lc0-96x8)
+Finished game 169 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 170 of 200 (lc0-96x8 vs ours-keep)
+Finished game 170 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 171 of 200 (ours-keep vs lc0-96x8)
+Finished game 171 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 172 of 200 (lc0-96x8 vs ours-keep)
+Finished game 172 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (ours-keep vs lc0-96x8)
+Finished game 173 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 174 of 200 (lc0-96x8 vs ours-keep)
+Finished game 174 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 175 of 200 (ours-keep vs lc0-96x8)
+Finished game 175 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (lc0-96x8 vs ours-keep)
+Finished game 176 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 177 of 200 (ours-keep vs lc0-96x8)
+Finished game 177 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 178 of 200 (lc0-96x8 vs ours-keep)
+Finished game 178 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 179 of 200 (ours-keep vs lc0-96x8)
+Finished game 179 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 180 of 200 (lc0-96x8 vs ours-keep)
+Finished game 180 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -156.48 +/- 31.29, nElo: -290.75 +/- 50.76
+LOS: 0.00 %, DrawRatio: 31.11 %, PairsRatio: 0.02
+Games: 180, Wins: 1, Losses: 77, Draws: 102, Points: 52.0 (28.89 %)
+Ptnml(0-2): [16, 45, 28, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 181 of 200 (ours-keep vs lc0-96x8)
+Finished game 181 (ours-keep vs lc0-96x8): 0-1 {Black mates}
+Started game 182 of 200 (lc0-96x8 vs ours-keep)
+Finished game 182 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 183 of 200 (ours-keep vs lc0-96x8)
+Finished game 183 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 184 of 200 (lc0-96x8 vs ours-keep)
+Finished game 184 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 185 of 200 (ours-keep vs lc0-96x8)
+Finished game 185 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 186 of 200 (lc0-96x8 vs ours-keep)
+Finished game 186 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (ours-keep vs lc0-96x8)
+Finished game 187 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (lc0-96x8 vs ours-keep)
+Finished game 188 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 189 of 200 (ours-keep vs lc0-96x8)
+Finished game 189 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 190 of 200 (lc0-96x8 vs ours-keep)
+Finished game 190 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 191 of 200 (ours-keep vs lc0-96x8)
+Finished game 191 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 192 of 200 (lc0-96x8 vs ours-keep)
+Finished game 192 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 193 of 200 (ours-keep vs lc0-96x8)
+Finished game 193 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by insufficient mating material}
+Started game 194 of 200 (lc0-96x8 vs ours-keep)
+Finished game 194 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 195 of 200 (ours-keep vs lc0-96x8)
+Finished game 195 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 196 of 200 (lc0-96x8 vs ours-keep)
+Finished game 196 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+Started game 197 of 200 (ours-keep vs lc0-96x8)
+Finished game 197 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (lc0-96x8 vs ours-keep)
+Finished game 198 (lc0-96x8 vs ours-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 199 of 200 (ours-keep vs lc0-96x8)
+Finished game 199 (ours-keep vs lc0-96x8): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 200 of 200 (lc0-96x8 vs ours-keep)
+Finished game 200 (lc0-96x8 vs ours-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of ours-keep vs lc0-96x8 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -147.19 +/- 28.76, nElo: -277.95 +/- 48.15
+LOS: 0.00 %, DrawRatio: 34.00 %, PairsRatio: 0.02
+Games: 200, Wins: 1, Losses: 81, Draws: 118, Points: 60.0 (30.00 %)
+Ptnml(0-2): [16, 49, 34, 1, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Finished match
+Total Time: 00:49:15 (hours:minutes:seconds)
+
