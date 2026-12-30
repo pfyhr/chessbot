@@ -1,0 +1,6 @@
+reading,day,engine,box,games,won,drawn,lost,score_pct,elo,err
+1,2026-12-28,CUDA graphs,gate,100,0,46,54,23.0,-210,49
+2,2026-12-29,TensorRT,trt,100,0,57,43,28.5,-160,41
+3,2026-12-30,Kept tree and early stop,keep,200,0,119,81,29.75,-149,27
+4,2026-12-30,Kept tree,tu,200,1,118,81,30.0,-147,29
+5,2026-12-30,Kept tree and early stop with its time spent,tu,200,4,136,60,36.0,-100,24

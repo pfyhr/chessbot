@@ -1,0 +1,14 @@
+member,kind,rating,err,games
+Stockfish 19 at 16000 nodes,reference,547,55,700
+Stockfish 19 at 4000 nodes,reference,207,41,700
+Lc0 96x8 at 3200 nodes,reference,207,36,700
+Lc0 96x8 at 800 nodes,reference,0,0,700
+Lc0 96x8 at 200 nodes,reference,-247,38,700
+Stockfish 19 at 1000 nodes,reference,-297,45,700
+Lc0 96x8 at 50 nodes,reference,-480,47,700
+Stockfish 19 at 250 nodes,reference,-670,62,700
+Our 6x96 (A2) at 3200 nodes,ours,106,39,240
+Our 6x96 (A2) at 800 nodes,ours,-133,29,800
+Our 6x96 (A2) at 200 nodes,ours,-391,28,800
+Off-line arm 6x96 at 800 nodes,ours,-60,33,400
+Off-line control 6x96 at 800 nodes,ours,-171,33,400

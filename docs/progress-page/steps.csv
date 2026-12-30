@@ -1,0 +1,6 @@
+net,against,setting,games,won,drawn,lost,elo,err
+Size study 6x96 at 800 nodes,Our 6x96 (A2) at 800 nodes,800 nodes,200,62,57,81,-33,37
+Size study 10x128 at 800 nodes,Size study 6x96 at 800 nodes,800 nodes,200,87,62,51,63,44
+Size study 15x192 at 800 nodes,Size study 10x128 at 800 nodes,800 nodes,200,88,67,45,76,40
+Size study 10x128,Size study 6x96,5+0.05 on the card,200,51,107,42,16,33
+Size study 15x192,Size study 10x128,5+0.05 on the card,200,26,109,65,-69,34

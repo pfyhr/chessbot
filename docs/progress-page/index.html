@@ -1,0 +1,476 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cp { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); font-size: var(--cds-font-size-body); }
+  .cp-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .cp-take { margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
+  .cp-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .cp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .cp-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .cp-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; min-height: 1.2em; white-space: nowrap; }
+  .cp-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .cp-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .cp-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); max-width: 80ch; }
+  .cp-chart { position: relative; min-height: 180px; }
+  .cp-chart svg { display: block; width: 100%; }
+  .cp-chart .cp-tick { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cp-chart .cp-rowlabel { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cp-chart .cp-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .cp-axis { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; text-align: center; }
+  .cp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; z-index: 2; }
+  .cp-tip b { display: block; font-weight: var(--cds-font-weight-medium); }
+  .cp-tip span { display: block; color: var(--cds-text-secondary); }
+  .cp-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+  .cp-legend li { display: flex; align-items: center; gap: var(--cds-gap-xs); }
+  .cp-sw { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; flex: none; }
+  .cp-sw-fill { background: currentColor; }
+  .cp-sw-ring { border: 2px solid currentColor; }
+  .cp-sw-ref { color: var(--cds-chart-muted); }
+  .cp-scroll { overflow-x: auto; }
+  .cp-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .cp-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .cp-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+  .cp-table .cp-r { text-align: right; }
+  .cp-two { display: grid; gap: var(--cds-gap-lg); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .cp-foot summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cp-foot ul { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 80ch; }
+</style>
+
+<div class="cp">
+  <header>
+    <h1 class="cp-title" id="title">Chess engine progress</h1>
+    <p class="cp-take" id="takeaway">Against Lc0 with the same net at 5+0.05 on a rented 5090, the engine scores <b data-draw="take-score">—</b>.
+      <span id="take-above" hidden>That is above the gate of</span><span id="take-below" hidden>That is below the gate of</span>
+      <b data-draw="gate-pct">—</b> %. How far Lc0 with its best net and Stockfish at full strength are from here has not been measured.</p>
+  </header>
+
+  <section class="cp-tiles" id="tiles">
+    <div class="cp-card" id="tile-gate" data-embeddable>
+      <p class="cp-label">Gate score, latest reading</p>
+      <p class="cp-num dash-skeleton" data-wait="gate" data-draw="tile-score">—</p>
+      <p class="cp-sub"><span data-draw="gate-change" data-source="gate_change">—</span> points against the reading before it. Share of points against Lc0 at its defaults.</p>
+    </div>
+    <div class="cp-card" id="tile-net" data-embeddable>
+      <p class="cp-label">Best new net at 800 nodes</p>
+      <p class="cp-num dash-skeleton" data-wait="ladder" data-draw="tile-net-num">—</p>
+      <p class="cp-sub"><span data-draw="tile-net-name">—</span>. Elo, where zero is Lc0 with its 96x8 net at 800 nodes.</p>
+    </div>
+    <div class="cp-card" id="tile-speed" data-embeddable>
+      <p class="cp-label">Speed against Lc0</p>
+      <p class="cp-num dash-skeleton" data-wait="speed_ratio"><span data-draw="speed-start" data-source="speed_ratio" data-field="pct" data-where="position=start">—</span> %</p>
+      <p class="cp-sub">Our nodes a second as a share of Lc0's, from the start position, same card and net.</p>
+    </div>
+    <div class="cp-card" id="tile-spend" data-embeddable>
+      <p class="cp-label">Rented so far</p>
+      <p class="cp-num dash-skeleton" data-wait="spend_total"><span data-draw="spend-total" data-source="spend_total">—</span></p>
+      <p class="cp-sub">Boxes with a rental log, <span data-draw="spend-span" data-source="rentals">—</span>. The box running now is not counted.</p>
+    </div>
+  </section>
+
+  <section class="cp-card" id="gate-card" data-embeddable>
+    <h2 class="cp-h">Gate readings at the clock</h2>
+    <p class="cp-note">Each row is one match against Lc0 at its defaults, Lc0's 96x8 net in both engines, 5+0.05 on a rented 5090. The bar is the error of the match. The gate is the score the plan asks for before the engine line counts as close enough to Lc0.</p>
+    <div class="cp-chart dash-skeleton" data-wait="gate" data-draw="gate-chart" data-source="gate">—</div>
+    <p class="cp-axis">Elo against Lc0</p>
+  </section>
+
+  <section class="cp-card" id="ladder-card" data-embeddable>
+    <h2 class="cp-h">Rating ladder at fixed nodes</h2>
+    <p class="cp-note">Engines at a fixed number of nodes a move, so speed does not count. A chained rating adds a match result to the rating of the net it played, and its error grows with each step.</p>
+    <ul class="cp-legend" id="ladder-legend">
+      <li><span class="cp-sw cp-sw-fill cp-sw-ours"></span>Our nets, rated in the pool</li>
+      <li><span class="cp-sw cp-sw-ring cp-sw-ours"></span>Our nets, chained from matches</li>
+      <li><span class="cp-sw cp-sw-fill cp-sw-ref"></span>Reference engines</li>
+    </ul>
+    <div class="cp-chart dash-skeleton" data-wait="ladder" data-draw="ladder-chart" data-source="ladder">—</div>
+    <p class="cp-axis">Elo, zero is Lc0 with its 96x8 net at 800 nodes</p>
+  </section>
+
+  <section class="cp-card" id="steps-card" data-embeddable>
+    <h2 class="cp-h">Steps between net sizes</h2>
+    <p class="cp-note">Matches between the nets of the size study, each trained for one pass over the same data. At 800 nodes the bigger net pays nothing for being slower; at the clock it does.</p>
+    <div class="cp-scroll">
+      <table class="cp-table" data-source="steps" data-row-key="net,setting">
+        <thead><tr>
+          <th data-field="net">Net</th><th data-field="against">Against</th><th data-field="setting">Setting</th>
+          <th class="cp-r" data-field="games">Games</th><th class="cp-r" data-field="won">Won</th><th class="cp-r" data-field="drawn">Drawn</th><th class="cp-r" data-field="lost">Lost</th>
+          <th class="cp-r" data-field="elo">Elo</th><th class="cp-r" data-field="err">±</th>
+        </tr></thead>
+        <tbody data-draw="steps-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cp-two">
+    <section class="cp-card" id="nets-card" data-embeddable>
+      <h2 class="cp-h">Nets of the size study</h2>
+      <p class="cp-note">Top-1 is how often the net's first choice is the move played, on held-out positions. Card speed is thousand nodes a second from the start position.</p>
+      <div class="cp-scroll">
+        <table class="cp-table" data-source="nets" data-row-key="net">
+          <thead><tr>
+            <th data-field="net">Net</th><th class="cp-r" data-field="val_top1_pct">Top-1, %</th><th class="cp-r" data-field="policy_loss">Policy loss</th>
+            <th class="cp-r" data-field="train_hours">Training, h</th><th class="cp-r" data-field="card_knps">Card speed</th>
+          </tr></thead>
+          <tbody data-draw="nets-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cp-card" id="speed-card" data-embeddable>
+      <h2 class="cp-h">Speed on the card</h2>
+      <p class="cp-note">Thousand nodes a second in a one-second search, Lc0's 96x8 net in both engines, on the box of the gate.</p>
+      <div class="cp-scroll">
+        <table class="cp-table" data-source="speed" data-row-key="position">
+          <thead><tr>
+            <th data-field="position">Position</th><th class="cp-r" data-field="ours_knps">Ours</th><th class="cp-r" data-field="lc0_knps">Lc0</th>
+            <th class="cp-r" data-source="speed_ratio" data-field="pct">Ours, % of Lc0</th>
+          </tr></thead>
+          <tbody data-draw="speed-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cp-card" id="engine-card" data-embeddable>
+    <h2 class="cp-h">Engine changes at the clock</h2>
+    <p class="cp-note">Each change against the engine without it, 5+0.05 on a rented 5090, Lc0's 96x8 net in both.</p>
+    <div class="cp-scroll">
+      <table class="cp-table" data-source="engine" data-row-key="change">
+        <thead><tr>
+          <th data-field="change">Change</th><th data-field="against">Against</th>
+          <th class="cp-r" data-field="games">Games</th><th class="cp-r" data-field="won">Won</th><th class="cp-r" data-field="drawn">Drawn</th><th class="cp-r" data-field="lost">Lost</th>
+          <th class="cp-r" data-field="elo">Elo</th><th class="cp-r" data-field="err">±</th><th data-field="verdict">Verdict</th>
+        </tr></thead>
+        <tbody data-draw="engine-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cp-card" id="spend-card" data-embeddable>
+    <h2 class="cp-h">Rental spend by day</h2>
+    <p class="cp-note">US dollars on rented boxes that have a rental log.</p>
+    <div class="cp-chart dash-skeleton" data-wait="spend_by_day" data-draw="spend-chart" data-source="spend_by_day">—</div>
+  </section>
+
+  <details class="cp-foot" id="notes">
+    <summary>What this page does not show</summary>
+    <ul>
+      <li>No match yet puts Lc0 with its best net, or Stockfish at full strength on one thread, on the same scale as our engine at the clock. The ladder holds Stockfish only at small node counts.</li>
+      <li>Gate readings come from different rented boxes of the same class, so part of the difference between two readings is the box.</li>
+      <li>The numbers are copied from the result write-ups in the repository and change only when the files are replaced.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  const GATE_PCT = 33;
+  const gateElo = -400 * Math.log10(100 / GATE_PCT - 1);
+  const day = d3.utcParse('%Y-%m-%d');
+  const dayText = d3.utcFormat('%-d %b');
+  const signed = d3.format('+d');
+  const c0 = dash.colors[0];
+
+  dash.calc('gate_change', {
+    title: 'Change in the gate score',
+    description: 'Score of the latest gate reading minus the score of the reading before it, in points of percent.',
+    inputs: ['gate'],
+    fn: (gate) => {
+      const rows = gate.slice().sort((a, b) => +a.reading - +b.reading);
+      if (rows.length < 2) return null;
+      return Math.round(10 * (+rows[rows.length - 1].score_pct - +rows[rows.length - 2].score_pct)) / 10;
+    },
+  });
+
+  dash.calc('ladder', {
+    title: 'Rating ladder at fixed nodes',
+    description: 'The pool ratings, plus each size-study net placed by adding its 800-node match result to the rating of the net it played. Errors add as the root of the sum of squares.',
+    inputs: ['pool', 'steps'],
+    fn: (pool, steps) => {
+      const rows = pool.map((p) => ({member: p.member, kind: p.kind, rating: +p.rating, err: +p.err, games: +p.games}));
+      const by = new Map(rows.map((r) => [r.member, r]));
+      const matches = steps.filter((s) => s.setting === '800 nodes');
+      let added = true;
+      while (added) {
+        added = false;
+        for (const s of matches) {
+          if (by.has(s.net) || !by.has(s.against)) continue;
+          const base = by.get(s.against);
+          const r = {member: s.net, kind: 'chained', rating: Math.round(base.rating + +s.elo), err: Math.round(Math.hypot(base.err, +s.err)), games: +s.games};
+          by.set(s.net, r);
+          rows.push(r);
+          added = true;
+        }
+      }
+      return rows.sort((a, b) => b.rating - a.rating);
+    },
+  });
+
+  dash.calc('speed_ratio', {
+    title: 'Our speed as a share of Lc0',
+    description: 'Our nodes a second divided by those of Lc0 for each position, in percent, rounded.',
+    inputs: ['speed'],
+    fn: (speed) => speed.map((s) => ({position: s.position, pct: Math.round(100 * +s.ours_knps / +s.lc0_knps)})),
+  });
+
+  dash.calc('spend_by_day', {
+    title: 'Rental spend by day',
+    description: 'Dollars, hours and boxes of the rental log, added up for each day.',
+    inputs: ['rentals'],
+    fn: (rentals) => d3.rollups(rentals, (v) => ({usd: Math.round(100 * d3.sum(v, (r) => +r.usd)) / 100, hours: Math.round(100 * d3.sum(v, (r) => +r.hours)) / 100, boxes: v.length}), (r) => r.day)
+      .map(([d, v]) => ({day: d, usd: v.usd, hours: v.hours, boxes: v.boxes}))
+      .sort((a, b) => d3.ascending(a.day, b.day)),
+  });
+
+  dash.calc('spend_total', {
+    title: 'Rental spend in total',
+    description: 'Dollars of every row of the rental log, added up.',
+    inputs: ['rentals'],
+    fn: (rentals) => Math.round(100 * d3.sum(rentals, (r) => +r.usd)) / 100,
+  });
+
+  function latestGate() {
+    const g = dash.data('gate');
+    if (g.status !== 'ok' || !g.data.length) return null;
+    return g.data.slice().sort((a, b) => +a.reading - +b.reading)[g.data.length - 1];
+  }
+
+  function mark(text, source, field, where) {
+    const s = document.createElement('span');
+    s.dataset.source = source;
+    s.dataset.field = field;
+    s.dataset.where = where;
+    s.textContent = text;
+    return s;
+  }
+
+  function where(col, value) {
+    return encodeURIComponent(col) + '=' + encodeURIComponent(value);
+  }
+
+  dash.onData(() => {
+    for (const el of document.querySelectorAll('[data-wait]')) {
+      if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
+    }
+    for (const el of document.querySelectorAll('.cp-sw-ours')) el.style.color = c0;
+    const r = latestGate();
+    for (const el of document.querySelectorAll('#take-above')) el.hidden = !(r && +r.score_pct >= GATE_PCT);
+    for (const el of document.querySelectorAll('#take-below')) el.hidden = !(r && +r.score_pct < GATE_PCT);
+  });
+
+  function drawScore(el) {
+    const r = latestGate();
+    if (!r) { el.textContent = '—'; return; }
+    el.replaceChildren(mark(d3.format('.1f')(+r.score_pct), 'gate', 'score_pct', where('reading', r.reading)), ' %');
+  }
+  dash.draw('take-score', drawScore);
+  dash.draw('tile-score', drawScore);
+  dash.draw('gate-pct', (el) => { el.textContent = String(GATE_PCT); });
+
+  dash.draw('gate-change', (el) => {
+    const c = dash.data('gate_change');
+    if (c.status !== 'ok' || c.data == null) { el.textContent = '—'; el.style.color = ''; return; }
+    el.textContent = d3.format('+.1f')(c.data);
+    el.style.color = c.data >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+  });
+
+  function bestNet() {
+    const l = dash.data('ladder');
+    if (l.status !== 'ok' || !l.data) return null;
+    const ours = l.data.filter((r) => r.kind === 'chained');
+    return ours.length ? ours.reduce((a, b) => (b.rating > a.rating ? b : a)) : null;
+  }
+  dash.draw('tile-net-num', (el) => {
+    const r = bestNet();
+    if (!r) { el.textContent = '—'; return; }
+    const w = where('member', r.member);
+    el.replaceChildren(mark(signed(r.rating), 'ladder', 'rating', w), ' ± ', mark(String(r.err), 'ladder', 'err', w));
+  });
+  dash.draw('tile-net-name', (el) => {
+    const r = bestNet();
+    if (!r) { el.textContent = '—'; return; }
+    el.replaceChildren(mark(r.member, 'ladder', 'member', where('member', r.member)));
+  });
+
+  dash.draw('speed-start', (el) => {
+    const s = dash.data('speed_ratio');
+    const r = s.status === 'ok' && s.data ? s.data.find((x) => x.position === 'start') : null;
+    el.textContent = r ? String(r.pct) : '—';
+  });
+
+  dash.draw('spend-total', (el) => {
+    const s = dash.data('spend_total');
+    el.textContent = s.status === 'ok' && s.data != null ? d3.format('$.2f')(s.data) : '—';
+  });
+  dash.draw('spend-span', (el) => {
+    const s = dash.data('rentals');
+    if (s.status !== 'ok' || !s.data.length) { el.textContent = '—'; return; }
+    const [a, b] = d3.extent(s.data, (r) => r.day);
+    el.textContent = dayText(day(a)) + ' to ' + dayText(day(b));
+  });
+
+  function failed(el, status) {
+    el.textContent = status === 'error' ? 'This data could not be loaded.' : '—';
+  }
+
+  function tip(box) {
+    const t = document.createElement('div');
+    t.className = 'cp-tip';
+    t.hidden = true;
+    box.append(t);
+    return {
+      show(event, title, lines) {
+        const b = document.createElement('b');
+        b.textContent = title;
+        t.replaceChildren(b, ...lines.map((x) => { const s = document.createElement('span'); s.textContent = x; return s; }));
+        t.hidden = false;
+        const [x, y] = d3.pointer(event, box);
+        const left = Math.max(0, Math.min(x + 12, box.clientWidth - t.offsetWidth));
+        const top = Math.max(0, Math.min(y + 12, box.clientHeight - t.offsetHeight));
+        t.style.left = left + 'px';
+        t.style.top = top + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  // Rows of a dot with its error bar on one shared scale, the row's name above its bar.
+  function intervalChart(el, rows, o) {
+    el.replaceChildren();
+    const w = Math.max(240, el.clientWidth);
+    const rowH = 42, top = 20, bottom = 22;
+    const h = top + rows.length * rowH + bottom;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h).attr('role', 'img').attr('aria-label', o.label);
+    const vals = svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'cp-val').attr('text-anchor', 'end').attr('x', w - 2).attr('y', (d, i) => top + i * rowH + 31).text((d) => d.text);
+    const valW = d3.max(vals.nodes(), (n) => n.getComputedTextLength()) || 60;
+    const lo = d3.min(rows, (d) => d.lo), hi = d3.max(rows, (d) => d.hi);
+    const refs = o.refs || [];
+    const x = d3.scaleLinear()
+      .domain([Math.min(lo, ...refs.map((r) => r.value)), Math.max(hi, ...refs.map((r) => r.value))]).nice()
+      .range([8, w - valW - 18]);
+    const ticks = x.ticks(Math.max(3, Math.floor((w - valW) / 90)));
+    const back = svg.insert('g', ':first-child');
+    back.selectAll('line').data(ticks).join('line')
+      .attr('x1', x).attr('x2', x).attr('y1', top).attr('y2', h - bottom).style('stroke', 'var(--cds-chart-grid)');
+    back.selectAll('text').data(ticks).join('text')
+      .attr('class', 'cp-tick').attr('text-anchor', 'middle').attr('x', x).attr('y', h - 6).text((d) => signed(d).replace('+0', '0'));
+    const ref = svg.append('g').selectAll('g').data(refs).join('g');
+    ref.append('line').attr('x1', (d) => x(d.value)).attr('x2', (d) => x(d.value)).attr('y1', top - 4).attr('y2', h - bottom)
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    ref.append('text').attr('class', 'cp-tick').attr('y', 11).attr('x', (d) => x(d.value))
+      .attr('text-anchor', (d) => (x(d.value) > w * 0.6 ? 'end' : 'middle')).text((d) => d.name);
+    const row = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${top + i * rowH})`);
+    row.append('text').attr('class', 'cp-rowlabel').attr('x', 8).attr('y', 14).text((d) => d.name);
+    row.append('line').attr('x1', (d) => x(d.lo)).attr('x2', (d) => x(d.hi)).attr('y1', 27).attr('y2', 27)
+      .attr('stroke-width', 2).attr('stroke-linecap', 'round').style('stroke', (d) => d.color);
+    row.append('circle').attr('cx', (d) => x(d.value)).attr('cy', 27).attr('r', 5).attr('stroke-width', 2)
+      .style('stroke', (d) => d.color).style('fill', (d) => (d.hollow ? 'var(--color-panel)' : d.color));
+    const t = tip(el);
+    row.append('rect').attr('x', 0).attr('y', 0).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (event, d) => t.show(event, d.name, d.tip))
+      .on('pointerleave', () => t.hide());
+  }
+
+  dash.draw('gate-chart', (el) => {
+    const g = dash.data('gate');
+    if (g.status !== 'ok' || !g.data.length) { failed(el, g.status); return; }
+    const rows = g.data.slice().sort((a, b) => +a.reading - +b.reading).map((r) => ({
+      name: dayText(day(r.day)) + ' · ' + r.engine,
+      value: +r.elo, lo: +r.elo - +r.err, hi: +r.elo + +r.err,
+      text: d3.format('.1f')(+r.score_pct) + ' %',
+      color: c0,
+      tip: [signed(+r.elo) + ' ± ' + r.err + ' Elo', d3.format('.1f')(+r.score_pct) + ' % of the points', r.games + ' games: ' + r.won + ' won, ' + r.drawn + ' drawn, ' + r.lost + ' lost'],
+    }));
+    intervalChart(el, rows, {
+      label: 'Gate matches against Lc0 in order of time, as Elo with the error of each match, and the gate as a line',
+      refs: [{value: gateElo, name: 'gate, ' + GATE_PCT + ' %'}, {value: 0, name: 'level with Lc0'}],
+    });
+  });
+
+  dash.draw('ladder-chart', (el) => {
+    const l = dash.data('ladder');
+    if (l.status !== 'ok' || !l.data || !l.data.length) { failed(el, l.status); return; }
+    const kinds = {reference: 'Reference engine, rated in the pool', ours: 'Our net, rated in the pool', chained: 'Our net, chained from matches'};
+    const rows = l.data.map((r) => ({
+      name: r.member,
+      value: r.rating, lo: r.rating - r.err, hi: r.rating + r.err,
+      text: r.err ? signed(r.rating) + ' ± ' + r.err : signed(r.rating).replace('+0', '0'),
+      color: r.kind === 'reference' ? 'var(--cds-chart-muted)' : c0,
+      hollow: r.kind === 'chained',
+      tip: [(r.err ? signed(r.rating) + ' ± ' + r.err : '0') + ' Elo', kinds[r.kind] || r.kind, r.games + ' games'],
+    }));
+    intervalChart(el, rows, {label: 'Ratings of our nets and of reference engines at fixed nodes, highest first, with the error of each', refs: [{value: 0, name: ''}]});
+  });
+
+  dash.draw('spend-chart', (el) => {
+    const s = dash.data('spend_by_day');
+    if (s.status !== 'ok' || !s.data || !s.data.length) { failed(el, s.status); return; }
+    el.replaceChildren();
+    const rows = s.data;
+    const w = Math.max(240, el.clientWidth), h = 200, top = 22, bottom = 24;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h).attr('role', 'img')
+      .attr('aria-label', 'Dollars spent on rented boxes for each day');
+    const x = d3.scaleBand().domain(rows.map((r) => r.day)).range([8, w - 8]).paddingInner(0.4).paddingOuter(0.2);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.usd)]).nice().range([h - bottom, top]);
+    const bw = Math.min(56, x.bandwidth());
+    svg.append('line').attr('x1', 8).attr('x2', w - 8).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const t = tip(el);
+    const bar = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (d) => `translate(${x(d.day) + (x.bandwidth() - bw) / 2},0)`);
+    bar.append('path').style('fill', c0).attr('d', (d) => {
+      const y0 = y(0), y1 = y(d.usd), r = Math.min(4, (y0 - y1) / 2, bw / 2);
+      return `M0,${y0}V${y1 + r}Q0,${y1} ${r},${y1}H${bw - r}Q${bw},${y1} ${bw},${y1 + r}V${y0}Z`;
+    });
+    bar.append('text').attr('class', 'cp-val').attr('text-anchor', 'middle').attr('x', bw / 2).attr('y', (d) => y(d.usd) - 6).text((d) => d3.format('$.2f')(d.usd));
+    bar.append('text').attr('class', 'cp-tick').attr('text-anchor', 'middle').attr('x', bw / 2).attr('y', h - 6).text((d) => dayText(day(d.day)));
+    bar.append('rect').attr('x', -8).attr('y', top).attr('width', bw + 16).attr('height', h - top).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (event, d) => t.show(event, dayText(day(d.day)), [d3.format('$.2f')(d.usd), d3.format('.1f')(d.hours) + ' hours on ' + d.boxes + ' boxes']))
+      .on('pointerleave', () => t.hide());
+  });
+
+  // A table body: one row for each row of data, each cell from one column.
+  function body(el, status, rows, cols, keyOf) {
+    el.replaceChildren();
+    if (status !== 'ok') {
+      const td = document.createElement('td');
+      td.colSpan = cols.length;
+      td.textContent = status === 'error' ? 'This data could not be loaded.' : '—';
+      const tr = document.createElement('tr');
+      tr.append(td);
+      el.append(tr);
+      return;
+    }
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = keyOf(r);
+      for (const c of cols) {
+        const td = document.createElement('td');
+        if (c.num) td.className = 'cp-r';
+        const v = c.get(r);
+        td.textContent = v == null || v === '' ? '—' : c.fmt ? c.fmt(v) : String(v);
+        tr.append(td);
+      }
+      el.append(tr);
+    }
+  }
+  const col = (f, num, fmt) => ({get: (r) => r[f], num, fmt});
+  const key = (...fields) => (r) => fields.map((f) => encodeURIComponent(r[f])).join(',');
+  const elo = (v) => signed(+v);
+
+  dash.draw('steps-body', (el) => {
+    const s = dash.data('steps');
+    body(el, s.status, s.data, [col('net'), col('against'), col('setting'), col('games', 1), col('won', 1), col('drawn', 1), col('lost', 1), col('elo', 1, elo), col('err', 1)], key('net', 'setting'));
+  });
+  dash.draw('nets-body', (el) => {
+    const s = dash.data('nets');
+    body(el, s.status, s.data, [col('net'), col('val_top1_pct', 1), col('policy_loss', 1), col('train_hours', 1), col('card_knps', 1)], key('net'));
+  });
+  dash.draw('engine-body', (el) => {
+    const s = dash.data('engine');
+    body(el, s.status, s.data, [col('change'), col('against'), col('games', 1), col('won', 1), col('drawn', 1), col('lost', 1), col('elo', 1, elo), col('err', 1), col('verdict')], key('change'));
+  });
+  dash.draw('speed-body', (el) => {
+    const s = dash.data('speed'), q = dash.data('speed_ratio');
+    const pct = new Map((q.status === 'ok' && q.data ? q.data : []).map((r) => [r.position, r.pct]));
+    body(el, s.status, s.data, [col('position'), col('ours_knps', 1), col('lc0_knps', 1), {get: (r) => pct.get(r.position), num: 1}], key('position'));
+  });
+</script>
