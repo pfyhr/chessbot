@@ -93,6 +93,18 @@
 //! subtree is the tree a search of that position would have built with as
 //! many simulations, and the search goes on from it as that search would
 //! have. The simulations kept count against the next budget.
+//!
+//! # Tree threads
+//!
+//! Where the network answers in a fraction of a millisecond, the one thread
+//! that walks the tree is what a search waits for. Under PUCT, batched,
+//! [`Search::set_tree_threads`] lets several threads gather a batch and take
+//! in its results. They do it by another walk, which hands the batch's
+//! visits down the tree level by level instead of running one simulation
+//! after another; the notes at the top of `mcts/levels.rs` say how, and what
+//! it changes. Its result does not depend on the number of threads or on
+//! which of them runs first. With one thread, the default, nothing in this
+//! file runs differently than before there was a choice.
 
 use std::collections::{HashMap, VecDeque};
 use std::hash::{BuildHasherDefault, Hasher};

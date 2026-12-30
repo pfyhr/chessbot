@@ -139,7 +139,7 @@ fn main() {
                     search(fen, nodes, leaves, walk, cache, pause, &mut cost);
                 }
                 let total = |c: &Cost| c.gather + c.pack + c.apply;
-                if best.as_ref().map_or(true, |b| total(&cost) < total(b)) {
+                if best.as_ref().is_none_or(|b| total(&cost) < total(b)) {
                     best = Some(cost);
                 }
             }

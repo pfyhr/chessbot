@@ -17,8 +17,15 @@ thread alone, which is what its thread counts are fairly compared with. The
 level walk is another search than the first, so its trees differ a little in
 shape; between its own thread counts they are the same tree.
 
+The tree threads help only while they are awake when a call comes back, and
+they sleep 3 ms after the last work (`set_tree_awake_ms`). On a fast card the
+call is shorter than that. Where it is not, as on a Mac, `--awake-ms` keeps
+them awake through it, which is what a fast card would do: the number then
+says what the threads are worth, not what this machine's network lets them
+be.
+
 Usage: python bench/tree_cost.py --run RUN [--device mps] [--nodes 25600]
-                                 [--threads 1,L1,2,4]
+                                 [--threads 1,L1,2,4] [--awake-ms 200]
 """
 
 from __future__ import annotations
@@ -92,7 +99,11 @@ def main():
                     help="walks to time, e.g. 1,L1,2,4: tree threads, L1 the level walk alone")
     ap.add_argument("--positions", type=int, default=len(POSITIONS),
                     help="search only the first so many of the positions")
+    ap.add_argument("--awake-ms", type=float, default=None,
+                    help="keep the tree threads awake this long after a call (3 ms unless set)")
     a = ap.parse_args()
+    if a.awake_ms is not None:
+        cc.set_tree_awake_ms(a.awake_ms)
 
     engine = Engine(a.run, a.blocks, a.channels, a.device)
     net = engine.net()
@@ -107,8 +118,9 @@ def main():
                     if best is None or got[0] < best[0]:
                         best = got
                 total, nodes, calls = total + best[0], nodes + best[1], calls + best[2]
-            print(json.dumps(dict(leaves=leaves, threads=threads, cache=a.cache, nodes=nodes,
-                                  calls=calls, core_us_per_node=round(1e6 * total / nodes, 3))),
+            print(json.dumps(dict(leaves=leaves, threads=threads, awake_ms=a.awake_ms,
+                                  cache=a.cache, nodes=nodes, calls=calls,
+                                  core_us_per_node=round(1e6 * total / nodes, 3))),
                   flush=True)
 
 
