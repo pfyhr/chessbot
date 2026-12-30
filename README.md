@@ -350,13 +350,25 @@ target is indistinguishable from slow learning for weeks.
 
 ## Building
 
-Requires a Rust toolchain (`rustup`) and Python 3.11+.
+Requires a Rust toolchain (`rustup`) and [uv](https://docs.astral.sh/uv/). On Apple
+silicon `uv.lock` pins every package and `.python-version` the Python (3.14), so two
+machines get the same environment:
+
+```
+uv sync --all-extras                    # venv, packages, and the Rust core built into it
+```
+
+Elsewhere (a rented Linux box with its own CUDA torch), Python 3.11+ and pip:
 
 ```
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pip install -r requirements-dev.txt maturin
 .venv/bin/maturin develop --release     # builds the Rust core into the venv
+```
 
+Then, either way:
+
+```
 cargo build --release
 cargo test --release
 .venv/bin/python -m pytest tests/ -v          # 94 tests, no PYTHONPATH needed

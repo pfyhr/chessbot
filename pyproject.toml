@@ -13,9 +13,11 @@ dynamic = ["version"]
 dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=9.0", "chess>=1.11"]
+dev = ["pytest>=9.0", "chess>=2.1", "maturin>=1.9,<2.0"]
 # Reading an Lc0 network exported to ONNX: `chess-uci --lc0-net`, see `chessbot.lc0_net`.
-lc0 = ["onnx>=1.16"]
+lc0 = ["onnx>=1.16", "onnxruntime>=1.31"]
+# The networks. On a rented Linux box torch comes from the image's CUDA build instead.
+train = ["torch>=2.13"]
 
 [project.scripts]
 c4-play = "chessbot.play_connect4:main"
@@ -27,6 +29,14 @@ chess-play = "chessbot.play_chess:main"
 chess-serve = "chessbot.serve:main"
 chess-uci = "chessbot.uci:main"
 random-uci = "chessbot.random_uci:main"
+
+# `uv sync --all-extras` gives mercury and jupiter the same packages from `uv.lock`, on
+# the Python in `.python-version`. The lock covers Apple silicon only: Linux boxes
+# install with pip against their own CUDA torch.
+[tool.uv]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
+# Rebuild the Rust core on `uv sync` when its sources change, not only this file.
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.lock" }, { file = "crates/**/Cargo.toml" }, { file = "crates/**/*.rs" }]
 
 [tool.maturin]
 manifest-path = "crates/az-py/Cargo.toml"
