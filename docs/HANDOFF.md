@@ -114,6 +114,19 @@ watchdog at 17 h (about 00:05 on 2027-01-01). Same 288 shards, order, recipe and
   held: look at `runs/n3/train.log`, then `touch
   ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-n3/release` to destroy it.
 - Expected cost: about $7 (card 15 h, 151 GB of traffic $0.80, disk $0.30).
+- **Power cut planned by the user on 2026-12-31** (about half an hour, diskdatorn off, home
+  line maybe down, mercury and jupiter on 4G/5G). Prepared at 09:35: the push fills the box
+  to 140 shards (5 h of training); `keeper.sh` on mercury (`runs/n3/keeper.log`) restarts
+  diskdatorn's push (`start3.sh`) whenever diskdatorn answers and is not pushing, and ends
+  with an ALERT if fewer than 40 shards wait while some are unsent.
+- **Standby push on jupiter** (a MacBook Pro on the same home LAN, so it covers a failure of
+  the NAS, not of the line): `~/repos/chessbot-n1/runs/n3-backup/` holds `jpull.sh` (copies
+  the unsent shards from diskdatorn, last first, into `store/`; about 11 MB/s) and
+  `jpush.sh HOST PORT CAP I N` (not started; sends what the box neither holds nor has read).
+  Jupiter's key is on the box. To fail over: `touch ~/repos/chessbot/runs/n3/failover` on
+  mercury, `./stop3.sh` on diskdatorn if it answers, then on jupiter three copies,
+  `nohup ./jpush.sh 180.189.55.43 50360 140 $i 3 &` for i in 0 1 2. Do not push shards over
+  a phone connection without asking. Delete `n3-backup/store` on jupiter after the run.
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $31.52 for
 chessbot up to the morning of 2026-12-31. The long run's box cost $9.49, of which $6.45 was
