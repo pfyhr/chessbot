@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (n2-1020 vs n2-340)
+Started game 4 of 200 (n2-340 vs n2-1020)
+Started game 7 of 200 (n2-1020 vs n2-340)
+Started game 6 of 200 (n2-340 vs n2-1020)
+Started game 9 of 200 (n2-1020 vs n2-340)
+Started game 3 of 200 (n2-1020 vs n2-340)
+Started game 8 of 200 (n2-340 vs n2-1020)
+Started game 5 of 200 (n2-1020 vs n2-340)
+Started game 2 of 200 (n2-340 vs n2-1020)
+Finished game 1 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 10 of 200 (n2-340 vs n2-1020)
+Finished game 2 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 200 (n2-1020 vs n2-340)
+Finished game 5 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 12 of 200 (n2-340 vs n2-1020)
+Finished game 6 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 200 (n2-1020 vs n2-340)
+Finished game 10 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 14 of 200 (n2-340 vs n2-1020)
+Finished game 13 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (n2-1020 vs n2-340)
+Finished game 3 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 16 of 200 (n2-340 vs n2-1020)
+Finished game 9 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 17 of 200 (n2-1020 vs n2-340)
+Finished game 14 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 18 of 200 (n2-340 vs n2-1020)
+Finished game 11 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (n2-1020 vs n2-340)
+Finished game 4 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 20 of 200 (n2-340 vs n2-1020)
+Finished game 7 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 21 of 200 (n2-1020 vs n2-340)
+Finished game 8 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 22 of 200 (n2-340 vs n2-1020)
+Finished game 18 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 23 of 200 (n2-1020 vs n2-340)
+Finished game 16 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 24 of 200 (n2-340 vs n2-1020)
+Finished game 19 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 25 of 200 (n2-1020 vs n2-340)
+Finished game 23 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 26 of 200 (n2-340 vs n2-1020)
+Finished game 21 (n2-1020 vs n2-340): 1/2-1/2 {Draw by insufficient mating material}
+Started game 27 of 200 (n2-1020 vs n2-340)
+Finished game 20 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 225.71 +/- 134.32, nElo: 439.48 +/- 181.99
+LOS: 100.00 %, DrawRatio: 14.29 %, PairsRatio: inf
+Games: 14, Wins: 9, Losses: 1, Draws: 4, Points: 11.0 (78.57 %)
+Ptnml(0-2): [0, 0, 1, 4, 2], WL/DD Ratio: inf
+--------------------------------------------------
+Started game 28 of 200 (n2-340 vs n2-1020)
+Finished game 15 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 29 of 200 (n2-1020 vs n2-340)
+Finished game 24 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 30 of 200 (n2-340 vs n2-1020)
+Finished game 17 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 31 of 200 (n2-1020 vs n2-340)
+Finished game 26 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 200 (n2-340 vs n2-1020)
+Finished game 12 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 33 of 200 (n2-1020 vs n2-340)
+Finished game 25 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 34 of 200 (n2-340 vs n2-1020)
+Finished game 22 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 35 of 200 (n2-1020 vs n2-340)
+Finished game 28 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 200 (n2-340 vs n2-1020)
+Finished game 27 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 37 of 200 (n2-1020 vs n2-340)
+Finished game 31 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 200 (n2-340 vs n2-1020)
+Finished game 35 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 39 of 200 (n2-1020 vs n2-340)
+Finished game 34 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 40 of 200 (n2-340 vs n2-1020)
+Finished game 30 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 41 of 200 (n2-1020 vs n2-340)
+Finished game 32 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 42 of 200 (n2-340 vs n2-1020)
+Finished game 39 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 200 (n2-1020 vs n2-340)
+Finished game 33 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 44 of 200 (n2-340 vs n2-1020)
+Finished game 36 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (n2-1020 vs n2-340)
+Finished game 29 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 200 (n2-340 vs n2-1020)
+Finished game 42 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 47 of 200 (n2-1020 vs n2-340)
+Finished game 41 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 48 of 200 (n2-340 vs n2-1020)
+Finished game 37 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 49 of 200 (n2-1020 vs n2-340)
+Finished game 44 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 50 of 200 (n2-340 vs n2-1020)
+Finished game 38 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 51 of 200 (n2-1020 vs n2-340)
+Finished game 43 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 52 of 200 (n2-340 vs n2-1020)
+Finished game 45 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 53 of 200 (n2-1020 vs n2-340)
+Finished game 48 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 54 of 200 (n2-340 vs n2-1020)
+Finished game 40 (n2-340 vs n2-1020): 0-1 {Black mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 160.56 +/- 93.88, nElo: 209.38 +/- 102.66
+LOS: 100.00 %, DrawRatio: 18.18 %, PairsRatio: 8.00
+Games: 44, Wins: 24, Losses: 5, Draws: 15, Points: 31.5 (71.59 %)
+Ptnml(0-2): [1, 1, 4, 10, 6], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 55 of 200 (n2-1020 vs n2-340)
+Finished game 50 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 56 of 200 (n2-340 vs n2-1020)
+Finished game 46 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 57 of 200 (n2-1020 vs n2-340)
+Finished game 49 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 58 of 200 (n2-340 vs n2-1020)
+Finished game 52 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 59 of 200 (n2-1020 vs n2-340)
+Finished game 47 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 60 of 200 (n2-340 vs n2-1020)
+Finished game 53 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 61 of 200 (n2-1020 vs n2-340)
+Finished game 57 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (n2-340 vs n2-1020)
+Finished game 56 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 200 (n2-1020 vs n2-340)
+Finished game 55 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 64 of 200 (n2-340 vs n2-1020)
+Finished game 54 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 65 of 200 (n2-1020 vs n2-340)
+Finished game 51 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 66 of 200 (n2-340 vs n2-1020)
+Finished game 59 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 67 of 200 (n2-1020 vs n2-340)
+Finished game 65 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 68 of 200 (n2-340 vs n2-1020)
+Finished game 58 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 69 of 200 (n2-1020 vs n2-340)
+Finished game 60 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 175.73 +/- 84.60, nElo: 222.48 +/- 87.91
+LOS: 100.00 %, DrawRatio: 16.67 %, PairsRatio: 7.33
+Games: 60, Wins: 35, Losses: 7, Draws: 18, Points: 44.0 (73.33 %)
+Ptnml(0-2): [1, 2, 5, 12, 10], WL/DD Ratio: 1.50
+--------------------------------------------------
+Started game 70 of 200 (n2-340 vs n2-1020)
+Finished game 61 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 71 of 200 (n2-1020 vs n2-340)
+Finished game 62 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 72 of 200 (n2-340 vs n2-1020)
+Finished game 67 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 73 of 200 (n2-1020 vs n2-340)
+Finished game 66 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 74 of 200 (n2-340 vs n2-1020)
+Finished game 71 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 75 of 200 (n2-1020 vs n2-340)
+Finished game 63 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 76 of 200 (n2-340 vs n2-1020)
+Finished game 68 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (n2-1020 vs n2-340)
+Finished game 64 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 200 (n2-340 vs n2-1020)
+Finished game 69 (n2-1020 vs n2-340): 1/2-1/2 {Draw by insufficient mating material}
+Started game 79 of 200 (n2-1020 vs n2-340)
+Finished game 70 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 200 (n2-340 vs n2-1020)
+Finished game 76 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 81 of 200 (n2-1020 vs n2-340)
+Finished game 75 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 82 of 200 (n2-340 vs n2-1020)
+Finished game 72 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 83 of 200 (n2-1020 vs n2-340)
+Finished game 73 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 84 of 200 (n2-340 vs n2-1020)
+Finished game 74 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 85 of 200 (n2-1020 vs n2-340)
+Finished game 77 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (n2-340 vs n2-1020)
+Finished game 78 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 87 of 200 (n2-1020 vs n2-340)
+Finished game 86 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 88 of 200 (n2-340 vs n2-1020)
+Finished game 84 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (n2-1020 vs n2-340)
+Finished game 79 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 90 of 200 (n2-340 vs n2-1020)
+Finished game 83 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 200 (n2-1020 vs n2-340)
+Finished game 80 (n2-340 vs n2-1020): 0-1 {Black mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 196.54 +/- 72.10, nElo: 258.12 +/- 75.20
+LOS: 100.00 %, DrawRatio: 17.07 %, PairsRatio: 10.33
+Games: 82, Wins: 49, Losses: 7, Draws: 26, Points: 62.0 (75.61 %)
+Ptnml(0-2): [1, 2, 7, 16, 15], WL/DD Ratio: 0.75
+--------------------------------------------------
+Started game 92 of 200 (n2-340 vs n2-1020)
+Finished game 87 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 93 of 200 (n2-1020 vs n2-340)
+Finished game 88 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (n2-340 vs n2-1020)
+Finished game 81 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 95 of 200 (n2-1020 vs n2-340)
+Finished game 92 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 200 (n2-340 vs n2-1020)
+Finished game 90 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 97 of 200 (n2-1020 vs n2-340)
+Finished game 91 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 98 of 200 (n2-340 vs n2-1020)
+Finished game 93 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 99 of 200 (n2-1020 vs n2-340)
+Finished game 82 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (n2-340 vs n2-1020)
+Finished game 89 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 101 of 200 (n2-1020 vs n2-340)
+Finished game 85 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 102 of 200 (n2-340 vs n2-1020)
+Finished game 94 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 103 of 200 (n2-1020 vs n2-340)
+Finished game 100 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (n2-340 vs n2-1020)
+Finished game 102 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 105 of 200 (n2-1020 vs n2-340)
+Finished game 99 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 154.14 +/- 62.09, nElo: 199.27 +/- 69.50
+LOS: 100.00 %, DrawRatio: 25.00 %, PairsRatio: 6.20
+Games: 96, Wins: 52, Losses: 12, Draws: 32, Points: 68.0 (70.83 %)
+Ptnml(0-2): [1, 4, 12, 16, 15], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 106 of 200 (n2-340 vs n2-1020)
+Finished game 98 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 107 of 200 (n2-1020 vs n2-340)
+Finished game 95 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 108 of 200 (n2-340 vs n2-1020)
+Finished game 97 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 109 of 200 (n2-1020 vs n2-340)
+Finished game 103 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 110 of 200 (n2-340 vs n2-1020)
+Finished game 96 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 111 of 200 (n2-1020 vs n2-340)
+Finished game 105 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 112 of 200 (n2-340 vs n2-1020)
+Finished game 101 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 113 of 200 (n2-1020 vs n2-340)
+Finished game 107 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 114 of 200 (n2-340 vs n2-1020)
+Finished game 108 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 115 of 200 (n2-1020 vs n2-340)
+Finished game 106 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 116 of 200 (n2-340 vs n2-1020)
+Finished game 104 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 117 of 200 (n2-1020 vs n2-340)
+Finished game 113 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 118 of 200 (n2-340 vs n2-1020)
+Finished game 110 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 119 of 200 (n2-1020 vs n2-340)
+Finished game 114 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 120 of 200 (n2-340 vs n2-1020)
+Finished game 117 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 121 of 200 (n2-1020 vs n2-340)
+Finished game 111 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 122 of 200 (n2-340 vs n2-1020)
+Finished game 112 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (n2-1020 vs n2-340)
+Finished game 116 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 124 of 200 (n2-340 vs n2-1020)
+Finished game 109 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 125 of 200 (n2-1020 vs n2-340)
+Finished game 115 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 126 of 200 (n2-340 vs n2-1020)
+Finished game 121 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 127 of 200 (n2-1020 vs n2-340)
+Finished game 118 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 128 of 200 (n2-340 vs n2-1020)
+Finished game 119 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 129 of 200 (n2-1020 vs n2-340)
+Finished game 125 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 130 of 200 (n2-340 vs n2-1020)
+Finished game 120 (n2-340 vs n2-1020): 0-1 {Black mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 164.79 +/- 55.43, nElo: 216.68 +/- 62.16
+LOS: 100.00 %, DrawRatio: 26.67 %, PairsRatio: 7.80
+Games: 120, Wins: 67, Losses: 14, Draws: 39, Points: 86.5 (72.08 %)
+Ptnml(0-2): [1, 4, 16, 19, 20], WL/DD Ratio: 1.00
+--------------------------------------------------
+Started game 131 of 200 (n2-1020 vs n2-340)
+Finished game 123 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 132 of 200 (n2-340 vs n2-1020)
+Finished game 122 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 133 of 200 (n2-1020 vs n2-340)
+Finished game 126 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 134 of 200 (n2-340 vs n2-1020)
+Finished game 124 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 135 of 200 (n2-1020 vs n2-340)
+Finished game 128 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 136 of 200 (n2-340 vs n2-1020)
+Finished game 129 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (n2-1020 vs n2-340)
+Finished game 130 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 138 of 200 (n2-340 vs n2-1020)
+Finished game 132 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 139 of 200 (n2-1020 vs n2-340)
+Finished game 131 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 140 of 200 (n2-340 vs n2-1020)
+Finished game 134 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 141 of 200 (n2-1020 vs n2-340)
+Finished game 127 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 142 of 200 (n2-340 vs n2-1020)
+Finished game 135 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 143 of 200 (n2-1020 vs n2-340)
+Finished game 138 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 144 of 200 (n2-340 vs n2-1020)
+Finished game 136 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 145 of 200 (n2-1020 vs n2-340)
+Finished game 133 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 146 of 200 (n2-340 vs n2-1020)
+Finished game 137 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 147 of 200 (n2-1020 vs n2-340)
+Finished game 143 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 148 of 200 (n2-340 vs n2-1020)
+Finished game 142 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (n2-1020 vs n2-340)
+Finished game 140 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 150 of 200 (n2-340 vs n2-1020)
+Finished game 141 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 151 of 200 (n2-1020 vs n2-340)
+Finished game 139 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 162.62 +/- 48.58, nElo: 222.75 +/- 57.14
+LOS: 100.00 %, DrawRatio: 28.17 %, PairsRatio: 9.20
+Games: 142, Wins: 79, Losses: 17, Draws: 46, Points: 102.0 (71.83 %)
+Ptnml(0-2): [1, 4, 20, 24, 22], WL/DD Ratio: 1.22
+--------------------------------------------------
+Started game 152 of 200 (n2-340 vs n2-1020)
+Finished game 146 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 153 of 200 (n2-1020 vs n2-340)
+Finished game 145 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 154 of 200 (n2-340 vs n2-1020)
+Finished game 144 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 155 of 200 (n2-1020 vs n2-340)
+Finished game 148 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 156 of 200 (n2-340 vs n2-1020)
+Finished game 150 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 157 of 200 (n2-1020 vs n2-340)
+Finished game 149 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (n2-340 vs n2-1020)
+Finished game 155 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 159 of 200 (n2-1020 vs n2-340)
+Finished game 156 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 160 of 200 (n2-340 vs n2-1020)
+Finished game 151 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 161 of 200 (n2-1020 vs n2-340)
+Finished game 153 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 162 of 200 (n2-340 vs n2-1020)
+Finished game 154 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 163 of 200 (n2-1020 vs n2-340)
+Finished game 152 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 164 of 200 (n2-340 vs n2-1020)
+Finished game 147 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 165 of 200 (n2-1020 vs n2-340)
+Finished game 157 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 166 of 200 (n2-340 vs n2-1020)
+Finished game 160 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 167 of 200 (n2-1020 vs n2-340)
+Finished game 158 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 168 of 200 (n2-340 vs n2-1020)
+Finished game 159 (n2-1020 vs n2-340): 1-0 {White mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 160.32 +/- 45.22, nElo: 221.08 +/- 53.83
+LOS: 100.00 %, DrawRatio: 27.50 %, PairsRatio: 8.67
+Games: 160, Wins: 88, Losses: 19, Draws: 53, Points: 114.5 (71.56 %)
+Ptnml(0-2): [1, 5, 22, 28, 24], WL/DD Ratio: 1.20
+--------------------------------------------------
+Started game 169 of 200 (n2-1020 vs n2-340)
+Finished game 168 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 170 of 200 (n2-340 vs n2-1020)
+Finished game 161 (n2-1020 vs n2-340): 1/2-1/2 {Draw by insufficient mating material}
+Started game 171 of 200 (n2-1020 vs n2-340)
+Finished game 165 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 172 of 200 (n2-340 vs n2-1020)
+Finished game 162 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 173 of 200 (n2-1020 vs n2-340)
+Finished game 166 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 174 of 200 (n2-340 vs n2-1020)
+Finished game 164 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 175 of 200 (n2-1020 vs n2-340)
+Finished game 167 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 176 of 200 (n2-340 vs n2-1020)
+Finished game 172 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 177 of 200 (n2-1020 vs n2-340)
+Finished game 163 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 178 of 200 (n2-340 vs n2-1020)
+Finished game 169 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 179 of 200 (n2-1020 vs n2-340)
+Finished game 173 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 180 of 200 (n2-340 vs n2-1020)
+Finished game 171 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 181 of 200 (n2-1020 vs n2-340)
+Finished game 176 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 182 of 200 (n2-340 vs n2-1020)
+Finished game 175 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 183 of 200 (n2-1020 vs n2-340)
+Finished game 170 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 184 of 200 (n2-340 vs n2-1020)
+Finished game 174 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 185 of 200 (n2-1020 vs n2-340)
+Finished game 180 (n2-340 vs n2-1020): 1-0 {White mates}
+Started game 186 of 200 (n2-340 vs n2-1020)
+Finished game 177 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 187 of 200 (n2-1020 vs n2-340)
+Finished game 182 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 188 of 200 (n2-340 vs n2-1020)
+Finished game 178 (n2-340 vs n2-1020): 1/2-1/2 {Draw by insufficient mating material}
+Started game 189 of 200 (n2-1020 vs n2-340)
+Finished game 184 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 190 of 200 (n2-340 vs n2-1020)
+Finished game 187 (n2-1020 vs n2-340): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 191 of 200 (n2-1020 vs n2-340)
+Finished game 181 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 192 of 200 (n2-340 vs n2-1020)
+Finished game 183 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 193 of 200 (n2-1020 vs n2-340)
+Finished game 186 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 194 of 200 (n2-340 vs n2-1020)
+Finished game 185 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 195 of 200 (n2-1020 vs n2-340)
+Finished game 179 (n2-1020 vs n2-340): 1-0 {White mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 153.01 +/- 40.09, nElo: 217.62 +/- 49.93
+LOS: 100.00 %, DrawRatio: 31.18 %, PairsRatio: 9.67
+Games: 186, Wins: 102, Losses: 25, Draws: 59, Points: 131.5 (70.70 %)
+Ptnml(0-2): [1, 5, 29, 32, 26], WL/DD Ratio: 1.64
+--------------------------------------------------
+Started game 196 of 200 (n2-340 vs n2-1020)
+Finished game 191 (n2-1020 vs n2-340): 1-0 {White mates}
+Started game 197 of 200 (n2-1020 vs n2-340)
+Finished game 188 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 198 of 200 (n2-340 vs n2-1020)
+Finished game 189 (n2-1020 vs n2-340): 0-1 {Black mates}
+Started game 199 of 200 (n2-1020 vs n2-340)
+Finished game 196 (n2-340 vs n2-1020): 0-1 {Black mates}
+Started game 200 of 200 (n2-340 vs n2-1020)
+Finished game 190 (n2-340 vs n2-1020): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 192 (n2-340 vs n2-1020): 0-1 {Black mates}
+Finished game 193 (n2-1020 vs n2-340): 1-0 {White mates}
+Finished game 194 (n2-340 vs n2-1020): 0-1 {Black mates}
+Finished game 195 (n2-1020 vs n2-340): 1/2-1/2 {Draw by insufficient mating material}
+Finished game 197 (n2-1020 vs n2-340): 1-0 {White mates}
+Finished game 198 (n2-340 vs n2-1020): 1-0 {White mates}
+Finished game 199 (n2-1020 vs n2-340): 1-0 {White mates}
+Finished game 200 (n2-340 vs n2-1020): 1-0 {White mates}
+--------------------------------------------------
+Results of n2-1020 vs n2-340 (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 151.35 +/- 38.80, nElo: 213.83 +/- 48.15
+LOS: 100.00 %, DrawRatio: 31.00 %, PairsRatio: 8.86
+Games: 200, Wins: 110, Losses: 28, Draws: 62, Points: 141.0 (70.50 %)
+Ptnml(0-2): [1, 6, 31, 34, 28], WL/DD Ratio: 1.82
+--------------------------------------------------
+Finished match
+Total Time: 02:17:21 (hours:minutes:seconds)
+

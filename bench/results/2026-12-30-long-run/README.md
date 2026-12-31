@@ -7,7 +7,7 @@ and 1020M, so the three checkpoints are the same run stopped at three lengths.
 
 **At 5+0.05 the 680M checkpoint beats the 340M one by 96 ± 29 Elo and the 1020M one beats it
 by 104 ± 29: the second 340M positions are worth about 100 Elo; what the third 340M adds at
-the clock is not resolved (8 Elo, ± about 40). The 1020M net plays level with Lc0's 96x8 net in our own engine (-5 ± 28), the net
+the clock is not resolved (8 Elo, ± about 40), though at 800 nodes 1020M beats 680M by 38 ± 36. The 1020M net plays level with Lc0's 96x8 net in our own engine (-5 ± 28), the net
 the gate is measured with. Validation top-1 rises from 47.9 to 49.3 to 50.5 % and has not
 flattened. The run cost $9.49, of which $6.45 was the host's charge for the 165 GB of shards sent
 to the box and $2.27 the card; the matches cost $1.31.**
@@ -107,15 +107,23 @@ Jupiter, 200 games each, PUCT, 8 leaves a call, nine games at a time (`jupiter/`
 | match | won / drawn / lost | Elo |
 |---|---|---:|
 | 340M against the size study's 10x128 (340M) | 70 / 72 / 58 | +21 ± 35 |
+| 680M against 340M | 84 / 75 / 41 | **+76 ± 35** |
+| 1020M against 340M | 110 / 62 / 28 | **+151 ± 39** |
+| 1020M against 680M | 66 / 90 / 44 | +38 ± 36 |
 
-The first row is a repeat of the same recipe on the same first shards, with eight sampler
-processes instead of four: the two nets are within the error of one another. Three more matches
-are running as this is written: 680M against 340M, 1020M against 340M, 1020M against 680M.
+- The first row is a repeat of the same recipe on the same first shards, with eight sampler
+  processes instead of four: the two nets are within the error of one another.
+- At equal nodes the third 340M positions do show: 1020M beats 340M by twice what 680M does,
+  and beats 680M directly by 38 ± 36. The three matches are consistent with one another
+  (76 + 38 = 114 against 151 measured, within the errors).
+- The clock matches gave +96 and +104 over 340M. The fixed-node figures bracket them, so the
+  clock result for the last third (8 ± 40) and this one (38 ± 36) do not contradict each other:
+  the gain from the last third is somewhere between nothing and 75 Elo, most likely a few tens.
 
 ## What is next
 
 - The 288 shards on the NAS are used up (1122M of their 1168M positions); 136 more, about 550M
-  positions, are downloading. The main line's own checkpoint (`resume.pt`) was not fetched
+  positions, were downloaded by 04:57 on 2026-12-31 (424 shards, 221 GB). The main line's own checkpoint (`resume.pt`) was not fetched
   before the box was destroyed, so a longer run either starts again over the larger set or
   continues from the annealed 1020M copy with a new warm-up. The driver should fetch
   `resume.pt` next time.
