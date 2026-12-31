@@ -124,9 +124,21 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
   output `runs/jchain4.out`, results in `runs/j.log`, raw files in `runs/matches/`). Booked
   until 09:00 on 2027-01-01; mark the row done, then add the results to the write-up's table
   (PR #24), `steps.csv` and the page.
-- Next, not started and not yet agreed with the user: more data for 10x128 (the store holds
-  424 shards, about 1.7 billion positions); a recipe test at 15x192 from `resume.pt`
-  (longer anneal or lower rate).
+- **Running since 21:31 on 2026-12-31: the recipe test** (user: "Yes go recipe test"). Box
+  69251271, 5090 under a 7800X3D in South Korea, $0.401/h, 50 GB disk, watchdog at 5.5 h
+  (about 02:50). Three arms continue the 15x192 main line from `resume.pt` (1122M positions,
+  constant 2e-3) over the same 36 unseen shards, 136M positions each, one after another:
+  `std` (2e-3 held 109M, a copy annealed over 27M), `low` (5e-4 held 109M, then the same
+  anneal), `long` (a copy annealed from 2e-3 over all 136M). About 1.2 h an arm, about $2
+  in all. Scripts: scratchpad `n4/` and `~/repos/chessbot/runs/n4/` (`run4.sh` drives; log
+  `runs/n4/fetch.log`); diskdatorn pushes with `push4.sh` (`push4.log`).
+- When it ends, `run4.sh` has fetched `runs/n4/{std,low,long}/branch_*.pt` and released the
+  box. Then score the three and the earlier checkpoints with `bench/val_large.py` (worktree
+  `chessbot-gate` has a venv with the built core; validation shard in `runs/lc0-val/`) and
+  write it up. A failed run leaves the box held: read `runs/n4/*/train.log`, then `touch
+  ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-n4/release`.
+- Next after that, not yet agreed with the user: more data for 10x128 (the store holds 424
+  shards, about 1.7 billion positions).
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $38.31 for
 chessbot up to the evening of 2026-12-31. The 10x128 long run's box cost $9.49, of which
