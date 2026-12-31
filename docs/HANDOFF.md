@@ -97,44 +97,37 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
 - diskdatorn's store is complete since 04:57 on 2026-12-31: 424 shards, 221 GB, about 1.7
   billion positions.
 
-**Running since 07:04 on 2026-12-31: the 15x192 run** (user: "15x192 rental, go"). Box
-69122738, RTX 5090 under a 7800X3D in South Korea, $0.401/h, traffic $0.0052/GB, 100 GB disk,
-watchdog at 17 h (about 00:05 on 2027-01-01). Same 288 shards, order, recipe and marks as the
-10x128 long run; about 11.5 h of training expected (31,900 positions/s in the size study).
+**The 15x192 run (2026-12-31, done)** (`bench/results/2026-12-31-15x192-long-run` on branch
+`long-run-15x192`, PR #24, stacked on #23). Same 288 shards, order, recipe and marks as the
+10x128 long run; box 69122738 (5090 under a 7800X3D, South Korea), destroyed 20:59.
 
-- Scripts: scratchpad `n3/` (`run3.sh` on mercury drives everything; log
-  `~/repos/chessbot/runs/n3/fetch.log`). diskdatorn pushes with three copies of `push3.sh` side by
-  side (one stream to Korea carries only 4 to 5 MB/s, three carry 13; 6 MB/s at most each,
-  never more than 80 shards waiting on the box; `push3.log`, `pushed3.txt`), guarded by
-  `guard3.sh`. On the box: `chain.sh`, `clean.sh`, `keep_key.sh`.
-- When training ends, `run3.sh` fetches the three annealed copies and `resume.pt` to
-  `~/repos/chessbot/runs/n3/res-15x192/`, then plays three clock matches on the same box
-  (15x192 against 10x128 at 1020M and at 680M, 15x192 at 1020M against Lc0's 96x8 net;
-  results in `runs/n3/clock/`), then releases the box. A failed training run leaves the box
-  held: look at `runs/n3/train.log`, then `touch
-  ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-n3/release` to destroy it.
-- Expected cost: about $7 (card 15 h, 151 GB of traffic $0.80, disk $0.30).
-- **Power cut planned by the user on 2026-12-31** (about half an hour, diskdatorn off, home
-  line maybe down, mercury and jupiter on 4G/5G). Prepared at 09:35: the push fills the box
-  to 140 shards (5 h of training); `keeper.sh` on mercury (`runs/n3/keeper.log`) restarts
-  diskdatorn's push (`start3.sh`) whenever diskdatorn answers and is not pushing, and ends
-  with an ALERT if fewer than 40 shards wait while some are unsent.
-- **Standby push on jupiter** (a MacBook Pro on the same home LAN, so it covers a failure of
-  the NAS, not of the line): `~/repos/chessbot-n1/runs/n3-backup/` holds `jpull.sh` (copies
-  the unsent shards from diskdatorn, last first, into `store/`; about 11 MB/s) and
-  `jpush.sh HOST PORT CAP I N` (not started; sends what the box neither holds nor has read).
-  Jupiter's key is on the box. To fail over: `touch ~/repos/chessbot/runs/n3/failover` on
-  mercury, `./stop3.sh` on diskdatorn if it answers, then on jupiter three copies,
-  `nohup ./jpush.sh 180.189.55.43 50360 140 $i 3 &` for i in 0 1 2. Do not push shards over
-  a phone connection without asking. Delete `n3-backup/store` on jupiter after the run.
-- **13:44: all 288 shards are on the box**; diskdatorn's push and the keeper have ended and
-  the standby store on jupiter is deleted (the scripts remain). The run no longer needs the
-  home line for data; mercury still drives the fetch, the matches and the watchdog. The
-  340M copy reads 48.19 % top-1, policy loss 2.050 (10x128 long run: 47.88 %, 2.054).
+- **15x192 does not pay for its speed.** At 5+0.05, 200 games each: against 10x128 at equal
+  data -60 ± 28 at 680M and -69 ± 26 at 1020M (size study at 340M: -69 ± 34); against Lc0's
+  96x8 net in our engine -30 ± 32, where 10x128 was level. It searches at 62 to 69 % of
+  10x128's speed.
+- **Its validation lead shrinks with data**: on 307,000 positions (`bench/val_large.py`, same
+  positions for every net) top-1 is ahead of 10x128 by 0.39 ± 0.07 at 340M, 0.37 at 680M and
+  0.02 at 1020M. Cause unknown; the recipe (2e-3 constant, anneal over a tenth of the mark)
+  is the first suspect and is untested at this size.
+- The trainer's own validation reads 8 batches of 1024 positions: about half a point of
+  top-1 is noise there. Use `bench/val_large.py` to compare nets.
+- Files on mercury: `~/repos/chessbot/runs/n3/res-15x192/branch_{340,680,1020}M.pt` and
+  **`resume.pt`** (main line at 1122M, constant rate); the validation shard is in
+  `~/repos/chessbot/runs/lc0-val/`; the run's scripts are in `runs/n3/` and in the write-up's
+  `box/`.
+- The push ran as three streams (one stream to Korea carries only 4 to 5 MB/s) with a cap on
+  the box's buffer, without a retry. A keeper on mercury and a standby push on jupiter were
+  prepared for a power cut at home and not needed; `~/repos/chessbot-n1/runs/n3-backup/` on
+  jupiter holds only the scripts now.
+- Next, not started and not yet agreed with the user: more data for 10x128 (the store holds
+  424 shards, about 1.7 billion positions); a recipe test at 15x192 from `resume.pt`
+  (longer anneal or lower rate); matches at 800 nodes between the two nets at 680M and
+  1020M.
 
-**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $31.52 for
-chessbot up to the morning of 2026-12-31. The long run's box cost $9.49, of which $6.45 was
-traffic (see the gotchas). Vast credit: $13.89 at 02:40 on 2026-12-31.
+**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $38.31 for
+chessbot up to the evening of 2026-12-31. The 10x128 long run's box cost $9.49, of which
+$6.45 was traffic (see the gotchas); the 15x192 box cost $6.78, of which $0.91 traffic. Vast
+credit: $7.11 at 21:15 on 2026-12-31.
 
 ## State on 2026-12-30 (afternoon)
 

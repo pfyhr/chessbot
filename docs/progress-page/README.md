@@ -9,8 +9,8 @@ computed by a script in the repository.
 |---|---|---|
 | `gate.csv` | gate matches against Lc0 at its defaults, 5+0.05 on a rented 5090 | `2026-12-28-clock-gate`, `2026-12-29-trt-gate`, `2026-12-30-keep-tree`, `2026-12-30-time-use` |
 | `pool.csv` | ratings at fixed nodes, zero is Lc0 96x8 at 800 nodes | `bench/gauntlet/pool.ratings`, `ratings.tsv` |
-| `steps.csv` | matches between the nets of the size study and of the long run | jupiter `runs/j.log`, `runs/n1/clock/matches.log`, `runs/n2/clock/matches.log` |
-| `nets.csv` | validation, training time and card speed of the size-study nets; validation and training time of the long run's checkpoints | `runs/n1/*/log.jsonl`, `runs/n2/res-10x128/log.jsonl`, the net-size box |
+| `steps.csv` | matches between the nets of the size study and of the two long runs (10x128, 15x192) | jupiter `runs/j.log`, `runs/n1/clock/matches.log`, `runs/n2/clock/matches.log`, `runs/n3/clock/matches.log` |
+| `nets.csv` | validation, training time and card speed of the size-study nets; validation and training time of the long run's checkpoints | `runs/n1/*/log.jsonl`, `runs/n2/res-10x128/log.jsonl`, `runs/n3/res-15x192/log.jsonl`, the net-size box |
 | `engine.csv` | engine changes at the clock | `2026-12-30-keep-tree`, `-time-use`, `-tree-threads` |
 | `speed.csv` | nodes a second against Lc0 on the gate box | `2026-12-30-tree-threads` |
 | `rentals.csv` | rented boxes with a rental log | `bench/rentals.tsv` on `head-bench` |
