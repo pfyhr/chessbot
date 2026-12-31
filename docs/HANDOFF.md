@@ -96,8 +96,9 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
 - Next question for the net line: does 15x192 pay for its speed at the clock once it has this
   much data. 136 more shards are downloading to diskdatorn.
 
-**Rented boxes** are in `docs/progress-page/rentals.csv`: $23.77 for chessbot up to the
-morning of 2026-12-31. Vast credit was $15.51 before the last box ($1.26).
+**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $31.52 for
+chessbot up to the morning of 2026-12-31. The long run's box cost $9.49, of which $6.45 was
+traffic (see the gotchas). Vast credit: $13.89 at 02:40 on 2026-12-31.
 
 ## State on 2026-12-30 (afternoon)
 
@@ -450,3 +451,8 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   or the run cannot be continued.
 - The trainer's `pos_per_s` halves while an annealed copy trains beside the main line; that is
   not starvation.
+- **Vast hosts charge for traffic, from $0.002 to $0.04 a GB, and for disk.** Sending 165 GB
+  of shards to a box at $0.039 a GB cost $6.45, against $2.27 for the card. Before a run that
+  is sent data, read `inet_down_cost` of the offer and choose by card price plus traffic; ask
+  for the disk the run needs. `bench/rental_ledger.py` (`head-bench`) gives what was charged;
+  hours times the hourly price leaves traffic and disk out.
