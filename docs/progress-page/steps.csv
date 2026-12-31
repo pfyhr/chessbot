@@ -10,3 +10,6 @@ Long run 10x128 at 340M at 800 nodes,Size study 10x128 at 800 nodes,800 nodes,20
 Long run 10x128 at 680M,Long run 10x128 at 340M,5+0.05 on the card,200,62,130,8,96,29
 Long run 10x128 at 1020M,Long run 10x128 at 340M,5+0.05 on the card,200,68,122,10,104,29
 Long run 10x128 at 1020M,Lc0 96x8 net in our engine,5+0.05 on the card,200,39,119,42,-5,28
+Long run 10x128 at 680M at 800 nodes,Long run 10x128 at 340M at 800 nodes,800 nodes,200,84,75,41,76,35
+Long run 10x128 at 1020M at 800 nodes,Long run 10x128 at 340M at 800 nodes,800 nodes,200,110,62,28,151,39
+Long run 10x128 at 1020M at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 nodes,200,66,90,44,38,36
