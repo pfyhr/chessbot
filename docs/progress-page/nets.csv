@@ -5,3 +5,4 @@ net,val_top1_pct,policy_loss,train_hours,card_knps
 attention 10x256,47.78,2.062,4.35,
 10x128 long run at 680M,49.28,2.014,2.5,
 10x128 long run at 1020M,50.46,1.999,3.5,
+15x192 long run at 680M,49.98,2.009,7.5,
