@@ -119,15 +119,19 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
   the box's buffer, without a retry. A keeper on mercury and a standby push on jupiter were
   prepared for a power cut at home and not needed; `~/repos/chessbot-n1/runs/n3-backup/` on
   jupiter holds only the scripts now.
+- **Running on jupiter since 21:05 on 2026-12-31**: two matches at 800 nodes, 15x192 against
+  10x128 at 1020M and at 680M (`jchain.sh "n3-1020 n2-1020 7601" "n3-680 n2-680 7602"`,
+  output `runs/jchain4.out`, results in `runs/j.log`, raw files in `runs/matches/`). Booked
+  until 09:00 on 2027-01-01; mark the row done, then add the results to the write-up's table
+  (PR #24), `steps.csv` and the page.
 - Next, not started and not yet agreed with the user: more data for 10x128 (the store holds
   424 shards, about 1.7 billion positions); a recipe test at 15x192 from `resume.pt`
-  (longer anneal or lower rate); matches at 800 nodes between the two nets at 680M and
-  1020M.
+  (longer anneal or lower rate).
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $38.31 for
 chessbot up to the evening of 2026-12-31. The 10x128 long run's box cost $9.49, of which
 $6.45 was traffic (see the gotchas); the 15x192 box cost $6.78, of which $0.91 traffic. Vast
-credit: $7.11 at 21:15 on 2026-12-31.
+credit: $7.11 at 21:05 on 2026-12-31.
 
 ## State on 2026-12-30 (afternoon)
 
