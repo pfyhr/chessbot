@@ -1,0 +1,30 @@
+== 22:54:21 offer: 50135017 148943 0.401 1xRTX_5090 32 SouthKorea,KR 524 16.0 500W AMD Ryzen 7 7800X3D 8-Core Processor  (id machine $/h card GiB location up-Mbps cores card-power-limit cpu)
+== 22:54:22 instance 69050625
+== 22:54:59 egress
+egress: 7 Mbps (40 MB in 46s)
+== 22:55:49 up: 180.189.55.43:48941
+NVIDIA GeForce RTX 5090, 32607 MiB, 580.178.04, 500.00 W, 600.00 W
+Model name: AMD Ryzen 7 7800X3D 8-Core Processor
+16 threads on the host, cpu quota 1536000 100000, 30 GB RAM
+== 22:55:53 shipping source
+== 22:56:07 building
+torch 2.14.1+cu130 cuda 13.0 NVIDIA GeForce RTX 5090 policy 4672
+== 22:56:36 tree speed (CPU, one thread)
+{"cpu": "AMD Ryzen 7 7800X3D 8-Core Processor", "threads": 16, "selfplay_evals_per_s": 678408, "search_evals_per_s": 460415}
+== 22:57:05 play engine: shipping /Users/pfyhr/repos/chessbot-threads and /Users/pfyhr/repos/chessbot/runs/mA/A2
+{"search": "gumbel", "leaves": 8, "nodes_per_s": 20457, "per_call": 7.6, "ms_per_call": 0.338, "from_cache": 0.0, "net_share": 0.913, "tree_us_per_node": 4.2}
+{"search": "gumbel", "leaves": 32, "nodes_per_s": 43905, "per_call": 19.8, "ms_per_call": 0.386, "from_cache": 0.0, "net_share": 0.856, "tree_us_per_node": 3.3}
+{"search": "gumbel", "leaves": 128, "nodes_per_s": 50113, "per_call": 22.7, "ms_per_call": 0.384, "from_cache": 0.0, "net_share": 0.847, "tree_us_per_node": 3.1}
+{"search": "gumbel", "leaves": 256, "nodes_per_s": 49338, "per_call": 22.3, "ms_per_call": 0.384, "from_cache": 0.0, "net_share": 0.849, "tree_us_per_node": 3.1}
+{"search": "puct", "leaves": 8, "nodes_per_s": 22722, "per_call": 7.9, "ms_per_call": 0.337, "from_cache": 0.0, "net_share": 0.968, "tree_us_per_node": 1.4}
+{"search": "puct", "leaves": 32, "nodes_per_s": 65186, "per_call": 30.0, "ms_per_call": 0.425, "from_cache": 0.0, "net_share": 0.923, "tree_us_per_node": 1.2}
+{"search": "puct", "leaves": 128, "nodes_per_s": 156627, "per_call": 96.0, "ms_per_call": 0.51, "from_cache": 0.0, "net_share": 0.832, "tree_us_per_node": 1.1}
+{"search": "puct", "leaves": 256, "nodes_per_s": 181204, "per_call": 140.2, "ms_per_call": 0.619, "from_cache": 0.0, "net_share": 0.801, "tree_us_per_node": 1.1}
+{"network_alone": 1, "pos_per_s": 3134, "ms_per_call": 0.319}
+{"network_alone": 8, "pos_per_s": 23974, "ms_per_call": 0.334}
+{"network_alone": 32, "pos_per_s": 75145, "ms_per_call": 0.426}
+{"network_alone": 128, "pos_per_s": 236552, "ms_per_call": 0.541}
+{"network_alone": 256, "pos_per_s": 316701, "ms_per_call": 0.808}
+== 23:00:16 holding instance 69050625 until /Users/pfyhr/repos/chessbot-headbench/runs/rentbench/RTX_5090-n2k/release exists (watchdog at 230 min)
+== 02:02:58 done
+== 02:03:05 destroyed instance 69050625
