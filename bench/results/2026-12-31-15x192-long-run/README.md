@@ -11,7 +11,7 @@ the same order, the same recipe and the same three marks as the 10x128 long run.
 engine it scores -30 ± 32, where 10x128 was level (-5 ± 28). On 307,000 validation positions
 its lead over 10x128 is 0.39 points of top-1 at 340M, 0.37 at 680M and 0.02 at 1020M: the
 larger net gains less from the last third of the data than the smaller one. It searches at
-62 to 69 % of 10x128's speed. 10x128 stays the net to play. The box cost $6.76.**
+62 to 69 % of 10x128's speed. 10x128 stays the net to play. The box cost $6.78.**
 
 ## Training
 
@@ -105,8 +105,8 @@ run, with three changes:
   (`box/jpull.sh`, `box/jpush.sh`). A planned power cut at home came after the last shard had
   arrived at 13:44, so neither was used. The push ran without one retry.
 
-Box: instance 69122738, $0.400/h, 13.93 h (training 10.75 h, matches 2.8 h). Vast charged
-$6.76: $5.57 for the card, $0.91 for 175 GB received at $0.0052 a GB, $0.26 for 100 GB of
+Box: instance 69122738, $0.400/h, 13.96 h (training 10.75 h, matches 2.8 h). Vast charged
+$6.78: $5.58 for the card, $0.91 for 175 GB received at $0.0052 a GB, $0.26 for 100 GB of
 disk, $0.03 for traffic out. The 10x128 run's host charged $0.039 a GB and its traffic cost
 $6.45.
 
