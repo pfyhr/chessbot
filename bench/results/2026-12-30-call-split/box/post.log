@@ -1,0 +1,54 @@
+== tests, one graph
+...........................................                              [100%]
+43 passed in 55.14s
+== profile, one graph 0 
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": false, "compile": false, "tree_threads": 1, "collisions": 25}
+{"search": "puct", "leaves": 128, "nodes_per_s": 162669, "per_call": 124.7, "ms_per_call": 0.829, "from_cache": 0.429, "net_share": 0.617, "tree_us_per_node": 2.4, "net_us_per_node": 3.79, "gather_us_per_node": 1.97, "apply_us_per_node": 0.36, "other_us_per_node": 0.03}
+{"search": "puct", "leaves": 256, "nodes_per_s": 189760, "per_call": 240.4, "ms_per_call": 1.119, "from_cache": 0.425, "net_share": 0.508, "tree_us_per_node": 2.6, "net_us_per_node": 2.68, "gather_us_per_node": 2.13, "apply_us_per_node": 0.44, "other_us_per_node": 0.02}
+{"network_alone": 1, "pos_per_s": 2500, "ms_per_call": 0.4}
+{"network_alone": 8, "pos_per_s": 16764, "ms_per_call": 0.477}
+{"network_alone": 32, "pos_per_s": 57732, "ms_per_call": 0.554}
+{"network_alone": 128, "pos_per_s": 155970, "ms_per_call": 0.821}
+{"network_alone": 256, "pos_per_s": 230563, "ms_per_call": 1.11}
+== profile, one graph 0 --overlap
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": true, "compile": false, "tree_threads": 1, "collisions": 25}
+{"search": "puct", "leaves": 128, "nodes_per_s": 262609, "per_call": 122.6, "ms_per_call": 0.337, "from_cache": 0.423, "net_share": 0.417, "tree_us_per_node": 2.2, "net_us_per_node": 1.59, "gather_us_per_node": 1.84, "apply_us_per_node": 0.35, "other_us_per_node": 0.03}
+{"search": "puct", "leaves": 256, "nodes_per_s": 335513, "per_call": 232.3, "ms_per_call": 0.345, "from_cache": 0.415, "net_share": 0.292, "tree_us_per_node": 2.1, "net_us_per_node": 0.87, "gather_us_per_node": 1.73, "apply_us_per_node": 0.36, "other_us_per_node": 0.02}
+{"network_alone": 1, "pos_per_s": 2519, "ms_per_call": 0.397}
+{"network_alone": 8, "pos_per_s": 16761, "ms_per_call": 0.477}
+{"network_alone": 32, "pos_per_s": 57786, "ms_per_call": 0.554}
+{"network_alone": 128, "pos_per_s": 155443, "ms_per_call": 0.823}
+{"network_alone": 256, "pos_per_s": 229923, "ms_per_call": 1.113}
+== speed, one graph 0
+start        first  nodes    165032  nps   168842
+start        again  nodes    259587  nps   266955
+middlegame   first  nodes    126411  nps   130446
+middlegame   again  nodes    211968  nps   218248
+rook ending  first  nodes    319110  nps   328284
+rook ending  again  nodes    484162  nps   500047
+== profile, one graph 1 
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": false, "compile": false, "tree_threads": 1, "collisions": 25}
+{"search": "puct", "leaves": 128, "nodes_per_s": 175990, "per_call": 124.6, "ms_per_call": 0.766, "from_cache": 0.428, "net_share": 0.619, "tree_us_per_node": 2.2, "net_us_per_node": 3.52, "gather_us_per_node": 1.79, "apply_us_per_node": 0.36, "other_us_per_node": 0.02}
+{"search": "puct", "leaves": 256, "nodes_per_s": 205212, "per_call": 240.7, "ms_per_call": 1.053, "from_cache": 0.424, "net_share": 0.517, "tree_us_per_node": 2.4, "net_us_per_node": 2.52, "gather_us_per_node": 1.94, "apply_us_per_node": 0.39, "other_us_per_node": 0.02}
+{"network_alone": 1, "pos_per_s": 3013, "ms_per_call": 0.332}
+{"network_alone": 8, "pos_per_s": 19902, "ms_per_call": 0.402}
+{"network_alone": 32, "pos_per_s": 66006, "ms_per_call": 0.485}
+{"network_alone": 128, "pos_per_s": 169561, "ms_per_call": 0.755}
+{"network_alone": 256, "pos_per_s": 243500, "ms_per_call": 1.051}
+== profile, one graph 1 --overlap
+{"device": "cuda", "nodes": 51200, "positions": 6, "inference": "tensorrt fp16", "overlap": true, "compile": false, "tree_threads": 1, "collisions": 25}
+{"search": "puct", "leaves": 128, "nodes_per_s": 280650, "per_call": 122.5, "ms_per_call": 0.311, "from_cache": 0.423, "net_share": 0.411, "tree_us_per_node": 2.1, "net_us_per_node": 1.46, "gather_us_per_node": 1.73, "apply_us_per_node": 0.35, "other_us_per_node": 0.02}
+{"search": "puct", "leaves": 256, "nodes_per_s": 363642, "per_call": 228.3, "ms_per_call": 0.282, "from_cache": 0.414, "net_share": 0.263, "tree_us_per_node": 2.0, "net_us_per_node": 0.72, "gather_us_per_node": 1.66, "apply_us_per_node": 0.35, "other_us_per_node": 0.02}
+{"network_alone": 1, "pos_per_s": 2689, "ms_per_call": 0.372}
+{"network_alone": 8, "pos_per_s": 18202, "ms_per_call": 0.44}
+{"network_alone": 32, "pos_per_s": 61174, "ms_per_call": 0.523}
+{"network_alone": 128, "pos_per_s": 160945, "ms_per_call": 0.795}
+{"network_alone": 256, "pos_per_s": 235776, "ms_per_call": 1.086}
+== speed, one graph 1
+start        first  nodes    176753  nps   180690
+start        again  nodes    261711  nps   270427
+middlegame   first  nodes    121728  nps   127547
+middlegame   again  nodes    210030  nps   216564
+rook ending  first  nodes    328597  nps   338499
+rook ending  again  nodes    278576  nps   572457
+POST_DONE

@@ -1,0 +1,239 @@
+Indexing opening suite...
+Started game 1 of 100 (lc0-40000 vs lc0-16000)
+Finished game 1 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 2 of 100 (lc0-16000 vs lc0-40000)
+Finished game 2 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 3 of 100 (lc0-40000 vs lc0-16000)
+Finished game 3 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 4 of 100 (lc0-16000 vs lc0-40000)
+Finished game 4 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 5 of 100 (lc0-40000 vs lc0-16000)
+Finished game 5 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 6 of 100 (lc0-16000 vs lc0-40000)
+Finished game 6 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 7 of 100 (lc0-40000 vs lc0-16000)
+Finished game 7 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 8 of 100 (lc0-16000 vs lc0-40000)
+Finished game 8 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 9 of 100 (lc0-40000 vs lc0-16000)
+Finished game 9 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 10 of 100 (lc0-16000 vs lc0-40000)
+Finished game 10 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 100 (lc0-40000 vs lc0-16000)
+Finished game 11 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by fifty moves rule}
+Started game 12 of 100 (lc0-16000 vs lc0-40000)
+Finished game 12 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 100 (lc0-40000 vs lc0-16000)
+Finished game 13 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 14 of 100 (lc0-16000 vs lc0-40000)
+Finished game 14 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 15 of 100 (lc0-40000 vs lc0-16000)
+Finished game 15 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 16 of 100 (lc0-16000 vs lc0-40000)
+Finished game 16 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 17 of 100 (lc0-40000 vs lc0-16000)
+Finished game 17 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 18 of 100 (lc0-16000 vs lc0-40000)
+Finished game 18 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 100 (lc0-40000 vs lc0-16000)
+Finished game 19 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 100 (lc0-16000 vs lc0-40000)
+Finished game 20 (lc0-16000 vs lc0-40000): 1-0 {White mates}
+--------------------------------------------------
+Results of lc0-40000 vs lc0-16000 (40000 nodes - 16000 nodes, 0t, NULL, openings-8moves-4000.epd):
+Elo: 126.97 +/- 116.11, nElo: 191.08 +/- 152.27
+LOS: 99.30 %, DrawRatio: 30.00 %, PairsRatio: 6.00
+Games: 20, Wins: 8, Losses: 1, Draws: 11, Points: 13.5 (67.50 %)
+Ptnml(0-2): [0, 1, 3, 4, 2], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 21 of 100 (lc0-40000 vs lc0-16000)
+Finished game 21 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 22 of 100 (lc0-16000 vs lc0-40000)
+Finished game 22 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 23 of 100 (lc0-40000 vs lc0-16000)
+Finished game 23 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 24 of 100 (lc0-16000 vs lc0-40000)
+Finished game 24 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 25 of 100 (lc0-40000 vs lc0-16000)
+Finished game 25 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 100 (lc0-16000 vs lc0-40000)
+Finished game 26 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 100 (lc0-40000 vs lc0-16000)
+Finished game 27 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 100 (lc0-16000 vs lc0-40000)
+Finished game 28 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 29 of 100 (lc0-40000 vs lc0-16000)
+Finished game 29 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 30 of 100 (lc0-16000 vs lc0-40000)
+Finished game 30 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 100 (lc0-40000 vs lc0-16000)
+Finished game 31 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 100 (lc0-16000 vs lc0-40000)
+Finished game 32 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 33 of 100 (lc0-40000 vs lc0-16000)
+Finished game 33 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 100 (lc0-16000 vs lc0-40000)
+Finished game 34 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 35 of 100 (lc0-40000 vs lc0-16000)
+Finished game 35 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 36 of 100 (lc0-16000 vs lc0-40000)
+Finished game 36 (lc0-16000 vs lc0-40000): 1-0 {White mates}
+Started game 37 of 100 (lc0-40000 vs lc0-16000)
+Finished game 37 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 38 of 100 (lc0-16000 vs lc0-40000)
+Finished game 38 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 39 of 100 (lc0-40000 vs lc0-16000)
+Finished game 39 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 100 (lc0-16000 vs lc0-40000)
+Finished game 40 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+--------------------------------------------------
+Results of lc0-40000 vs lc0-16000 (40000 nodes - 16000 nodes, 0t, NULL, openings-8moves-4000.epd):
+Elo: 107.54 +/- 73.33, nElo: 171.35 +/- 107.67
+LOS: 99.91 %, DrawRatio: 35.00 %, PairsRatio: 5.50
+Games: 40, Wins: 14, Losses: 2, Draws: 24, Points: 26.0 (65.00 %)
+Ptnml(0-2): [0, 2, 7, 8, 3], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 41 of 100 (lc0-40000 vs lc0-16000)
+Finished game 41 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 42 of 100 (lc0-16000 vs lc0-40000)
+Finished game 42 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 43 of 100 (lc0-40000 vs lc0-16000)
+Finished game 43 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 44 of 100 (lc0-16000 vs lc0-40000)
+Finished game 44 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 100 (lc0-40000 vs lc0-16000)
+Finished game 45 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 100 (lc0-16000 vs lc0-40000)
+Finished game 46 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 47 of 100 (lc0-40000 vs lc0-16000)
+Finished game 47 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 48 of 100 (lc0-16000 vs lc0-40000)
+Finished game 48 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 49 of 100 (lc0-40000 vs lc0-16000)
+Finished game 49 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 50 of 100 (lc0-16000 vs lc0-40000)
+Finished game 50 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by fifty moves rule}
+Started game 51 of 100 (lc0-40000 vs lc0-16000)
+Finished game 51 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 100 (lc0-16000 vs lc0-40000)
+Finished game 52 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 53 of 100 (lc0-40000 vs lc0-16000)
+Finished game 53 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 54 of 100 (lc0-16000 vs lc0-40000)
+Finished game 54 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 55 of 100 (lc0-40000 vs lc0-16000)
+Finished game 55 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 56 of 100 (lc0-16000 vs lc0-40000)
+Finished game 56 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 100 (lc0-40000 vs lc0-16000)
+Finished game 57 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 58 of 100 (lc0-16000 vs lc0-40000)
+Finished game 58 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 59 of 100 (lc0-40000 vs lc0-16000)
+Finished game 59 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 60 of 100 (lc0-16000 vs lc0-40000)
+Finished game 60 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+--------------------------------------------------
+Results of lc0-40000 vs lc0-16000 (40000 nodes - 16000 nodes, 0t, NULL, openings-8moves-4000.epd):
+Elo: 120.41 +/- 55.80, nElo: 207.63 +/- 87.91
+LOS: 100.00 %, DrawRatio: 33.33 %, PairsRatio: 9.00
+Games: 60, Wins: 22, Losses: 2, Draws: 36, Points: 40.0 (66.67 %)
+Ptnml(0-2): [0, 2, 10, 14, 4], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 61 of 100 (lc0-40000 vs lc0-16000)
+Finished game 61 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 62 of 100 (lc0-16000 vs lc0-40000)
+Finished game 62 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 63 of 100 (lc0-40000 vs lc0-16000)
+Finished game 63 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 100 (lc0-16000 vs lc0-40000)
+Finished game 64 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 65 of 100 (lc0-40000 vs lc0-16000)
+Finished game 65 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by fifty moves rule}
+Started game 66 of 100 (lc0-16000 vs lc0-40000)
+Finished game 66 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 100 (lc0-40000 vs lc0-16000)
+Finished game 67 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 68 of 100 (lc0-16000 vs lc0-40000)
+Finished game 68 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 69 of 100 (lc0-40000 vs lc0-16000)
+Finished game 69 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 70 of 100 (lc0-16000 vs lc0-40000)
+Finished game 70 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 71 of 100 (lc0-40000 vs lc0-16000)
+Finished game 71 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 72 of 100 (lc0-16000 vs lc0-40000)
+Finished game 72 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 73 of 100 (lc0-40000 vs lc0-16000)
+Finished game 73 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 74 of 100 (lc0-16000 vs lc0-40000)
+Finished game 74 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 75 of 100 (lc0-40000 vs lc0-16000)
+Finished game 75 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 76 of 100 (lc0-16000 vs lc0-40000)
+Finished game 76 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 100 (lc0-40000 vs lc0-16000)
+Finished game 77 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 78 of 100 (lc0-16000 vs lc0-40000)
+Finished game 78 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 79 of 100 (lc0-40000 vs lc0-16000)
+Finished game 79 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 80 of 100 (lc0-16000 vs lc0-40000)
+Finished game 80 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of lc0-40000 vs lc0-16000 (40000 nodes - 16000 nodes, 0t, NULL, openings-8moves-4000.epd):
+Elo: 122.04 +/- 46.21, nElo: 219.77 +/- 76.13
+LOS: 100.00 %, DrawRatio: 35.00 %, PairsRatio: 12.00
+Games: 80, Wins: 29, Losses: 2, Draws: 49, Points: 53.5 (66.88 %)
+Ptnml(0-2): [0, 2, 14, 19, 5], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 81 of 100 (lc0-40000 vs lc0-16000)
+Finished game 81 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 82 of 100 (lc0-16000 vs lc0-40000)
+Finished game 82 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 83 of 100 (lc0-40000 vs lc0-16000)
+Finished game 83 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 84 of 100 (lc0-16000 vs lc0-40000)
+Finished game 84 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 100 (lc0-40000 vs lc0-16000)
+Finished game 85 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 86 of 100 (lc0-16000 vs lc0-40000)
+Finished game 86 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 100 (lc0-40000 vs lc0-16000)
+Finished game 87 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 88 of 100 (lc0-16000 vs lc0-40000)
+Finished game 88 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by insufficient mating material}
+Started game 89 of 100 (lc0-40000 vs lc0-16000)
+Finished game 89 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 100 (lc0-16000 vs lc0-40000)
+Finished game 90 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 100 (lc0-40000 vs lc0-16000)
+Finished game 91 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 92 of 100 (lc0-16000 vs lc0-40000)
+Finished game 92 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 93 of 100 (lc0-40000 vs lc0-16000)
+Finished game 93 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 100 (lc0-16000 vs lc0-40000)
+Finished game 94 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 95 of 100 (lc0-40000 vs lc0-16000)
+Finished game 95 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 96 of 100 (lc0-16000 vs lc0-40000)
+Finished game 96 (lc0-16000 vs lc0-40000): 0-1 {Black mates}
+Started game 97 of 100 (lc0-40000 vs lc0-16000)
+Finished game 97 (lc0-40000 vs lc0-16000): 1/2-1/2 {Draw by fifty moves rule}
+Started game 98 of 100 (lc0-16000 vs lc0-40000)
+Finished game 98 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by fifty moves rule}
+Started game 99 of 100 (lc0-40000 vs lc0-16000)
+Finished game 99 (lc0-40000 vs lc0-16000): 1-0 {White mates}
+Started game 100 of 100 (lc0-16000 vs lc0-40000)
+Finished game 100 (lc0-16000 vs lc0-40000): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of lc0-40000 vs lc0-16000 (40000 nodes - 16000 nodes, 0t, NULL, openings-8moves-4000.epd):
+Elo: 130.94 +/- 40.20, nElo: 244.92 +/- 68.10
+LOS: 100.00 %, DrawRatio: 32.00 %, PairsRatio: 16.00
+Games: 100, Wins: 38, Losses: 2, Draws: 60, Points: 68.0 (68.00 %)
+Ptnml(0-2): [0, 2, 16, 26, 6], WL/DD Ratio: 0.00
+--------------------------------------------------
+Finished match
+Total Time: 00:05:28 (hours:minutes:seconds)
+

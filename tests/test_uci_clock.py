@@ -314,6 +314,28 @@ def test_a_puct_clock_search_runs_to_the_deadline(engine):
     assert engine.last["done"] > 150
 
 
+def test_early_stop_leaves_a_settled_move_and_keeps_the_time(engine):
+    """With EarlyStop a clock search ends once the leader cannot be caught."""
+    assert uci.settled([10], 1e9) and uci.settled([3, 40, 9], 30.5)
+    assert not uci.settled([3, 40, 9], 31) and not uci.settled([5, 5], 0)
+
+    engine.handle("setoption name Search value puct")
+    engine.handle("setoption name EarlyStop value 1")  # a hundred times the visits to come
+    took = go(engine, "go movetime 2000")
+    assert engine.last["cut"] == "clock" and took >= 1.8
+
+    # One legal move: the search ends by itself, as it did before.
+    engine.handle("setoption name EarlyStop value 133")
+    engine.handle("position fen k7/8/8/8/8/8/6q1/7K w - - 0 1")
+    took = go(engine, "go movetime 2000")
+    assert engine.last["cut"] in (None, "settled") and took < 0.5
+
+    # A search for a number of nodes is never cut short.
+    engine.handle("position startpos")
+    engine.handle("go nodes 300")
+    assert engine.last["done"] == 300 and engine.last["cut"] is None
+
+
 def test_the_puct_constants_change_the_search():
     weights = np.random.default_rng(0).standard_normal(cc.OBS_SHAPE).astype(np.float32)
 
@@ -363,3 +385,35 @@ def test_the_call_width_follows_the_path_the_network_takes(engine):
     assert engine.width() == 48
     engine.handle("setoption name Leaves value 0")
     assert engine.width() == 32
+
+
+def test_the_time_early_stops_leave_is_spent_on_later_moves(engine):
+    """The clock share of a move is divided by the share of it moves have been using."""
+    clock = "wtime 60000 btime 60000 winc 1000 binc 1000".split()
+    plain = engine.seconds_available(clock)
+    assert plain == pytest.approx(3.0 - uci.MOVE_OVERHEAD)
+
+    engine.handle("setoption name Search value puct")
+    engine.handle("setoption name EarlyStop value 133")
+    assert engine.time_use == 1.0 and engine.seconds_available(clock) == plain
+
+    # One legal move: the search uses next to nothing of its two seconds.
+    engine.handle("position fen k7/8/8/8/8/8/6q1/7K w - - 0 1")
+    go(engine, "go movetime 2000")
+    once = engine.time_use
+    assert 1.0 - uci.TIME_USE_RATE <= once < 1.0 - 0.9 * uci.TIME_USE_RATE
+    assert engine.seconds_available(clock) == pytest.approx(3.0 / once - uci.MOVE_OVERHEAD)
+    for _ in range(12):
+        go(engine, "go movetime 2000")
+    assert engine.time_use == uci.TIME_USE_FLOOR
+
+    # Never more than `CLOCK_SHARE` of the clock, and a hard `movetime` is not stretched.
+    low = "wtime 2000 btime 2000 winc 1000 binc 1000".split()
+    assert engine.seconds_available(low) == pytest.approx(1.0 - uci.MOVE_OVERHEAD)
+    assert engine.seconds_available(["movetime", "2000"]) <= 2.0
+
+    # Setting the option starts the estimate again; with it off nothing is scaled or learnt.
+    engine.handle("setoption name EarlyStop value 0")
+    assert engine.time_use == 1.0
+    go(engine, "go movetime 300")
+    assert engine.time_use == 1.0 and engine.seconds_available(clock) == plain

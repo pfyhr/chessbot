@@ -1,0 +1,51 @@
+Indexing opening suite...
+Started game 1 of 20 (ours vs lc0)
+Finished game 1 (ours vs lc0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 2 of 20 (lc0 vs ours)
+Finished game 2 (lc0 vs ours): 1/2-1/2 {Draw by fifty moves rule}
+Started game 3 of 20 (ours vs lc0)
+Finished game 3 (ours vs lc0): 0-1 {Black mates}
+Started game 4 of 20 (lc0 vs ours)
+Finished game 4 (lc0 vs ours): 1-0 {White mates}
+Started game 5 of 20 (ours vs lc0)
+Finished game 5 (ours vs lc0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 6 of 20 (lc0 vs ours)
+Finished game 6 (lc0 vs ours): 1/2-1/2 {Draw by fifty moves rule}
+Started game 7 of 20 (ours vs lc0)
+Finished game 7 (ours vs lc0): 0-1 {Black mates}
+Started game 8 of 20 (lc0 vs ours)
+Finished game 8 (lc0 vs ours): 1-0 {White mates}
+Started game 9 of 20 (ours vs lc0)
+Finished game 9 (ours vs lc0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 20 (lc0 vs ours)
+Finished game 10 (lc0 vs ours): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 20 (ours vs lc0)
+Finished game 11 (ours vs lc0): 0-1 {Black mates}
+Started game 12 of 20 (lc0 vs ours)
+Finished game 12 (lc0 vs ours): 1-0 {White mates}
+Started game 13 of 20 (ours vs lc0)
+Finished game 13 (ours vs lc0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 20 (lc0 vs ours)
+Finished game 14 (lc0 vs ours): 1-0 {White mates}
+Started game 15 of 20 (ours vs lc0)
+Finished game 15 (ours vs lc0): 0-1 {Black mates}
+Started game 16 of 20 (lc0 vs ours)
+Finished game 16 (lc0 vs ours): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 17 of 20 (ours vs lc0)
+Finished game 17 (ours vs lc0): 0-1 {Black mates}
+Started game 18 of 20 (lc0 vs ours)
+Finished game 18 (lc0 vs ours): 1-0 {White mates}
+Started game 19 of 20 (ours vs lc0)
+Finished game 19 (ours vs lc0): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 20 (lc0 vs ours)
+Finished game 20 (lc0 vs ours): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of ours vs lc0 (5+0.05, NULL - 0t, NULL, openings-8moves-4000.epd):
+Elo: -190.85 +/- 140.99, nElo: -274.67 +/- 152.27
+LOS: 0.02 %, DrawRatio: 40.00 %, PairsRatio: 0.00
+Games: 20, Wins: 0, Losses: 10, Draws: 10, Points: 5.0 (25.00 %)
+Ptnml(0-2): [4, 2, 4, 0, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Finished match
+Total Time: 00:04:19 (hours:minutes:seconds)
+

@@ -1,0 +1,9 @@
+{"positions": 32, "engine_size": 32, "to_pinned_ms": 0.0073, "to_card_ms": 0.0428, "unpack_ms": 0.0914, "engine_ms": 0.3106, "gather_ms": 0.1049, "back_ms": 0.0277, "three_on_card_ms": 0.4852, "whole_ms": 0.5511}
+{"positions": 64, "engine_size": 64, "to_pinned_ms": 0.0079, "to_card_ms": 0.0642, "unpack_ms": 0.099, "engine_ms": 0.352, "gather_ms": 0.1113, "back_ms": 0.0361, "three_on_card_ms": 0.5374, "whole_ms": 0.637}
+{"positions": 128, "engine_size": 128, "to_pinned_ms": 0.0102, "to_card_ms": 0.1052, "unpack_ms": 0.1042, "engine_ms": 0.4576, "gather_ms": 0.1159, "back_ms": 0.0542, "three_on_card_ms": 0.6572, "whole_ms": 0.8212}
+{"positions": 256, "engine_size": 256, "to_pinned_ms": 0.0135, "to_card_ms": 0.1866, "unpack_ms": 0.1238, "engine_ms": 0.5844, "gather_ms": 0.127, "back_ms": 0.0914, "three_on_card_ms": 0.815, "whole_ms": 1.1101}
+{"engine_size": 32, "one_ms": 0.3098, "two_at_once_ms": 0.4651}
+{"engine_size": 64, "one_ms": 0.3495, "two_at_once_ms": 0.5161}
+{"engine_size": 128, "one_ms": 0.4555, "two_at_once_ms": 0.699}
+{"engine_size": 256, "one_ms": 0.5852, "two_at_once_ms": 0.8861}
+SPLIT_DONE

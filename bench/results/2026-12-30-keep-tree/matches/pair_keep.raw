@@ -1,0 +1,474 @@
+Indexing opening suite...
+Started game 1 of 200 (a-keep vs b-keep)
+Finished game 1 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 2 of 200 (b-keep vs a-keep)
+Finished game 2 (b-keep vs a-keep): 1-0 {White mates}
+Started game 3 of 200 (a-keep vs b-keep)
+Finished game 3 (a-keep vs b-keep): 1-0 {White mates}
+Started game 4 of 200 (b-keep vs a-keep)
+Finished game 4 (b-keep vs a-keep): 1-0 {White mates}
+Started game 5 of 200 (a-keep vs b-keep)
+Finished game 5 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 6 of 200 (b-keep vs a-keep)
+Finished game 6 (b-keep vs a-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 7 of 200 (a-keep vs b-keep)
+Finished game 7 (a-keep vs b-keep): 1-0 {White mates}
+Started game 8 of 200 (b-keep vs a-keep)
+Finished game 8 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 9 of 200 (a-keep vs b-keep)
+Finished game 9 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 10 of 200 (b-keep vs a-keep)
+Finished game 10 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 11 of 200 (a-keep vs b-keep)
+Finished game 11 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 200 (b-keep vs a-keep)
+Finished game 12 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 13 of 200 (a-keep vs b-keep)
+Finished game 13 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 14 of 200 (b-keep vs a-keep)
+Finished game 14 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 15 of 200 (a-keep vs b-keep)
+Finished game 15 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 16 of 200 (b-keep vs a-keep)
+Finished game 16 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 17 of 200 (a-keep vs b-keep)
+Finished game 17 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 18 of 200 (b-keep vs a-keep)
+Finished game 18 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 19 of 200 (a-keep vs b-keep)
+Finished game 19 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (b-keep vs a-keep)
+Finished game 20 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -34.86 +/- 82.98, nElo: -65.66 +/- 152.27
+LOS: 19.90 %, DrawRatio: 70.00 %, PairsRatio: 0.50
+Games: 20, Wins: 2, Losses: 4, Draws: 14, Points: 9.0 (45.00 %)
+Ptnml(0-2): [1, 1, 7, 1, 0], WL/DD Ratio: 0.17
+--------------------------------------------------
+Started game 21 of 200 (a-keep vs b-keep)
+Finished game 21 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 22 of 200 (b-keep vs a-keep)
+Finished game 22 (b-keep vs a-keep): 1-0 {White mates}
+Started game 23 of 200 (a-keep vs b-keep)
+Finished game 23 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 24 of 200 (b-keep vs a-keep)
+Finished game 24 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 25 of 200 (a-keep vs b-keep)
+Finished game 25 (a-keep vs b-keep): 1/2-1/2 {Draw by stalemate}
+Started game 26 of 200 (b-keep vs a-keep)
+Finished game 26 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 200 (a-keep vs b-keep)
+Finished game 27 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 28 of 200 (b-keep vs a-keep)
+Finished game 28 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 29 of 200 (a-keep vs b-keep)
+Finished game 29 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (b-keep vs a-keep)
+Finished game 30 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 31 of 200 (a-keep vs b-keep)
+Finished game 31 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 32 of 200 (b-keep vs a-keep)
+Finished game 32 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 33 of 200 (a-keep vs b-keep)
+Finished game 33 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 34 of 200 (b-keep vs a-keep)
+Finished game 34 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 35 of 200 (a-keep vs b-keep)
+Finished game 35 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 36 of 200 (b-keep vs a-keep)
+Finished game 36 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 37 of 200 (a-keep vs b-keep)
+Finished game 37 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 200 (b-keep vs a-keep)
+Finished game 38 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 39 of 200 (a-keep vs b-keep)
+Finished game 39 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 40 of 200 (b-keep vs a-keep)
+Finished game 40 (b-keep vs a-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -34.86 +/- 46.42, nElo: -81.89 +/- 107.67
+LOS: 6.80 %, DrawRatio: 75.00 %, PairsRatio: 0.25
+Games: 40, Wins: 2, Losses: 6, Draws: 32, Points: 18.0 (45.00 %)
+Ptnml(0-2): [1, 3, 15, 1, 0], WL/DD Ratio: 0.07
+--------------------------------------------------
+Started game 41 of 200 (a-keep vs b-keep)
+Finished game 41 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 42 of 200 (b-keep vs a-keep)
+Finished game 42 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 43 of 200 (a-keep vs b-keep)
+Finished game 43 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 44 of 200 (b-keep vs a-keep)
+Finished game 44 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (a-keep vs b-keep)
+Finished game 45 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 46 of 200 (b-keep vs a-keep)
+Finished game 46 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 47 of 200 (a-keep vs b-keep)
+Finished game 47 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 48 of 200 (b-keep vs a-keep)
+Finished game 48 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 49 of 200 (a-keep vs b-keep)
+Finished game 49 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 50 of 200 (b-keep vs a-keep)
+Finished game 50 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 51 of 200 (a-keep vs b-keep)
+Finished game 51 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 52 of 200 (b-keep vs a-keep)
+Finished game 52 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 53 of 200 (a-keep vs b-keep)
+Finished game 53 (a-keep vs b-keep): 1-0 {White mates}
+Started game 54 of 200 (b-keep vs a-keep)
+Finished game 54 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 55 of 200 (a-keep vs b-keep)
+Finished game 55 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 56 of 200 (b-keep vs a-keep)
+Finished game 56 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 200 (a-keep vs b-keep)
+Finished game 57 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 58 of 200 (b-keep vs a-keep)
+Finished game 58 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 59 of 200 (a-keep vs b-keep)
+Finished game 59 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 60 of 200 (b-keep vs a-keep)
+Finished game 60 (b-keep vs a-keep): 1/2-1/2 {Draw by fifty moves rule}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -29.02 +/- 36.58, nElo: -70.34 +/- 87.91
+LOS: 5.84 %, DrawRatio: 73.33 %, PairsRatio: 0.33
+Games: 60, Wins: 3, Losses: 8, Draws: 49, Points: 27.5 (45.83 %)
+Ptnml(0-2): [1, 5, 22, 2, 0], WL/DD Ratio: 0.05
+--------------------------------------------------
+Started game 61 of 200 (a-keep vs b-keep)
+Finished game 61 (a-keep vs b-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 62 of 200 (b-keep vs a-keep)
+Finished game 62 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 63 of 200 (a-keep vs b-keep)
+Finished game 63 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 64 of 200 (b-keep vs a-keep)
+Finished game 64 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 65 of 200 (a-keep vs b-keep)
+Finished game 65 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 66 of 200 (b-keep vs a-keep)
+Finished game 66 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 67 of 200 (a-keep vs b-keep)
+Finished game 67 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 68 of 200 (b-keep vs a-keep)
+Finished game 68 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 69 of 200 (a-keep vs b-keep)
+Finished game 69 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 70 of 200 (b-keep vs a-keep)
+Finished game 70 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 71 of 200 (a-keep vs b-keep)
+Finished game 71 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 72 of 200 (b-keep vs a-keep)
+Finished game 72 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 73 of 200 (a-keep vs b-keep)
+Finished game 73 (a-keep vs b-keep): 1-0 {White mates}
+Started game 74 of 200 (b-keep vs a-keep)
+Finished game 74 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 75 of 200 (a-keep vs b-keep)
+Finished game 75 (a-keep vs b-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 76 of 200 (b-keep vs a-keep)
+Finished game 76 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (a-keep vs b-keep)
+Finished game 77 (a-keep vs b-keep): 1-0 {White mates}
+Started game 78 of 200 (b-keep vs a-keep)
+Finished game 78 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 79 of 200 (a-keep vs b-keep)
+Finished game 79 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 80 of 200 (b-keep vs a-keep)
+Finished game 80 (b-keep vs a-keep): 0-1 {Black mates}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: -4.34 +/- 35.20, nElo: -9.43 +/- 76.13
+LOS: 40.41 %, DrawRatio: 72.50 %, PairsRatio: 0.83
+Games: 80, Wins: 8, Losses: 9, Draws: 63, Points: 39.5 (49.38 %)
+Ptnml(0-2): [1, 5, 29, 4, 1], WL/DD Ratio: 0.07
+--------------------------------------------------
+Started game 81 of 200 (a-keep vs b-keep)
+Finished game 81 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 82 of 200 (b-keep vs a-keep)
+Finished game 82 (b-keep vs a-keep): 1/2-1/2 {Draw by stalemate}
+Started game 83 of 200 (a-keep vs b-keep)
+Finished game 83 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 84 of 200 (b-keep vs a-keep)
+Finished game 84 (b-keep vs a-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 85 of 200 (a-keep vs b-keep)
+Finished game 85 (a-keep vs b-keep): 1-0 {White mates}
+Started game 86 of 200 (b-keep vs a-keep)
+Finished game 86 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 200 (a-keep vs b-keep)
+Finished game 87 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 88 of 200 (b-keep vs a-keep)
+Finished game 88 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 89 of 200 (a-keep vs b-keep)
+Finished game 89 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 200 (b-keep vs a-keep)
+Finished game 90 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 91 of 200 (a-keep vs b-keep)
+Finished game 91 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 92 of 200 (b-keep vs a-keep)
+Finished game 92 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 93 of 200 (a-keep vs b-keep)
+Finished game 93 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 94 of 200 (b-keep vs a-keep)
+Finished game 94 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 95 of 200 (a-keep vs b-keep)
+Finished game 95 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 96 of 200 (b-keep vs a-keep)
+Finished game 96 (b-keep vs a-keep): 1-0 {White mates}
+Started game 97 of 200 (a-keep vs b-keep)
+Finished game 97 (a-keep vs b-keep): 1-0 {White mates}
+Started game 98 of 200 (b-keep vs a-keep)
+Finished game 98 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 99 of 200 (a-keep vs b-keep)
+Finished game 99 (a-keep vs b-keep): 1-0 {White mates}
+Started game 100 of 200 (b-keep vs a-keep)
+Finished game 100 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 3.47 +/- 31.28, nElo: 7.59 +/- 68.10
+LOS: 58.64 %, DrawRatio: 70.00 %, PairsRatio: 1.14
+Games: 100, Wins: 11, Losses: 10, Draws: 79, Points: 50.5 (50.50 %)
+Ptnml(0-2): [1, 6, 35, 7, 1], WL/DD Ratio: 0.06
+--------------------------------------------------
+Started game 101 of 200 (a-keep vs b-keep)
+Finished game 101 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 102 of 200 (b-keep vs a-keep)
+Finished game 102 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 103 of 200 (a-keep vs b-keep)
+Finished game 103 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 104 of 200 (b-keep vs a-keep)
+Finished game 104 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 105 of 200 (a-keep vs b-keep)
+Finished game 105 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 106 of 200 (b-keep vs a-keep)
+Finished game 106 (b-keep vs a-keep): 1-0 {White mates}
+Started game 107 of 200 (a-keep vs b-keep)
+Finished game 107 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 108 of 200 (b-keep vs a-keep)
+Finished game 108 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 109 of 200 (a-keep vs b-keep)
+Finished game 109 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 110 of 200 (b-keep vs a-keep)
+Finished game 110 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 111 of 200 (a-keep vs b-keep)
+Finished game 111 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 200 (b-keep vs a-keep)
+Finished game 112 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 113 of 200 (a-keep vs b-keep)
+Finished game 113 (a-keep vs b-keep): 1-0 {White mates}
+Started game 114 of 200 (b-keep vs a-keep)
+Finished game 114 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 115 of 200 (a-keep vs b-keep)
+Finished game 115 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 116 of 200 (b-keep vs a-keep)
+Finished game 116 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (a-keep vs b-keep)
+Finished game 117 (a-keep vs b-keep): 1-0 {White mates}
+Started game 118 of 200 (b-keep vs a-keep)
+Finished game 118 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 119 of 200 (a-keep vs b-keep)
+Finished game 119 (a-keep vs b-keep): 1-0 {White mates}
+Started game 120 of 200 (b-keep vs a-keep)
+Finished game 120 (b-keep vs a-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 8.69 +/- 29.49, nElo: 18.36 +/- 62.16
+LOS: 71.87 %, DrawRatio: 70.00 %, PairsRatio: 1.25
+Games: 120, Wins: 15, Losses: 12, Draws: 93, Points: 61.5 (51.25 %)
+Ptnml(0-2): [1, 7, 42, 8, 2], WL/DD Ratio: 0.08
+--------------------------------------------------
+Started game 121 of 200 (a-keep vs b-keep)
+Finished game 121 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 122 of 200 (b-keep vs a-keep)
+Finished game 122 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (a-keep vs b-keep)
+Finished game 123 (a-keep vs b-keep): 1-0 {White mates}
+Started game 124 of 200 (b-keep vs a-keep)
+Finished game 124 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 125 of 200 (a-keep vs b-keep)
+Finished game 125 (a-keep vs b-keep): 1-0 {White mates}
+Started game 126 of 200 (b-keep vs a-keep)
+Finished game 126 (b-keep vs a-keep): 1-0 {White mates}
+Started game 127 of 200 (a-keep vs b-keep)
+Finished game 127 (a-keep vs b-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 128 of 200 (b-keep vs a-keep)
+Finished game 128 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 129 of 200 (a-keep vs b-keep)
+Finished game 129 (a-keep vs b-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 130 of 200 (b-keep vs a-keep)
+Finished game 130 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 131 of 200 (a-keep vs b-keep)
+Finished game 131 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 132 of 200 (b-keep vs a-keep)
+Finished game 132 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 133 of 200 (a-keep vs b-keep)
+Finished game 133 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 134 of 200 (b-keep vs a-keep)
+Finished game 134 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 135 of 200 (a-keep vs b-keep)
+Finished game 135 (a-keep vs b-keep): 1-0 {White mates}
+Started game 136 of 200 (b-keep vs a-keep)
+Finished game 136 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (a-keep vs b-keep)
+Finished game 137 (a-keep vs b-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 138 of 200 (b-keep vs a-keep)
+Finished game 138 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 139 of 200 (a-keep vs b-keep)
+Finished game 139 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 140 of 200 (b-keep vs a-keep)
+Finished game 140 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 17.39 +/- 27.77, nElo: 36.17 +/- 57.55
+LOS: 89.10 %, DrawRatio: 70.00 %, PairsRatio: 1.62
+Games: 140, Wins: 20, Losses: 13, Draws: 107, Points: 73.5 (52.50 %)
+Ptnml(0-2): [1, 7, 49, 10, 3], WL/DD Ratio: 0.09
+--------------------------------------------------
+Started game 141 of 200 (a-keep vs b-keep)
+Finished game 141 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 142 of 200 (b-keep vs a-keep)
+Finished game 142 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 143 of 200 (a-keep vs b-keep)
+Finished game 143 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 144 of 200 (b-keep vs a-keep)
+Finished game 144 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 145 of 200 (a-keep vs b-keep)
+Finished game 145 (a-keep vs b-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 146 of 200 (b-keep vs a-keep)
+Finished game 146 (b-keep vs a-keep): 1-0 {White mates}
+Started game 147 of 200 (a-keep vs b-keep)
+Finished game 147 (a-keep vs b-keep): 1-0 {White mates}
+Started game 148 of 200 (b-keep vs a-keep)
+Finished game 148 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (a-keep vs b-keep)
+Finished game 149 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 150 of 200 (b-keep vs a-keep)
+Finished game 150 (b-keep vs a-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 151 of 200 (a-keep vs b-keep)
+Finished game 151 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 152 of 200 (b-keep vs a-keep)
+Finished game 152 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 153 of 200 (a-keep vs b-keep)
+Finished game 153 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 154 of 200 (b-keep vs a-keep)
+Finished game 154 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 155 of 200 (a-keep vs b-keep)
+Finished game 155 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 156 of 200 (b-keep vs a-keep)
+Finished game 156 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 157 of 200 (a-keep vs b-keep)
+Finished game 157 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 158 of 200 (b-keep vs a-keep)
+Finished game 158 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 159 of 200 (a-keep vs b-keep)
+Finished game 159 (a-keep vs b-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 160 of 200 (b-keep vs a-keep)
+Finished game 160 (b-keep vs a-keep): 0-1 {Black mates}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 21.74 +/- 25.95, nElo: 45.31 +/- 53.83
+LOS: 95.05 %, DrawRatio: 67.50 %, PairsRatio: 1.89
+Games: 160, Wins: 25, Losses: 15, Draws: 120, Points: 85.0 (53.12 %)
+Ptnml(0-2): [1, 8, 54, 14, 3], WL/DD Ratio: 0.10
+--------------------------------------------------
+Started game 161 of 200 (a-keep vs b-keep)
+Finished game 161 (a-keep vs b-keep): 1-0 {White mates}
+Started game 162 of 200 (b-keep vs a-keep)
+Finished game 162 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 163 of 200 (a-keep vs b-keep)
+Finished game 163 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 164 of 200 (b-keep vs a-keep)
+Finished game 164 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 165 of 200 (a-keep vs b-keep)
+Finished game 165 (a-keep vs b-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 166 of 200 (b-keep vs a-keep)
+Finished game 166 (b-keep vs a-keep): 1-0 {White mates}
+Started game 167 of 200 (a-keep vs b-keep)
+Finished game 167 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 168 of 200 (b-keep vs a-keep)
+Finished game 168 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 169 of 200 (a-keep vs b-keep)
+Finished game 169 (a-keep vs b-keep): 1-0 {White mates}
+Started game 170 of 200 (b-keep vs a-keep)
+Finished game 170 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 171 of 200 (a-keep vs b-keep)
+Finished game 171 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 172 of 200 (b-keep vs a-keep)
+Finished game 172 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 173 of 200 (a-keep vs b-keep)
+Finished game 173 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 174 of 200 (b-keep vs a-keep)
+Finished game 174 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 175 of 200 (a-keep vs b-keep)
+Finished game 175 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 176 of 200 (b-keep vs a-keep)
+Finished game 176 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 177 of 200 (a-keep vs b-keep)
+Finished game 177 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 178 of 200 (b-keep vs a-keep)
+Finished game 178 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 179 of 200 (a-keep vs b-keep)
+Finished game 179 (a-keep vs b-keep): 1-0 {White mates}
+Started game 180 of 200 (b-keep vs a-keep)
+Finished game 180 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 25.14 +/- 25.59, nElo: 50.12 +/- 50.76
+LOS: 97.35 %, DrawRatio: 64.44 %, PairsRatio: 1.91
+Games: 180, Wins: 30, Losses: 17, Draws: 133, Points: 96.5 (53.61 %)
+Ptnml(0-2): [1, 10, 58, 17, 4], WL/DD Ratio: 0.09
+--------------------------------------------------
+Started game 181 of 200 (a-keep vs b-keep)
+Finished game 181 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 182 of 200 (b-keep vs a-keep)
+Finished game 182 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 183 of 200 (a-keep vs b-keep)
+Finished game 183 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 184 of 200 (b-keep vs a-keep)
+Finished game 184 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 185 of 200 (a-keep vs b-keep)
+Finished game 185 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 186 of 200 (b-keep vs a-keep)
+Finished game 186 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 187 of 200 (a-keep vs b-keep)
+Finished game 187 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 188 of 200 (b-keep vs a-keep)
+Finished game 188 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 189 of 200 (a-keep vs b-keep)
+Finished game 189 (a-keep vs b-keep): 0-1 {Black mates}
+Started game 190 of 200 (b-keep vs a-keep)
+Finished game 190 (b-keep vs a-keep): 0-1 {Black mates}
+Started game 191 of 200 (a-keep vs b-keep)
+Finished game 191 (a-keep vs b-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 192 of 200 (b-keep vs a-keep)
+Finished game 192 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 193 of 200 (a-keep vs b-keep)
+Finished game 193 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 194 of 200 (b-keep vs a-keep)
+Finished game 194 (b-keep vs a-keep): 1/2-1/2 {Draw by fifty moves rule}
+Started game 195 of 200 (a-keep vs b-keep)
+Finished game 195 (a-keep vs b-keep): 1-0 {White mates}
+Started game 196 of 200 (b-keep vs a-keep)
+Finished game 196 (b-keep vs a-keep): 1/2-1/2 {Draw by insufficient mating material}
+Started game 197 of 200 (a-keep vs b-keep)
+Finished game 197 (a-keep vs b-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 198 of 200 (b-keep vs a-keep)
+Finished game 198 (b-keep vs a-keep): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 199 of 200 (a-keep vs b-keep)
+Finished game 199 (a-keep vs b-keep): 1-0 {White mates}
+Started game 200 of 200 (b-keep vs a-keep)
+Finished game 200 (b-keep vs a-keep): 1-0 {White mates}
+--------------------------------------------------
+Results of a-keep vs b-keep (5+0.05, NULL, NULL, openings-8moves-4000.epd):
+Elo: 24.36 +/- 23.25, nElo: 50.69 +/- 48.15
+LOS: 98.05 %, DrawRatio: 67.00 %, PairsRatio: 2.00
+Games: 200, Wins: 33, Losses: 19, Draws: 148, Points: 107.0 (53.50 %)
+Ptnml(0-2): [1, 10, 67, 18, 4], WL/DD Ratio: 0.12
+--------------------------------------------------
+Finished match
+Total Time: 00:48:52 (hours:minutes:seconds)
+

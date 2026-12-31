@@ -672,7 +672,22 @@ impl PyChessSearch {
     /// `cache` keeps evaluations by position and is read under PUCT only.
     /// A leaf found there is expanded without a network call and counts as
     /// a simulation.
-    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None, cache=None))]
+    ///
+    /// `tree_threads` is how many threads gather a batch and take in its
+    /// results, under PUCT with `leaves` above 1 or a cache
+    /// (`az_core::mcts::Search::set_tree_threads`). 1 is the walk that runs
+    /// one simulation after another. 2 or more is the level walk, which
+    /// hands a batch's visits down the tree level by level: another search
+    /// than the first at equal settings, and the same one for every thread
+    /// count. `level_walk=True` asks for that walk whatever the count, so
+    /// with `tree_threads=1` it runs on the calling thread alone; `False`
+    /// keeps the old walk.
+    ///
+    /// `collisions` is how many simulations of a call may run into leaves
+    /// that are waiting before the call goes out as it is, as a percentage
+    /// of `leaves`, from 1 to 100 (`az_core::mcts::Search::set_collisions`).
+    /// Under PUCT; 25 is what it always was.
+    #[pyo3(signature = (positions, sims=32, max_considered=16, seed=0, root_noise=true, leaves=1, per_move=1, c_visit=None, c_scale=None, puct=false, cpuct=None, fpu_reduction=None, policy_temperature=None, cache=None, tree_threads=1, level_walk=None, collisions=25))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         positions: Vec<PyPosition>,
@@ -689,6 +704,9 @@ impl PyChessSearch {
         fpu_reduction: Option<f32>,
         policy_temperature: Option<f32>,
         cache: Option<PyRef<'_, PyEvalCache>>,
+        tree_threads: usize,
+        level_walk: Option<bool>,
+        collisions: u32,
     ) -> Self {
         let base = Config::default();
         let rule = Puct::default();
@@ -714,6 +732,10 @@ impl PyChessSearch {
                 if let Some(c) = &cache {
                     s.set_cache(c.clone());
                 }
+                if puct && level_walk.unwrap_or(tree_threads > 1) {
+                    s.set_level_walk(tree_threads);
+                }
+                s.set_collisions(collisions);
                 s
             })
             .collect();
@@ -839,6 +861,9 @@ impl PyChessSearch {
                 let before = self.flat.len();
                 s.pending_policy_indices(&mut self.flat);
                 lens.push((self.flat.len() - before) as u16);
+            } else if s.level_walk() {
+                // The same rows, written on the tree threads.
+                s.batch_packed(&mut self.bits[start..], &mut self.scale[start..], &mut self.flat, &mut lens);
             } else {
                 for (j, pos) in s.batch_positions().enumerate() {
                     let r = start + j * planes..start + (j + 1) * planes;
@@ -871,9 +896,64 @@ impl PyChessSearch {
         Ok(Some(arrays))
     }
 
+    /// Keep the tree under `moves` as the tree of the position they lead
+    /// to, and search that on to `sims` simulations
+    /// (`az_core::mcts::Search::advance`). `moves` are UCI strings from the
+    /// position searched, as `moves` returns them: in a game, the move
+    /// played and the reply. For a search of one position, under PUCT.
+    ///
+    /// Returns the simulations kept, which count against `sims`: 300 kept
+    /// and `sims=800` is 500 more. `None`, with the search as it was, when
+    /// there is no tree to keep: a move that was never searched or is not
+    /// legal, a position that ends the game, a batch still out. Build a new
+    /// search then.
+    fn advance(&mut self, moves: Vec<String>, sims: u32) -> Option<u32> {
+        // Everything else held here is per batch or, like `leaves`, holds
+        // for the next position as it did for the last.
+        if self.searches.len() != 1 || !self.out.is_empty() || !self.batch_idx.is_empty() {
+            return None;
+        }
+        let search = &mut self.searches[0];
+        let mut pos = search.root().clone();
+        let mut line = Vec::with_capacity(moves.len());
+        for uci in &moves {
+            let mv = uci.parse::<UciMove>().ok()?.to_move(pos.inner()).ok()?;
+            pos.play(mv);
+            line.push(mv);
+        }
+        search.advance(&line, sims).then(|| search.simulations())
+    }
+
     /// Batches handed out by `next_batch_packed` and not yet answered.
     fn batches_out(&self) -> usize {
         self.out.len()
+    }
+
+    /// Threads that gather a batch; 1 for the one-at-a-time walk.
+    #[getter]
+    fn tree_threads(&self) -> usize {
+        self.searches.first().map_or(1, |s| s.tree_threads())
+    }
+
+    /// The share of a call's leaves that may collide before it goes out, in
+    /// percent.
+    #[getter]
+    fn collisions(&self) -> u32 {
+        self.searches.first().map_or(25, |s| s.collisions())
+    }
+
+    /// Whether batches are gathered by the level walk.
+    #[getter]
+    fn level_walk(&self) -> bool {
+        self.searches.first().is_some_and(|s| s.level_walk())
+    }
+
+    /// Each search's whole tree as one number: every count and value in it
+    /// to the bit, the leaves out and the visits in flight
+    /// (`az_core::mcts::Search::tree_digest`). Two searches that give the
+    /// same numbers call after call did the same thing.
+    fn tree_digest(&self) -> Vec<u64> {
+        self.searches.iter().map(|s| s.tree_digest()).collect()
     }
 
     /// True when a search has no batch out and is not done. With a cache

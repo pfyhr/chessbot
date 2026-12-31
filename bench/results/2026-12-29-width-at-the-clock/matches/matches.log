@@ -1,0 +1,15 @@
+2026-12-29 19:55:33 gate_trtov256: Elo: -186.25 +/- 50.48, nElo: -305.86 +/- 68.10 | Games: 100, Wins: 1, Losses: 50, Draws: 49, Points: 25.5 (25.50 %) | on time: 0
+2026-12-29 19:55:33 DONE gate trtov256
+2026-12-29 19:55:33 CHAIN_DONE
+2026-12-29 20:11:03 nodes_n40k-128: Elo: 6.95 +/- 23.56, nElo: 20.13 +/- 68.10 | Games: 100, Wins: 11, Losses: 9, Draws: 80, Points: 51.0 (51.00 %)
+2026-12-29 20:24:05 nodes_n40k-ov256: Elo: -6.95 +/- 23.56, nElo: -20.13 +/- 68.10 | Games: 100, Wins: 7, Losses: 9, Draws: 84, Points: 49.0 (49.00 %)
+2026-12-29 21:08:34 pair_es133: Elo: 20.87 +/- 23.35, nElo: 43.21 +/- 48.15 | Games: 200, Wins: 33, Losses: 21, Draws: 146, Points: 106.0 (53.00 %) | on time: 0
+2026-12-29 21:08:34 DONE pair es133
+2026-12-29 21:14:03 nodes_lc0_40k-16k: Elo: 130.94 +/- 40.20, nElo: 244.92 +/- 68.10 | Games: 100, Wins: 38, Losses: 2, Draws: 60, Points: 68.0 (68.00 %)
+2026-12-29 22:03:31 pair_ov256: Elo: -26.11 +/- 21.34, nElo: -59.20 +/- 48.15 | Games: 200, Wins: 17, Losses: 32, Draws: 151, Points: 92.5 (46.25 %) | on time: 0
+2026-12-29 22:03:31 DONE pair ov256
+2026-12-29 22:54:39 pair_p256: Elo: -33.11 +/- 19.88, nElo: -80.78 +/- 48.15 | Games: 200, Wins: 15, Losses: 34, Draws: 151, Points: 90.5 (45.25 %) | on time: 0
+2026-12-29 22:54:39 DONE pair p256
+2026-12-29 22:54:39 CHAIN4_DONE
+2026-12-29 23:49:09 pair_lc0w (default against threads 1, minibatch 128): Elo: 103.73 +/- 19.82, nElo: 267.57 +/- 48.15 | Games: 200, Wins: 61, Losses: 3, Draws: 136, Points: 129.0 (64.50 %)
+2026-12-29 23:49:09 LC0W_DONE

@@ -1,0 +1,79 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+build has the level walk
+== tests
+
+no tests ran in 0.00s
+ERROR: file or directory not found: tests/test_tree_threads.py
+
+== speed: Leaves=128
+start        first  nodes    257085  nps   263101
+start        again  nodes    369320  nps   378425
+middlegame   first  nodes    191486  nps   195957
+middlegame   again  nodes    299139  nps   306664
+rook ending  first  nodes    498895  nps   510336
+rook ending  again  nodes    434250  nps   748386
+== speed: Leaves=128 TreeThreads=3
+start        first  nodes    270499  nps   276582
+start        again  nodes    429032  nps   441661
+middlegame   first  nodes    210636  nps   216321
+middlegame   again  nodes    350301  nps   363363
+rook ending  first  nodes    499807  nps   519952
+rook ending  again  nodes    499807  nps  1058468
+== speed: Leaves=128 Overlap=true
+start        first  nodes    311842  nps   318553
+start        again  nodes    412073  nps   424530
+middlegame   first  nodes    253409  nps   260235
+middlegame   again  nodes    355452  nps   368436
+rook ending  first  nodes    499806  nps   562896
+rook ending  again  nodes    356415  nps   746772
+== speed: Leaves=128 Overlap=true TreeThreads=3
+start        first  nodes    344324  nps   351569
+start        again  nodes    499995  nps   521808
+middlegame   first  nodes    291826  nps   299490
+middlegame   again  nodes    428813  nps   444120
+rook ending  first  nodes    499801  nps   593736
+rook ending  again  nodes    499802  nps   992238
+== speed: Leaves=256 Overlap=true
+start        first  nodes    379357  nps   388465
+start        again  nodes    423058  nps   436786
+middlegame   first  nodes    297298  nps   304126
+middlegame   again  nodes    375946  nps   390215
+rook ending  first  nodes    499812  nps   605899
+rook ending  again  nodes    368701  nps   761930
+== speed: Leaves=256 Overlap=true TreeThreads=3
+start        first  nodes    419478  nps   428804
+start        again  nodes    499995  nps   664956
+middlegame   first  nodes    389383  nps   399832
+middlegame   again  nodes    499872  nps   577224
+rook ending  first  nodes    499812  nps   707707
+rook ending  again  nodes    499814  nps  1017511
+== speed: Leaves=256 Overlap=true TreeThreads=4
+start        first  nodes    446042  nps   456378
+start        again  nodes    499996  nps   742291
+middlegame   first  nodes    402193  nps   412741
+middlegame   again  nodes    499891  nps   600486
+rook ending  first  nodes    499812  nps   797765
+rook ending  again  nodes    499814  nps  1206827
+== speed: Leaves=256 Overlap=true TreeThreads=3 Collisions=12
+start        first  nodes    422850  nps   432329
+start        again  nodes    499995  nps   672538
+middlegame   first  nodes    377920  nps   387884
+middlegame   again  nodes    499876  nps   561336
+rook ending  first  nodes    499812  nps   709044
+rook ending  again  nodes    499814  nps  1071021
+== speed: Leaves=256 Overlap=true TreeThreads=4 Collisions=12
+start        first  nodes    443865  nps   454072
+start        again  nodes    499995  nps   753560
+middlegame   first  nodes    400363  nps   410799
+middlegame   again  nodes    499890  nps   593836
+rook ending  first  nodes    499812  nps   770586
+rook ending  again  nodes    499814  nps  1186049
+== speed: lc0 at its defaults
+start        first  nodes    439042  nps   792494
+start        again  nodes    760726  nps   799669
+middlegame   first  nodes    297323  nps   577326
+middlegame   again  nodes    514814  nps   640578
+rook ending  first  nodes    412270  nps  1198459
+rook ending  again  nodes    651047  nps  1198175
+SETUP_DONE

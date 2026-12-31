@@ -39,6 +39,22 @@ Options exposed to the GUI:
     RootNoise    Gumbel noise at the root (true by default). It is self-play's
                  exploration; in a real game it only adds variety, and off
                  the engine plays its best-ranked move every time
+    KeepTree     keep the tree from one move to the next (false by default):
+                 a search starts from what the last one built under the moves
+                 played since, as Lc0's does, and `go nodes` counts those
+                 visits as searched. PUCT only
+    TreeThreads  threads that gather a network call's leaves and take in its
+                 results (1 by default, which is the walk as it always was).
+                 With 2 or more the call's visits are handed down the tree
+                 level by level, each subtree on its own thread: the same
+                 search for every number of threads, and another one than
+                 at 1. For where the network is fast and the tree is what
+                 the time goes to. PUCT only
+    Collisions   how many simulations of a network call may run into leaves
+                 that are waiting before the call goes out as it is, in
+                 percent of `Leaves` (25 by default). Lower, calls go out
+                 less full and their leaves are chosen closer to how one at
+                 a time would choose them. PUCT only
     Device       mps / cpu / cuda
 """
 
@@ -68,6 +84,9 @@ ENGINE_AUTHOR = "pontus"
 MOVE_OVERHEAD = 0.02  # seconds held back for picking the move and writing it
 CLOCK_SHARE = 0.5  # never plan to spend more than this share of the clock on one move
 MAX_TIMED_SIMS = 500_000  # about 1 KB a node; this is where memory, not time, decides
+EARLY_STOP_EVERY = 8  # network calls between two looks at whether the move is settled
+TIME_USE_RATE = 0.2  # weight of the last move in the running share of the allowance used
+TIME_USE_FLOOR = 0.3  # the allowance is never raised by more than one over this
 INFO_EVERY = 1.0  # seconds between progress reports during a clock search
 # Batch sizes the network is called with. A search asks for anything from 1 to
 # `Leaves` positions, and MPS builds a graph for every new input shape: about
@@ -129,6 +148,12 @@ def halving_spend(sims: int, legal: int, considered: int) -> int:
         used += min(max(sims // (phases * m), 1) * m, sims - used)
         m = (m + 1) // 2
     return used
+
+
+def settled(visits: list[int], to_come: float) -> bool:
+    """Whether the most visited root move stays that if `to_come` more visits all go to another."""
+    top = sorted(visits, reverse=True)[:2]
+    return len(top) == 1 or top[0] - top[1] > to_come
 
 
 def budget_for(target: int, legal: int, considered: int) -> int:
@@ -225,6 +250,18 @@ class Engine:
         # current one. Graphs and PUCT only; up to two calls' leaves are then
         # in flight, so it is a wider search at equal nodes.
         self.overlap = False
+        # Stop a clock search once the most visited move cannot be overtaken in
+        # the time left, and keep the rest of the time for later moves. The
+        # value is a percentage: the visits still to come are taken as the
+        # speed so far times the time left, divided by this over 100 (Lc0's
+        # smart pruning, which divides by 1.33). 0 is off. PUCT only.
+        self.early_stop = 0
+        # The share of its allowance a clock move has been using, as a running
+        # mean over the moves played with early stop on. A game clock's share
+        # for the move is divided by it, so the time early stops leave is
+        # spent on the moves that do not stop early instead of being left on
+        # the clock at the end of the game (Lc0's time manager does the same).
+        self.time_use = 1.0
         # `torch.compile` the network before the graphs are captured: a
         # cheaper call, for a few seconds of start-up per batch size.
         self.compile = False
@@ -234,6 +271,30 @@ class Engine:
         # About 200 bytes each, and they stay until the oldest are dropped.
         self.cache_size = 1_000_000
         self.evals = None  # (what the evaluations depend on, the cache)
+        # Start a move's search from the tree the last one built under the
+        # moves played since, instead of from nothing. The cache above saves
+        # the next search the network calls for what the last one saw; every
+        # node is still made and walked again, and where the card is fast
+        # that walk is what the time goes to. PUCT only
+        # (`Search::advance` in `mcts.rs`).
+        self.keep_tree = False
+        # Threads that gather a network call's leaves and take in its results
+        # (`set_tree_threads` in `mcts.rs`), under PUCT. 1 is the walk that
+        # runs one simulation after another. 2 and more hand the call's
+        # visits down the tree level by level, on that many threads: the
+        # same search whatever the number, and another one than at 1.
+        self.tree_threads = 1
+        # How many simulations of a network call may run into leaves that
+        # are waiting before the call goes out as it is, in percent of its
+        # leaves (`set_collisions` in `mcts.rs`). PUCT only.
+        self.collisions = 25
+        # The last move's search while the next may go on from it: what its
+        # tree depends on (`tree_stamp`), where its line starts, the moves
+        # from there to the position it searched, and the `ChessSearch`.
+        self.tree = None
+        # Tree nodes the search in hand started with. `report` leaves them
+        # out of the speed.
+        self.reused = 0
         # Commands that arrived mid-search and are not ours to act on now. They
         # must be replayed, not dropped: a GUI sends `stop`, `position` and `go`
         # back to back, and swallowing the last two desyncs it permanently.
@@ -246,6 +307,11 @@ class Engine:
         self.searches_done = 0
         self.cache: dict[int, Net] = {}
         self.pos = cc.Position()
+        # How `pos` came about: the position `position` set, where its line
+        # starts ("startpos" or a FEN) and the moves from there. The position
+        # is kept to tell whether `pos` is still that one: tools set `pos`
+        # themselves, and the line then says nothing about it.
+        self.line = (self.pos, "startpos", ())
         # Rolling estimate of simulations per second, for time controls. Starts
         # deliberately low: overestimating loses games on time, underestimating
         # only loses a little depth, and the average corrects upward within a
@@ -326,6 +392,38 @@ class Engine:
             self.evals = (stamp, cc.EvalCache(self.cache_size))
         return self.evals[1]
 
+    def tree_stamp(self, cache) -> tuple:
+        """What a kept tree depends on besides its moves: the net and the
+        numeric path its values came by, the constants its visits were
+        steered by, the width its `ChessSearch` hands leaves out at, and the
+        cache it reads and fills. A search goes on from a tree only where all
+        of it still holds.
+        """
+        return (self.search, self.generation, self.lc0_net, self.device, self.forward_kind(),
+                self.precision, self.width(), self.cpuct, self.fpu_reduction,
+                self.policy_temperature, cache, self.tree_threads, self.collisions)
+
+    def continued(self, sims: int, cache):
+        """The last move's search with its tree advanced to the current
+        position, and the simulations it kept there; `(None, 0)` where this
+        search starts from nothing.
+
+        The position has to be the one that search had plus the moves played
+        since: usually our move and the reply, but any number will do, none
+        included, as long as the last search looked at them. A line that
+        starts elsewhere, takes a move back or leaves the tree gets a new
+        search, as does anything `tree_stamp` covers having changed.
+        """
+        pos, start, moves = self.line
+        if self.tree is None or pos is not self.pos:
+            return None, 0
+        stamp, start_then, moves_then, search = self.tree
+        if (stamp != self.tree_stamp(cache) or start != start_then
+                or moves[:len(moves_then)] != moves_then):
+            return None, 0
+        kept = search.advance(list(moves[len(moves_then):]), sims)
+        return (None, 0) if kept is None else (search, kept)
+
     def forward(self):
         """The graphed network call for this net and call width, or None where
         the eager call is used: off CUDA and on request.
@@ -384,9 +482,13 @@ class Engine:
             out(f"option name Precision type combo default {self.precision} "
                 "var fp32 var fp16 var bf16")
             out(f"option name Overlap type check default {str(self.overlap).lower()}")
+            out(f"option name EarlyStop type spin default {self.early_stop} min 0 max 1000")
             out(f"option name Compile type check default {str(self.compile).lower()}")
             out(f"option name NNCacheSize type spin default {self.cache_size} "
                 "min 0 max 100000000")
+            out(f"option name KeepTree type check default {str(self.keep_tree).lower()}")
+            out(f"option name TreeThreads type spin default {self.tree_threads} min 1 max 16")
+            out(f"option name Collisions type spin default {self.collisions} min 1 max 100")
             out(f"option name MultiPV type spin default {self.multipv} min 1 max 256")
             out("option name UCI_ShowWDL type check default true")
             out("uciok")
@@ -401,6 +503,8 @@ class Engine:
             self.set_option(args)
         elif cmd == "ucinewgame":
             self.pos = cc.Position()
+            self.line = (self.pos, "startpos", ())
+            self.tree = None
         elif cmd == "position":
             self.set_position(args)
         elif cmd == "go":
@@ -413,6 +517,8 @@ class Engine:
         return True
 
     def set_option(self, args: list[str]) -> None:
+        # Most options change what a kept tree depends on. None outlives one.
+        self.tree = None
         if "name" not in args:
             return
         text = " ".join(args)
@@ -452,10 +558,19 @@ class Engine:
             self.precision = value.lower()
         elif name == "Overlap":
             self.overlap = value.lower() in ("true", "1", "on", "yes")
+        elif name == "EarlyStop":
+            self.early_stop = max(0, int(value))
+            self.time_use = 1.0
         elif name == "Compile":
             self.compile = value.lower() in ("true", "1", "on", "yes")
         elif name == "NNCacheSize":
             self.cache_size = max(0, int(value))
+        elif name == "KeepTree":
+            self.keep_tree = value.lower() in ("true", "1", "on", "yes")
+        elif name == "TreeThreads":
+            self.tree_threads = min(16, max(1, int(value)))
+        elif name == "Collisions":
+            self.collisions = min(100, max(1, int(value)))
         elif name == "MultiPV":
             self.multipv = max(1, int(value))
         # UCI_ShowWDL is accepted; WDL is always reported, since it is what the
@@ -466,16 +581,17 @@ class Engine:
             return
         if args[0] == "startpos":
             self.pos = cc.Position()
-            rest = args[1:]
+            start, rest = "startpos", args[1:]
         elif args[0] == "fen":
-            fen = " ".join(args[1:7])
-            self.pos = cc.Position.from_fen(fen)
+            start = " ".join(args[1:7])
+            self.pos = cc.Position.from_fen(start)
             rest = args[7:]
         else:
             return
-        if rest and rest[0] == "moves":
-            for mv in rest[1:]:
-                self.pos = self.pos.after(mv)
+        moves = rest[1:] if rest and rest[0] == "moves" else []
+        for mv in moves:
+            self.pos = self.pos.after(mv)
+        self.line = (self.pos, start, tuple(moves))
 
     # --- search -------------------------------------------------------------
 
@@ -529,10 +645,16 @@ class Engine:
             sims = MAX_TIMED_SIMS
         else:
             sims = budget_for(target, legal, self.root_actions)
-        best, detail, elapsed, done, nodes = self.run_search(sims, deadline)
+        best, detail, elapsed, done, nodes = self.run_search(sims, deadline, keep=True)
         self.report(detail, elapsed, done, nodes, best)
+        use = ""
+        if self.early_stop and seconds > 0:
+            share = min(1.0, elapsed / seconds)
+            self.time_use = max(TIME_USE_FLOOR,
+                                self.time_use + TIME_USE_RATE * (share - self.time_use))
+            use = f" use {self.time_use:.2f}"
         log("#", f"clock allowed {seconds:.3f} used {elapsed:.3f} sims {done}/{sims} "
-                 f"sps {self.sps:.0f} cut {self.last['cut']}")
+                 f"sps {self.sps:.0f} cut {self.last['cut']} kept {self.last['kept']}{use}")
         out(f"bestmove {best}")
         if self.last["quit"]:
             raise SystemExit(0)
@@ -556,7 +678,8 @@ class Engine:
         call after the last check of the clock. A game clock is a budget: the
         move gets an even share of what is left plus the increment, never more
         than `CLOCK_SHARE` of the clock, and a late move costs a little of the
-        rest rather than the game.
+        rest rather than the game. With early stop on, the even share is
+        divided by the share of it the moves so far have used.
         """
         opts = {}
         for i, a in enumerate(args):
@@ -572,7 +695,8 @@ class Engine:
                 return None
             inc = opts.get("winc" if self.pos.turn == "white" else "binc", 0)
             moves_left = max(10, opts.get("movestogo", 30))
-            seconds = min(ours / moves_left + inc, CLOCK_SHARE * ours) / 1000.0
+            share = (ours / moves_left + inc) / self.time_use
+            seconds = min(share, CLOCK_SHARE * ours) / 1000.0
         return max(0.0, seconds - MOVE_OVERHEAD)
 
     def pending_input(self) -> list[str]:
@@ -664,34 +788,50 @@ class Engine:
             np.ascontiguousarray(values.astype(np.float32)[:n]),
         )
 
-    def run_search(self, sims: int, deadline: float | None = None):
+    def run_search(self, sims: int, deadline: float | None = None, keep: bool = False):
         """Search the current position for `sims` simulations.
 
         With a `deadline` (on `self.now`'s clock) the search also stops when
         the next network call would run past it, or when the GUI says `stop`,
         and reports its progress every `INFO_EVERY` seconds. The root is always
         evaluated first: without it there is no move to return.
+
+        `keep` marks the search for a move of a game. With `KeepTree` it goes
+        on from the last such search's tree where it can (`continued`) and
+        leaves its own for the next. The simulations kept count as done, as a
+        node limit counts them in Lc0: 300 kept and `sims` of 800 is 500 more,
+        and `done` comes back as 800. Any other search starts from nothing
+        and leaves nothing.
         """
         started = self.now()
         self.searches_done += 1
         cache = self.eval_cache()
         hits = cache.stats()[1] if cache is not None else 0
-        search = cc.ChessSearch(
-            [self.pos],
-            sims=sims,
-            max_considered=self.root_actions,
-            seed=self.rng.getrandbits(63),
-            root_noise=self.root_noise,
-            leaves=self.width(),
-            per_move=self.per_move,
-            c_visit=self.c_visit,
-            c_scale=self.c_scale,
-            puct=self.search == "puct",
-            cpuct=self.cpuct,
-            fpu_reduction=self.fpu_reduction,
-            policy_temperature=self.policy_temperature,
-            cache=cache,
-        )
+        keep = keep and self.keep_tree and self.search == "puct"
+        search, kept = self.continued(sims, cache) if keep else (None, 0)
+        # The last tree is in hand, advanced, or of no use to this search:
+        # let go of it before a new one is built.
+        self.tree = None
+        self.reused = int(search.nodes()[0]) if search is not None else 0
+        if search is None:
+            search = cc.ChessSearch(
+                [self.pos],
+                sims=sims,
+                max_considered=self.root_actions,
+                seed=self.rng.getrandbits(63),
+                root_noise=self.root_noise,
+                leaves=self.width(),
+                per_move=self.per_move,
+                c_visit=self.c_visit,
+                c_scale=self.c_scale,
+                puct=self.search == "puct",
+                cpuct=self.cpuct,
+                fpu_reduction=self.fpu_reduction,
+                policy_temperature=self.policy_temperature,
+                cache=cache,
+                tree_threads=self.tree_threads,
+                collisions=self.collisions,
+            )
         fwd = self.forward()
         # With `overlap`, `flying` is the call on the card while the tree is
         # walked for the next one. The core allows that under PUCT with
@@ -716,6 +856,14 @@ class Engine:
                 if stop:
                     cut = "stop"
                     break
+                if (self.early_stop and self.search == "puct" and batches
+                        and batches % EARLY_STOP_EVERY == 0 and t > started):
+                    # The speed is that of the simulations run, not kept.
+                    run = int(search.simulations()[0]) - kept
+                    to_come = (deadline - t) * run / (t - started) * 100.0 / self.early_stop
+                    if settled([v for _, v in search.root_visits()[0]], to_come):
+                        cut = "settled"
+                        break
                 if t - last_info >= INFO_EVERY:
                     last_info = t
                     if detail := search.root_detail():
@@ -768,14 +916,18 @@ class Engine:
             worst = max(worst, self.now() - t0)
         elapsed = max(1e-6, self.now() - started)
         done = int(search.simulations()[0])
-        # A handful of simulations is mostly the root call, not a speed.
-        if done >= 8:
-            self.sps = 0.5 * self.sps + 0.5 * (done / elapsed)
+        # A handful of simulations is mostly the root call, not a speed. The
+        # ones kept from the last search took none of this one's time.
+        if done - kept >= 8:
+            self.sps = 0.5 * self.sps + 0.5 * ((done - kept) / elapsed)
         # Remember a slow call for a while, then let it fade.
         self.slow_batch = max(worst, 0.8 * self.slow_batch)
         self.last = dict(budget=sims, done=done, batches=batches, elapsed=elapsed,
                          worst=worst, cut=cut, quit=quitting, rows=rows, net=in_net,
-                         cached=cache.stats()[1] - hits if cache is not None else 0)
+                         cached=cache.stats()[1] - hits if cache is not None else 0,
+                         kept=kept)
+        if keep and self.line[0] is self.pos:
+            self.tree = (self.tree_stamp(cache), *self.line[1:], search)
         return (
             search.moves()[0],
             search.root_detail(),
@@ -789,9 +941,10 @@ class Engine:
 
         `nodes` is the cumulative total, which is what UCI means by the word and
         what a GUI counts against its own limits. Per-move counts belong in the
-        `info string` lines instead.
+        `info string` lines instead. Nodes of a kept tree are in the total and
+        not in the speed, as Lc0 reports them.
         """
-        ms, nps = int(elapsed * 1000), int(nodes / max(elapsed, 1e-6))
+        ms, nps = int(elapsed * 1000), int((nodes - self.reused) / max(elapsed, 1e-6))
         # The move being played goes first. `detail` is ranked over every root
         # move, but the search plays the best of the moves that survived the
         # halving, and a move dropped early can keep a higher score than the
@@ -840,14 +993,14 @@ class Engine:
 
         sims = self.budget(args)
         if sims > 0:
-            best, detail, elapsed, done, nodes = self.run_search(sims)
+            best, detail, elapsed, done, nodes = self.run_search(sims, keep=True)
             self.report(detail, elapsed, done, nodes, best)
             out(f"bestmove {best}")
             return
 
         seconds = self.seconds_available(args)
         if seconds is None:
-            best, detail, elapsed, done, nodes = self.run_search(self.sims)
+            best, detail, elapsed, done, nodes = self.run_search(self.sims, keep=True)
             self.report(detail, elapsed, done, nodes, best)
             out(f"bestmove {best}")
         else:

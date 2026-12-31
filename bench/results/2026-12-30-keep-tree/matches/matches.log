@@ -1,0 +1,7 @@
+2026-12-30 01:53:49 pair_keep: Elo: 24.36 +/- 23.25, nElo: 50.69 +/- 48.15 | Games: 200, Wins: 33, Losses: 19, Draws: 148, Points: 107.0 (53.50 %) | on time: 0
+2026-12-30 01:53:49 DONE pair keep
+2026-12-30 02:47:29 pair_keep-es: Elo: -1.74 +/- 21.29, nElo: -3.93 +/- 48.15 | Games: 200, Wins: 23, Losses: 24, Draws: 153, Points: 99.5 (49.75 %) | on time: 0
+2026-12-30 02:47:29 DONE pair keep-es
+2026-12-30 03:33:37 gate_keep-es: Elo: -149.26 +/- 26.91, nElo: -302.10 +/- 48.15 | Games: 200, Wins: 0, Losses: 81, Draws: 119, Points: 59.5 (29.75 %) | on time: 0
+2026-12-30 03:33:37 DONE gate keep-es
+2026-12-30 03:33:37 CHAIN_DONE

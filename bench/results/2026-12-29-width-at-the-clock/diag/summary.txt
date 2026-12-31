@@ -1,0 +1,11 @@
+p128: 1358 moves; Games: 20, Wins: 0, Losses: 10, Draws: 10, Points: 5.0 (25.00 %)
+ov256: 1084 moves; Games: 20, Wins: 0, Losses: 9, Draws: 11, Points: 5.5 (27.50 %)
+ov128: 1468 moves; Games: 20, Wins: 0, Losses: 9, Draws: 11, Points: 5.5 (27.50 %)
+p256: 1106 moves; Games: 20, Wins: 0, Losses: 10, Draws: 10, Points: 5.0 (25.00 %)
+DIAG_DONE
+p128: moves 1358, allowed 0.103 s, used 0.099 s, nodes a move mean 39320 median 37274, under 10k: 3%, nodes/s of time used 396358, cuts {'clock': 1307, 'None': 51}
+ov128: moves 1468, allowed 0.099 s, used 0.095 s, nodes a move mean 44319 median 40519, under 10k: 3%, nodes/s of time used 464772, cuts {'clock': 1423, 'None': 45}
+p256: moves 1106, allowed 0.111 s, used 0.105 s, nodes a move mean 43560 median 40288, under 10k: 4%, nodes/s of time used 413665, cuts {'clock': 1058, 'None': 48}
+ov256: moves 1084, allowed 0.111 s, used 0.106 s, nodes a move mean 52759 median 45576, under 10k: 3%, nodes/s of time used 496674, cuts {'clock': 1041, 'None': 43}
+
+[exited with code 0]

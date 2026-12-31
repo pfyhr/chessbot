@@ -48,6 +48,17 @@ fn hot_sentinel() -> String {
     )
 }
 
+/// How long the tree threads of a `ChessSearch` stay awake, looking for
+/// work, after a batch (`az_core::mcts::set_tree_awake`): 3 ms unless set,
+/// and for every search in the process. It should be longer than a network
+/// call takes, or the threads are asleep when the next batch is asked for
+/// and no help with it; while they look each keeps a processor busy. The
+/// speed changes with it and nothing else.
+#[pyfunction]
+fn set_tree_awake_ms(ms: f64) {
+    az_core::mcts::set_tree_awake(std::time::Duration::from_secs_f64(ms.max(0.0) / 1e3));
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<chess::PyPosition>()?;
@@ -58,6 +69,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(chess::legal_mask_batch, m)?)?;
     m.add_function(wrap_pyfunction!(chess::relative_move_index, m)?)?;
     m.add_function(wrap_pyfunction!(chess::replay_packed, m)?)?;
+    m.add_function(wrap_pyfunction!(set_tree_awake_ms, m)?)?;
     m.add_function(wrap_pyfunction!(hot_profile, m)?)?;
     m.add_function(wrap_pyfunction!(hot_profile_clear, m)?)?;
     m.add_function(wrap_pyfunction!(hot_sentinel, m)?)?;

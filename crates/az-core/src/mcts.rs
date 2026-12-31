@@ -79,6 +79,32 @@
 //! One thing it gives up: a move the network gives next to no prior is not
 //! looked at for a long time, a forced win included. The Gumbel search looks
 //! at every root move it was allowed to consider.
+//!
+//! # Keeping the tree between moves
+//!
+//! In a game the next position to search is the last one plus the move
+//! played and the reply, and the last search spent a good part of its budget
+//! below exactly those two moves. A new search finds those evaluations in the
+//! [`EvalCache`], but it still creates and walks every node again, and where
+//! the network is fast that walk is what the time goes to. Under PUCT
+//! [`Search::advance`] makes the node the moves lead to the root instead and
+//! drops the rest, as Lc0 does. Nothing has to be recomputed: PUCT steers the
+//! root by the rule it steers every node by, so one leaf at a time the
+//! subtree is the tree a search of that position would have built with as
+//! many simulations, and the search goes on from it as that search would
+//! have. The simulations kept count against the next budget.
+//!
+//! # Tree threads
+//!
+//! Where the network answers in a fraction of a millisecond, the one thread
+//! that walks the tree is what a search waits for. Under PUCT, batched,
+//! [`Search::set_tree_threads`] lets several threads gather a batch and take
+//! in its results. They do it by another walk, which hands the batch's
+//! visits down the tree level by level instead of running one simulation
+//! after another; the notes at the top of `mcts/levels.rs` say how, and what
+//! it changes. Its result does not depend on the number of threads or on
+//! which of them runs first. With one thread, the default, nothing in this
+//! file runs differently than before there was a choice.
 
 use std::collections::{HashMap, VecDeque};
 use std::hash::{BuildHasherDefault, Hasher};
@@ -86,6 +112,9 @@ use std::sync::{Arc, Mutex};
 
 use crate::game::{Game, Outcome};
 use crate::{prof_count, prof_time};
+
+mod levels;
+pub use levels::set_tree_awake;
 
 /// Not created yet.
 const NO_CHILD: u32 = u32::MAX;
@@ -283,6 +312,21 @@ impl EvalCache {
         self.map.insert(key, (value, logits.collect()));
         self.order.push_back(key);
     }
+
+    /// [`EvalCache::insert`] with the logits already in a row of their own.
+    fn insert_row(&mut self, key: u64, value: f32, logits: Box<[f32]>) {
+        if self.capacity == 0 || self.map.contains_key(&key) {
+            return;
+        }
+        while self.map.len() >= self.capacity {
+            match self.order.pop_front() {
+                Some(old) => self.map.remove(&old),
+                None => break,
+            };
+        }
+        self.map.insert(key, (value, logits));
+        self.order.push_back(key);
+    }
 }
 
 struct Edge<G: Game> {
@@ -370,14 +414,22 @@ pub struct Search<G: Game> {
     /// Batched driving only: simulations that reached a leaf and are waiting
     /// for the network.
     flights: Vec<Flight>,
-    /// Batched driving under PUCT only: paths of simulations that ran into a
-    /// leaf already waiting. They stay counted in flight until the batch
-    /// comes back, so the simulations after them go elsewhere.
-    phantoms: Vec<Vec<(u32, usize)>>,
-    /// Batched driving under PUCT only: batches handed out before the newest
-    /// one whose results have not come back, oldest first, each with its
-    /// flights and its phantoms. See [`Search::prepare_batch`].
-    waiting: VecDeque<(Vec<Flight>, Vec<Vec<(u32, usize)>>)>,
+    /// Batched driving under PUCT only, while a batch is gathered: paths of
+    /// simulations that ran into a leaf already waiting. They stay counted
+    /// in flight until the batch is gathered, so the simulations after them
+    /// go elsewhere, and no longer: see [`Search::close_batch`].
+    phantoms: Vec<Phantom>,
+    /// Batched driving under PUCT only: the leaves of batches handed out
+    /// before the newest one whose results have not come back, oldest
+    /// first. See [`Search::prepare_batch`].
+    waiting: VecDeque<Vec<Flight>>,
+    /// Batched driving under PUCT only: how many simulations of a batch may
+    /// run into waiting leaves before it goes out as it is, as a percentage
+    /// of the batch's size. See [`Search::set_collisions`].
+    collisions: u32,
+    /// In tests: how many did, in the batch gathered last.
+    #[cfg(test)]
+    collided: u32,
     /// Scratch for `expand_node` under PUCT: a prior and the raw logit, one
     /// per legal move.
     keys: Vec<(f32, f32)>,
@@ -392,6 +444,9 @@ pub struct Search<G: Game> {
     left: Vec<u32>,
     /// Whether `left` describes the current phase.
     left_ready: bool,
+    /// Under PUCT, batched: gather a batch level by level instead of one
+    /// simulation after another, on this many threads. See [`levels`].
+    levels: Option<levels::Levels>,
 }
 
 /// How a simulation's walk down the tree ended.
@@ -412,6 +467,13 @@ enum Logits<'a> {
     /// Only the legal moves', in the order `policy_indices_of` lists them,
     /// which is the node's own move order.
     Legal(&'a [f32]),
+}
+
+/// Visits that ran into a leaf already waiting: the path they took, and how
+/// many of them. One simulation after another finds them one at a time.
+struct Phantom {
+    path: Vec<(u32, usize)>,
+    visits: u32,
 }
 
 /// A simulation waiting for its leaf to be evaluated.
@@ -454,12 +516,16 @@ impl<G: Game> Search<G> {
             flights: Vec::new(),
             phantoms: Vec::new(),
             waiting: VecDeque::new(),
+            collisions: 25,
+            #[cfg(test)]
+            collided: 0,
             keys: Vec::new(),
             spare_paths: Vec::new(),
             cache: None,
             cached: Vec::new(),
             left: Vec::new(),
             left_ready: false,
+            levels: None,
         };
         s.seed_gumbel(rng);
         s
@@ -720,7 +786,7 @@ impl<G: Game> Search<G> {
                 return 0;
             }
             if !self.flights.is_empty() {
-                let batch = (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms));
+                let batch = std::mem::take(&mut self.flights);
                 self.waiting.push_back(batch);
             }
             return self.prepare_batch_puct(max);
@@ -820,13 +886,16 @@ impl<G: Game> Search<G> {
     /// flight, until `max` of them wait on the network.
     ///
     /// A simulation that arrives at a leaf already waiting has found nothing
-    /// to evaluate. Its path is kept in flight for this batch all the same,
-    /// which is what sends the next one somewhere else, and taken back when
-    /// the results arrive. A batch made mostly of those would be a search of
-    /// where the network is slow rather than of the position, so after a
-    /// quarter of `max` the batch goes out as it is.
+    /// to evaluate. Its path is kept in flight while the batch is gathered
+    /// all the same, which is what sends the next one somewhere else. A
+    /// batch made mostly of those would be a search of where the network is
+    /// slow rather than of the position, so after a quarter of `max`
+    /// ([`Search::set_collisions`]) the batch goes out as it is.
     fn prepare_batch_puct(&mut self, max: usize) -> usize {
-        let allowed = max.div_ceil(4);
+        if self.levels.is_some() {
+            return self.prepare_batch_levels(max);
+        }
+        let allowed = self.allowed(max);
         // Leaves found in the cache cost no call, so a walk through cached
         // ground could go on for a long time before `max` leaves need one.
         // After this many of them the call returns with the leaves it has,
@@ -868,30 +937,75 @@ impl<G: Game> Search<G> {
                         self.nodes[n as usize].edges[e].inflight += 1;
                     }
                     let path = self.keep_path();
-                    self.phantoms.push(path);
+                    self.phantoms.push(Phantom { path, visits: 1 });
                 }
             }
         }
-        if self.flights.is_empty() {
-            if self.waiting.is_empty() {
-                // Out of budget, or the root is settled -- or resting, and
-                // then the search is not over. A collision needs a leaf in
-                // flight, so there is nothing to take back.
-                debug_assert!(self.phantoms.is_empty());
-                self.finished = !rested;
-            } else {
-                // Every simulation ran into a leaf of a batch still out, or
-                // the budget is spent. No batch goes out to carry these
-                // paths, so they are taken back now.
-                for path in std::mem::take(&mut self.phantoms) {
-                    for &(n, e) in &path {
-                        self.nodes[n as usize].edges[e].inflight -= 1;
-                    }
-                    self.spare_paths.push(path);
-                }
-            }
+        self.close_batch(rested)
+    }
+
+    /// The end of a PUCT batch's gathering, however it was gathered: stop
+    /// counting the simulations that found nothing to evaluate, and with no
+    /// leaf to send say whether the search is over. Returns the leaves
+    /// waiting.
+    ///
+    /// The simulations that ran into waiting leaves were counted in flight
+    /// to send the rest of the batch elsewhere. That is all they are for.
+    /// Kept until the batch came back, as they were at first, they changed
+    /// nothing as long as a batch was answered before the next was asked
+    /// for; but a batch gathered while this one is out would have been
+    /// steered away from where they went by visits that never bring a value
+    /// back. Measured at 25,600 nodes with 256 leaves a call and one batch
+    /// out, that put the root's visit shares 0.14 from the narrow search's
+    /// in total variation, against 0.08 with them taken back here
+    /// (`bench/results/2026-12-30-tree-threads`). The leaves themselves
+    /// stay counted until their results arrive.
+    fn close_batch(&mut self, rested: bool) -> usize {
+        #[cfg(test)]
+        {
+            self.collided = self.phantoms.iter().map(|p| p.visits).sum();
+        }
+        let phantoms = std::mem::take(&mut self.phantoms);
+        self.take_back(phantoms);
+        if self.flights.is_empty() && self.waiting.is_empty() {
+            // Out of budget, or the root is settled -- or resting, and then
+            // the search is not over.
+            self.finished = !rested;
         }
         self.flights.len()
+    }
+
+    /// How many simulations of a batch of `max` may run into waiting leaves
+    /// before it goes out as it is.
+    fn allowed(&self, max: usize) -> usize {
+        (max * self.collisions as usize).div_ceil(100).max(1)
+    }
+
+    /// How many simulations of a batch may run into leaves that are waiting
+    /// before the batch goes out as it is, as a percentage of the size
+    /// asked for: 25 unless set, between 1 and 100. Under PUCT, batched;
+    /// the halving search has no collisions.
+    ///
+    /// Each such simulation is counted in flight while the batch is
+    /// gathered, so the more of them a batch may have, the fuller it gets
+    /// and the further from the best lines its last leaves are chosen.
+    pub fn set_collisions(&mut self, percent: u32) {
+        self.collisions = percent.clamp(1, 100);
+    }
+
+    /// See [`Search::set_collisions`].
+    pub fn collisions(&self) -> u32 {
+        self.collisions
+    }
+
+    /// Stop counting `phantoms` as visits in flight.
+    fn take_back(&mut self, phantoms: Vec<Phantom>) {
+        for Phantom { path, visits } in phantoms {
+            for &(n, e) in &path {
+                self.nodes[n as usize].edges[e].inflight -= visits;
+            }
+            self.spare_paths.push(path);
+        }
     }
 
     /// Share out the current phase's visits, exactly as `next_root_edge`
@@ -939,10 +1053,13 @@ impl<G: Game> Search<G> {
         self.apply_batch_rows(values, |k| Logits::Legal(&legal[k * width..(k + 1) * width]));
     }
 
-    fn apply_batch_rows<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a>) {
-        let (flights, phantoms) = match self.waiting.pop_front() {
+    fn apply_batch_rows<'a>(&mut self, values: &[f32], row: impl Fn(usize) -> Logits<'a> + Sync) {
+        if self.levels.is_some() && self.cfg.puct.is_some() {
+            return self.apply_batch_levels(values, row);
+        }
+        let flights = match self.waiting.pop_front() {
             Some(batch) => batch,
-            None => (std::mem::take(&mut self.flights), std::mem::take(&mut self.phantoms)),
+            None => std::mem::take(&mut self.flights),
         };
         debug_assert_eq!(values.len(), flights.len());
         for (k, flight) in flights.into_iter().enumerate() {
@@ -960,12 +1077,6 @@ impl<G: Game> Search<G> {
             let mut path = flight.path;
             std::mem::swap(&mut self.path, &mut path);
             self.backup(flight.node, values[k]);
-            self.spare_paths.push(path);
-        }
-        for path in phantoms {
-            for &(n, e) in &path {
-                self.nodes[n as usize].edges[e].inflight -= 1;
-            }
             self.spare_paths.push(path);
         }
     }
@@ -1030,9 +1141,29 @@ impl<G: Game> Search<G> {
         if moves.is_empty() {
             self.nodes[idx as usize].pos.expand(&mut moves);
         }
-        let node = &self.nodes[idx as usize];
+        // The buffer is kept from node to node.
+        let mut keys = std::mem::take(&mut self.keys);
+        let edges = Self::make_edges(self.cfg.puct, &self.nodes[idx as usize].pos, &moves, logits, &mut keys);
+        if let (Some(_), Some(key), Some(cache)) = (self.cfg.puct, keep, &self.cache) {
+            cache.lock().unwrap().insert(key, value, keys.iter().map(|k| k.1));
+        }
+        self.keys = keys;
+        self.nodes[idx as usize].edges = edges;
+        self.order_edges(idx);
+    }
+
+    /// The edges of a position with these legal moves, from the network's
+    /// logits for it. Under PUCT `keys` is left holding a prior and the raw
+    /// logit for every move, in the moves' order.
+    fn make_edges(
+        puct: Option<Puct>,
+        pos: &G,
+        moves: &[G::Move],
+        logits: Logits<'_>,
+        keys: &mut Vec<(f32, f32)>,
+    ) -> Vec<Edge<G>> {
         let logit_of = |i: usize, mv: G::Move| match logits {
-            Logits::Full(row) => row[node.pos.policy_index(mv)],
+            Logits::Full(row) => row[pos.policy_index(mv)],
             Logits::Legal(row) => row[i],
         };
         let edge = |mv: G::Move, logit: f32, prior: f32| Edge {
@@ -1045,24 +1176,19 @@ impl<G: Game> Search<G> {
             value_sum: 0.0,
             proven: None,
         };
-        let edges: Vec<Edge<G>> = match self.cfg.puct {
+        match puct {
             None => moves
                 .iter()
                 .enumerate()
                 .map(|(i, &mv)| edge(mv, logit_of(i, mv), 0.0))
                 .collect(),
             Some(p) => {
-                // `softmax(logits / temperature)` over the legal moves. The
-                // buffer is kept from node to node.
-                let mut keys = std::mem::take(&mut self.keys);
+                // `softmax(logits / temperature)` over the legal moves.
                 keys.clear();
                 keys.extend(moves.iter().enumerate().map(|(i, &mv)| {
                     let raw = logit_of(i, mv);
                     (raw / p.policy_temperature, raw)
                 }));
-                if let (Some(key), Some(cache)) = (keep, &self.cache) {
-                    cache.lock().unwrap().insert(key, value, keys.iter().map(|k| k.1));
-                }
                 let max = keys.iter().map(|k| k.0).fold(f32::NEG_INFINITY, f32::max);
                 if max.is_finite() {
                     let mut sum = 0.0f32;
@@ -1079,17 +1205,13 @@ impl<G: Game> Search<G> {
                     let even = 1.0 / keys.len() as f32;
                     keys.iter_mut().for_each(|k| k.0 = even);
                 }
-                let edges = moves
+                moves
                     .iter()
-                    .zip(&keys)
+                    .zip(keys.iter())
                     .map(|(&mv, &(prior, raw))| edge(mv, raw, prior))
-                    .collect();
-                self.keys = keys;
-                edges
+                    .collect()
             }
-        };
-        self.nodes[idx as usize].edges = edges;
-        self.order_edges(idx);
+        }
     }
 
     /// Under PUCT, keep the front of a node's edges in order of falling
@@ -1102,18 +1224,7 @@ impl<G: Game> Search<G> {
             return;
         }
         let n = &mut self.nodes[node as usize];
-        let want = (n.taken as usize + 1).min(n.edges.len());
-        while (n.ordered as usize) < want {
-            let from = n.ordered as usize;
-            let mut best = from;
-            for i in from + 1..n.edges.len() {
-                if n.edges[i].prior > n.edges[best].prior {
-                    best = i;
-                }
-            }
-            n.edges.swap(from, best);
-            n.ordered += 1;
-        }
+        order_front(&mut n.edges, n.taken, &mut n.ordered);
     }
 
     fn create_child(&mut self, node: u32, edge: usize) -> u32 {
@@ -1564,6 +1675,107 @@ impl<G: Game> Search<G> {
         softmax(&logits)
     }
 
+    // --- keeping the tree between moves --------------------------------------
+
+    /// The position being searched.
+    pub fn root(&self) -> &G {
+        &self.nodes[0].pos
+    }
+
+    /// Make the position `moves` lead to from the root the new root, keep
+    /// the tree below it with everything the search learned there, drop the
+    /// rest, and search on to a budget of `sims`. PUCT only. With no moves
+    /// the whole tree is kept and only the budget changes.
+    ///
+    /// A node below the root and the root keep the same books -- one visit
+    /// for the node's own evaluation and one for each simulation through it
+    /// -- and PUCT selects at both by the same rule, so the node becomes the
+    /// root as it is. One leaf at a time, the search from here is the one a
+    /// new search of that position would be after as many simulations as
+    /// the node has behind it; `advancing_is_the_search_of_the_new_root`
+    /// holds it to that, bit for bit.
+    ///
+    /// The budget counts the simulations kept, as a node limit does in Lc0:
+    /// [`Search::simulations`] starts at the visits of the new root's moves
+    /// and the search ends when it reaches `sims`. A tree that already has
+    /// that many gives its answer without another simulation.
+    ///
+    /// Returns false, with the search as it was, when there is nothing to
+    /// keep or the tree is not at rest: under the halving search, when a
+    /// move is not legal or was never tried, when the position reached has
+    /// not been evaluated or ends the game, and while any simulation is
+    /// waiting for the network.
+    pub fn advance(&mut self, moves: &[G::Move], sims: u32) -> bool {
+        if self.cfg.puct.is_none()
+            || !self.flights.is_empty()
+            || !self.phantoms.is_empty()
+            || !self.waiting.is_empty()
+            // One leaf at a time keeps no list of what is out: between
+            // `prepare` and `apply` the leaf is `pending`, not yet expanded.
+            || !self.nodes[self.pending as usize].expanded
+        {
+            return false;
+        }
+        let mut target = 0u32;
+        for &mv in moves {
+            match self.nodes[target as usize].edges.iter().find(|e| e.mv == mv) {
+                Some(e) if e.child != NO_CHILD => target = e.child,
+                _ => return false,
+            }
+        }
+        let root = &self.nodes[target as usize];
+        if !root.expanded || root.terminal.is_some() {
+            return false;
+        }
+
+        // The index each kept node moves to; `NO_CHILD` for the rest. A
+        // child is created after its parent, so one pass in arena order
+        // comes to every kept node after its parent has marked it, and
+        // numbering them in that order puts the new root first.
+        let mut index = vec![NO_CHILD; self.nodes.len()];
+        index[target as usize] = 0;
+        let mut kept = 0u32;
+        for i in target as usize..self.nodes.len() {
+            if index[i] == NO_CHILD {
+                continue;
+            }
+            index[i] = kept;
+            kept += 1;
+            for e in &self.nodes[i].edges {
+                if e.inflight != 0 {
+                    return false;
+                }
+                if e.child != NO_CHILD {
+                    index[e.child as usize] = 0; // marked; numbered when the pass gets there
+                }
+            }
+        }
+
+        // Close the gaps in place: a node is about a kilobyte, and the room
+        // the dropped ones leave is where the search to come grows.
+        let mut at = 0;
+        self.nodes.retain_mut(|node| {
+            let keep = index[at] != NO_CHILD;
+            at += 1;
+            if keep {
+                for e in node.edges.iter_mut().filter(|e| e.child != NO_CHILD) {
+                    e.child = index[e.child as usize];
+                }
+            }
+            keep
+        });
+
+        self.cfg.sims = sims;
+        // What `sims_done` is at any root: every simulation ends in one
+        // visit to one of its moves.
+        self.sims_done = self.nodes[0].edges.iter().map(|e| e.visits).sum();
+        self.finished = false;
+        self.pending = 0;
+        self.path.clear();
+        self.start_root_phases();
+        true
+    }
+
     // --- results -------------------------------------------------------------
 
     /// The chosen move and the improved-policy training target.
@@ -1609,6 +1821,8 @@ impl<G: Game> Search<G> {
         self.v_mix(0, &priors)
     }
 
+    /// Simulations behind the root's statistics: the ones this search ran
+    /// and, after [`Search::advance`], the ones it kept.
     pub fn simulations(&self) -> u32 {
         self.sims_done
     }
@@ -1643,6 +1857,24 @@ impl<G: Game> Search<G> {
                 (e.mv, improved[i], priors[i], e.visits, e.q(), e.proven)
             })
             .collect()
+    }
+}
+
+/// [`Search::order_edges`] on the edges themselves: bring the likeliest of
+/// the rest forward until `ordered` of them are in order, one more than
+/// `taken`.
+fn order_front<G: Game>(edges: &mut [Edge<G>], taken: u32, ordered: &mut u32) {
+    let want = (taken as usize + 1).min(edges.len());
+    while (*ordered as usize) < want {
+        let from = *ordered as usize;
+        let mut best = from;
+        for i in from + 1..edges.len() {
+            if edges[i].prior > edges[best].prior {
+                best = i;
+            }
+        }
+        edges.swap(from, best);
+        *ordered += 1;
     }
 }
 
@@ -2711,6 +2943,18 @@ mod tests {
     ) -> (Search<G>, Vec<usize>) {
         let mut rng = Rng::new(0);
         let mut s = Search::new(root, cfg, &mut rng);
+        let sizes = finish_overlapped(&mut s, max, depth, eval);
+        (s, sizes)
+    }
+
+    /// Run a search that is under way to its end as `run_overlapped` drives
+    /// one. Returns the size of every batch.
+    fn finish_overlapped<G: Game>(
+        s: &mut Search<G>,
+        max: usize,
+        depth: usize,
+        eval: impl Fn(&G) -> (Vec<f32>, f32),
+    ) -> Vec<usize> {
         let mut out: VecDeque<(Vec<f32>, Vec<f32>)> = VecDeque::new();
         let mut sizes = Vec::new();
         loop {
@@ -2736,7 +2980,7 @@ mod tests {
             s.apply_batch(&logits, &values);
         }
         assert!(s.is_complete());
-        (s, sizes)
+        sizes
     }
 
     /// Asking for a batch while others are out must keep every count right:
@@ -2875,4 +3119,430 @@ mod tests {
         let top = s.nodes[0].edges.iter().map(|e| e.visits).max().unwrap();
         assert!(top > 800, "the most visited move has {top} of 1600");
     }
+
+    // --- keeping the tree between moves --------------------------------------
+
+    /// The books a PUCT tree keeps while nothing waits for the network, held
+    /// at every node: a visit for the node's own evaluation and one for each
+    /// simulation through it, an edge as often visited as the node it leads
+    /// to, proofs that agree across an edge, every node hanging from exactly
+    /// one earlier node, and the root's count of simulations.
+    fn assert_books<G: Game>(s: &Search<G>) {
+        assert!(s.flights.is_empty() && s.phantoms.is_empty() && s.waiting.is_empty());
+        let mut parents = vec![0u32; s.nodes.len()];
+        for (i, n) in s.nodes.iter().enumerate() {
+            assert!(n.expanded, "node {i} was never evaluated");
+            let through: u32 = n.edges.iter().map(|e| e.visits).sum();
+            if n.terminal.is_some() {
+                assert!(n.edges.is_empty() && n.visits >= 1, "node {i}");
+                assert_eq!(n.proven, n.terminal, "node {i}");
+            } else {
+                // A settled node is not searched again: a simulation that
+                // comes to it is one more visit and none to its moves.
+                assert!(n.visits > through, "node {i}: {} visits, {through} through", n.visits);
+                assert!(n.proven.is_some() || n.visits == 1 + through, "node {i}");
+                assert_eq!(n.proven, s.solve(i as u32), "node {i}");
+            }
+            let front = (n.taken as usize + 1).min(n.edges.len());
+            assert!(n.ordered as usize >= front, "node {i}");
+            for (k, e) in n.edges.iter().enumerate() {
+                assert_eq!(e.inflight, 0, "node {i} edge {k} is marked as waiting");
+                if e.child == NO_CHILD {
+                    assert!(e.visits == 0 && e.proven.is_none(), "node {i} edge {k}");
+                    continue;
+                }
+                assert!(k < n.taken as usize, "node {i} edge {k} was taken past `taken`");
+                let c = e.child as usize;
+                assert!(i < c && c < s.nodes.len(), "node {i} edge {k} leads to {c}");
+                parents[c] += 1;
+                assert_eq!(e.visits, s.nodes[c].visits, "node {i} edge {k}");
+                assert_eq!(e.proven, s.nodes[c].proven.map(Outcome::flip), "node {i} edge {k}");
+            }
+        }
+        assert_eq!(parents[0], 0);
+        assert!(parents[1..].iter().all(|&p| p == 1), "a node hangs from no node or from two");
+        let visits: u32 = s.nodes[0].edges.iter().map(|e| e.visits).sum();
+        assert_eq!(s.simulations(), visits);
+    }
+
+    /// The tree under `node` written out, every statistic to the bit, in the
+    /// order a walk down the edges meets it, and how many nodes it has. Two
+    /// trees that read the same are the same tree, wherever their nodes sit
+    /// in the arena.
+    fn subtree<G: Game>(s: &Search<G>, node: u32) -> (usize, String) {
+        use std::fmt::Write;
+        let (mut count, mut text, mut stack) = (0, String::new(), vec![(node, 0usize)]);
+        while let Some((idx, depth)) = stack.pop() {
+            let n = &s.nodes[idx as usize];
+            count += 1;
+            writeln!(
+                text,
+                "{depth} n{} v{:08x} {:?} {:?} x{} t{} o{} m{}",
+                n.visits, n.value.to_bits(), n.terminal, n.proven, n.expanded, n.taken, n.ordered, n.moves.len()
+            )
+            .unwrap();
+            for e in &n.edges {
+                writeln!(
+                    text,
+                    " {:?} l{:08x} p{:08x} n{} w{:08x} {:?} {}",
+                    e.mv, e.logit.to_bits(), e.prior.to_bits(), e.visits, e.value_sum.to_bits(), e.proven,
+                    e.child != NO_CHILD
+                )
+                .unwrap();
+            }
+            stack.extend(n.edges.iter().rev().filter(|e| e.child != NO_CHILD).map(|e| (e.child, depth + 1)));
+        }
+        (count, text)
+    }
+
+    /// The most visited move at `node` and the node it leads to.
+    fn most_visited<G: Game>(s: &Search<G>, node: u32) -> (G::Move, u32) {
+        let e = s.nodes[node as usize].edges.iter().max_by_key(|e| e.visits).unwrap();
+        (e.mv, e.child)
+    }
+
+    /// Run a search that is under way to its end, one leaf at a time.
+    fn finish<G: Game>(s: &mut Search<G>, eval: impl Fn(&G) -> (Vec<f32>, f32)) {
+        while s.prepare() == Status::NeedsEval {
+            let (logits, value) = eval(s.pending());
+            s.apply(&logits, value);
+        }
+    }
+
+    /// The same in batches of up to `max`, with or without a cache.
+    fn finish_batched<G: Game>(s: &mut Search<G>, max: usize, eval: impl Fn(&G) -> (Vec<f32>, f32)) {
+        while !s.is_complete() {
+            if s.prepare_batch(max, 1) == 0 {
+                continue; // done, or a rest in cached ground
+            }
+            let (mut logits, mut values) = (Vec::new(), Vec::new());
+            for pos in s.batch_positions() {
+                let (l, v) = eval(pos);
+                logits.extend(l);
+                values.push(v);
+            }
+            s.apply_batch(&logits, &values);
+        }
+    }
+
+    /// Search `root` for `sims`, play the most visited move and the most
+    /// visited reply, and hold the tree kept under them to everything it
+    /// must be: the subtree as it was and nothing else, and from there the
+    /// search a new one of that position is, to the last bit, both where it
+    /// stands and after `more` simulations. One leaf at a time, since that
+    /// is where a search does not depend on what else was waiting.
+    fn assert_advancing_is_the_search_of_the_new_root<G: Game>(root: G, sims: u32, more: u32, batched: bool)
+    where
+        G::Move: PartialEq + std::fmt::Debug,
+    {
+        let search = |pos: G, sims: u32| {
+            if batched {
+                run_batched(pos, puct(sims), 0, 1, hashed_eval).0
+            } else {
+                run(pos, puct(sims), 0, hashed_eval)
+            }
+        };
+        let go_on = |s: &mut Search<G>| {
+            if batched {
+                finish_batched(s, 1, hashed_eval)
+            } else {
+                finish(s, hashed_eval)
+            }
+        };
+        for more in [0, more] {
+            let mut s = search(root.clone(), sims);
+            assert_books(&s);
+            let (ours, child) = most_visited(&s, 0);
+            let (theirs, target) = most_visited(&s, child);
+            let node = &s.nodes[target as usize];
+            assert!(node.proven.is_none(), "pick a position whose reply is not settled");
+            let kept: u32 = node.edges.iter().map(|e| e.visits).sum();
+            assert!(kept > sims / 50, "only {kept} of {sims} simulations to keep");
+            let (visits, value) = (node.visits, node.value);
+            let (size, before) = subtree(&s, target);
+            assert!(size < s.nodes_allocated());
+
+            assert!(s.advance(&[ours, theirs], kept + more));
+            assert!(!s.is_complete());
+            assert_eq!(s.simulations(), kept);
+            assert_eq!(s.nodes_allocated(), size);
+            assert_eq!((s.nodes[0].visits, s.nodes[0].value), (visits, value));
+            assert_eq!(subtree(&s, 0), (size, before));
+            assert_books(&s);
+
+            go_on(&mut s);
+            assert!(s.is_complete());
+            // The whole budget, unless the search settled the root first.
+            assert!(s.simulations() == kept + more || s.proven().is_some());
+            assert_books(&s);
+
+            let mut pos = root.clone();
+            pos.play(ours);
+            pos.play(theirs);
+            // The root is that position, history and all: the network sees the same.
+            assert_eq!(hashed_eval(s.root()), hashed_eval(&pos));
+            let fresh = search(pos, kept + more);
+            assert_eq!(subtree(&s, 0), subtree(&fresh, 0), "sims {sims} more {more}");
+            assert_eq!(outcome_of(&s), outcome_of(&fresh), "sims {sims} more {more}");
+        }
+    }
+
+    #[test]
+    fn advancing_is_the_search_of_the_new_root() {
+        for moves in [&[][..], &[3, 3], &[0, 1, 2, 4, 5, 6]] {
+            let pos = Connect4::from_moves(moves).unwrap();
+            for batched in [false, true] {
+                assert_advancing_is_the_search_of_the_new_root(pos, 300, 500, batched);
+                assert_advancing_is_the_search_of_the_new_root(pos, 2000, 150, batched);
+            }
+        }
+    }
+
+    /// King and queen against king, the kings close: mates and stalemates a
+    /// few moves down every line.
+    fn queen_ending() -> crate::chess::ChessPos {
+        crate::chess::ChessPos::from_fen("7k/8/5K2/8/8/8/8/1Q6 w - - 0 1").unwrap()
+    }
+
+    /// Nodes under `node`, itself included, that end the game, and others
+    /// the search has settled.
+    fn settled_under<G: Game>(s: &Search<G>, node: u32) -> (usize, usize) {
+        let (mut ended, mut proven, mut stack) = (0, 0, vec![node]);
+        while let Some(i) = stack.pop() {
+            let n = &s.nodes[i as usize];
+            ended += usize::from(n.terminal.is_some());
+            proven += usize::from(n.terminal.is_none() && n.proven.is_some());
+            stack.extend(n.edges.iter().filter(|e| e.child != NO_CHILD).map(|e| e.child));
+        }
+        (ended, proven)
+    }
+
+    #[test]
+    fn advancing_is_the_chess_search_of_the_new_root() {
+        for root in [crate::chess::ChessPos::new(), midgame(), queen_ending()] {
+            for batched in [false, true] {
+                assert_advancing_is_the_search_of_the_new_root(root.clone(), 400, 800, batched);
+                assert_advancing_is_the_search_of_the_new_root(root.clone(), 3000, 300, batched);
+            }
+        }
+    }
+
+    /// Finished games and proofs inside the kept tree come along as they
+    /// are, and a kept root that is itself settled is the end of the search.
+    #[test]
+    fn a_kept_tree_keeps_its_proofs() {
+        let s = run(queen_ending(), puct(4000), 0, hashed_eval);
+        assert!(s.proven().is_none());
+        let (_, child) = most_visited(&s, 0);
+        let (_, target) = most_visited(&s, child);
+        let (ended, proven) = settled_under(&s, target);
+        assert!(ended >= 5 && proven >= 5, "{ended} finished games and {proven} proofs to keep");
+        // That tree, held to the search of its root and searched on.
+        assert_advancing_is_the_search_of_the_new_root(queen_ending(), 4000, 2000, false);
+        assert_advancing_is_the_search_of_the_new_root(queen_ending(), 4000, 2000, true);
+
+        // A position the search has settled without it ending the game,
+        // and came back to afterwards, so that it has more visits than its
+        // moves account for: there is nothing left to search, and the proof
+        // is the answer.
+        let mut s = run(queen_ending(), puct(4000), 0, hashed_eval);
+        let mut stack = vec![(0u32, Vec::new())];
+        let (target, line) = loop {
+            let (i, line) = stack.pop().expect("no settled position that was visited again");
+            let n = &s.nodes[i as usize];
+            let through: u32 = n.edges.iter().map(|e| e.visits).sum();
+            if i != 0 && n.terminal.is_none() && n.proven.is_some() && n.visits > 1 + through {
+                break (i, line);
+            }
+            for e in n.edges.iter().filter(|e| e.child != NO_CHILD) {
+                stack.push((e.child, [&line[..], &[e.mv]].concat()));
+            }
+        };
+        let proof = s.nodes[target as usize].proven;
+        let (size, before) = subtree(&s, target);
+        assert!(s.advance(&line, 100_000));
+        assert_eq!(subtree(&s, 0), (size, before));
+        assert_books(&s);
+        let kept = s.simulations();
+        finish_batched(&mut s, 8, hashed_eval);
+        assert_eq!((s.simulations(), s.nodes_allocated(), s.proven()), (kept, size, proof));
+        // A new search of that position stops at the same proof, with the
+        // same to say about every move.
+        let mut pos = queen_ending();
+        line.iter().for_each(|&mv| pos.play(mv));
+        let fresh = run(pos, puct(100_000), 0, hashed_eval);
+        assert_eq!(outcome_of(&s), outcome_of(&fresh));
+        if proof == Some(Outcome::Win) {
+            let won = s.nodes[0].edges.iter().find(|e| e.mv == s.result().0).unwrap();
+            assert_eq!(won.proven, Some(Outcome::Win));
+        }
+
+        // A position that is lost, kept before the search knew it: the
+        // search goes on, proves it and stops short of its budget. A longer
+        // search says which reply wins.
+        let lost = crate::chess::ChessPos::from_fen("8/8/8/8/4k3/8/4q3/7K w - - 0 1").unwrap();
+        let long = run(lost.clone(), puct(4000), 0, hashed_eval);
+        assert_eq!(long.proven(), Some(Outcome::Loss));
+        let (ours, child) = most_visited(&long, 0);
+        let replies = &long.nodes[child as usize].edges;
+        let theirs = replies.iter().find(|e| e.proven == Some(Outcome::Win)).unwrap().mv;
+        let mut s = run(lost, puct(400), 0, hashed_eval);
+        assert!(s.proven().is_none());
+        assert!(s.advance(&[ours, theirs], 50_000));
+        assert!(s.proven().is_none() && settled_under(&s, 0).0 > 0);
+        assert_books(&s);
+        finish_batched(&mut s, 4, hashed_eval);
+        assert_eq!(s.proven(), Some(Outcome::Loss));
+        assert!(s.simulations() < 50_000);
+        assert_books(&s);
+    }
+
+    /// A game played the way an engine plays one: wide batches, a cache, the
+    /// tree kept from move to move. Leaves chosen while others wait make
+    /// another search than the exact one, so this holds what must survive:
+    /// the subtree is kept as it was, the books balance at every node before
+    /// and after, the budget is the budget, and a search starts with some of
+    /// it in hand -- not much of it here, where the network is a hash and
+    /// the visits are spread thin.
+    #[test]
+    fn a_game_with_the_tree_kept_keeps_the_books() {
+        let ways: [(&str, fn(&mut Search<crate::chess::ChessPos>)); 2] = [
+            ("wide", |s| finish_batched(s, 32, keyed_eval)),
+            ("overlapped", |s| drop(finish_overlapped(s, 16, 3, keyed_eval))),
+        ];
+        for (way, go_on) in ways {
+            let sims = 800;
+            let mut s = Search::new(crate::chess::ChessPos::new(), puct(sims), &mut Rng::new(0));
+            s.set_cache(EvalCache::shared(1 << 20));
+            go_on(&mut s);
+            let mut carried = 0;
+            for ply in 0..16 {
+                assert_eq!(s.simulations(), sims, "{way} ply {ply}");
+                assert_books(&s);
+                let (ours, child) = most_visited(&s, 0);
+                let (theirs, target) = most_visited(&s, child);
+                let (size, before) = subtree(&s, target);
+                assert!(s.advance(&[ours, theirs], sims), "{way} ply {ply}");
+                assert_eq!(subtree(&s, 0), (size, before), "{way} ply {ply}");
+                assert_eq!(s.nodes_allocated(), size);
+                assert_books(&s);
+                carried += s.simulations();
+                go_on(&mut s);
+                assert!(s.nodes_allocated() > size, "{way} ply {ply}: nothing was searched");
+            }
+            assert!(carried > 16 * sims / 50, "{way}: {carried} simulations kept over 16 moves");
+        }
+    }
+
+    #[test]
+    fn the_kept_simulations_count_against_the_budget() {
+        let mut s = run(midgame(), puct(1000), 0, hashed_eval);
+        let (ours, child) = most_visited(&s, 0);
+        let (theirs, _) = most_visited(&s, child);
+        // A budget the kept tree already holds: its answer, as it stands.
+        assert!(s.advance(&[ours, theirs], 10));
+        let kept = s.simulations();
+        assert!(kept > 10);
+        let nodes = s.nodes_allocated();
+        let best = most_visited(&s, 0).0;
+        assert_eq!(s.prepare_batch(8, 1), 0);
+        assert!(s.is_complete());
+        assert_eq!((s.simulations(), s.nodes_allocated(), s.result().0), (kept, nodes, best));
+        // No moves: the same position, searched on to a larger budget.
+        let before = subtree(&s, 0);
+        assert!(s.advance(&[], kept + 100));
+        assert_eq!(subtree(&s, 0), before);
+        assert!(!s.is_complete());
+        finish_batched(&mut s, 8, hashed_eval);
+        assert_eq!(s.simulations(), kept + 100);
+        assert_books(&s);
+    }
+
+    #[test]
+    fn advance_refuses_what_it_cannot_keep() {
+        use crate::chess::ChessPos;
+        let eval_all = |s: &Search<ChessPos>| {
+            let (mut logits, mut values) = (Vec::new(), Vec::new());
+            for pos in s.batch_positions() {
+                let (l, v) = hashed_eval(pos);
+                logits.extend(l);
+                values.push(v);
+            }
+            (logits, values)
+        };
+        let undisturbed = outcome_of(&run_batched(ChessPos::new(), puct(100), 0, 8, hashed_eval).0);
+
+        // Batches: nothing while the root is out, nothing while leaves are.
+        let mut s = Search::new(ChessPos::new(), puct(100), &mut Rng::new(0));
+        assert!(!s.advance(&[], 100), "nothing has been evaluated");
+        assert_eq!(s.prepare_batch(8, 1), 1);
+        assert!(!s.advance(&[], 100), "the root is waiting");
+        let (logits, values) = eval_all(&s);
+        s.apply_batch(&logits, &values);
+        assert_eq!(s.prepare_batch(8, 1), 8);
+        let tried = s.nodes[0].edges[0].mv;
+        let before = subtree(&s, 0);
+        assert!(!s.advance(&[], 100) && !s.advance(&[tried], 100), "eight leaves are waiting");
+        assert_eq!(subtree(&s, 0), before, "a refusal changed the tree");
+        let (logits, values) = eval_all(&s);
+        s.apply_batch(&logits, &values);
+        assert_books(&s);
+        // Nor under a move none of the waiting leaves is under: their
+        // results still have to come back to this tree.
+        assert!(s.prepare_batch(8, 1) > 0);
+        let clear = |s: &Search<ChessPos>| {
+            let quiet = |e: &&Edge<ChessPos>| e.child != NO_CHILD && e.inflight == 0;
+            s.nodes[0].edges.iter().find(quiet).map(|e| e.mv)
+        };
+        let aside = clear(&s).expect("every move tried has a leaf waiting under it");
+        assert!(!s.advance(&[aside], 100), "leaves are waiting elsewhere in the tree");
+        let (logits, values) = eval_all(&s);
+        s.apply_batch(&logits, &values);
+        assert_books(&s);
+
+        // At rest: not a move never tried, not a move that is not one here.
+        let before = subtree(&s, 0);
+        let untried = s.nodes[0].edges.iter().find(|e| e.child == NO_CHILD).unwrap().mv;
+        assert!(!s.advance(&[untried], 100));
+        let reply = s.nodes[s.nodes[0].edges[0].child as usize].edges[0].mv;
+        assert!(!s.advance(&[reply], 100) && !s.advance(&[tried, reply], 100));
+        assert_eq!(subtree(&s, 0), before, "a refusal changed the tree");
+        // Refused, the search is the one it was.
+        finish_batched(&mut s, 8, hashed_eval);
+        assert_eq!(outcome_of(&s), undisturbed);
+        assert!(s.advance(&[tried], 100));
+        assert_books(&s);
+
+        // One leaf at a time: not between `prepare` and `apply`.
+        let mut s = Search::new(ChessPos::new(), puct(50), &mut Rng::new(0));
+        for waiting in ["the root", "a leaf"] {
+            assert_eq!(s.prepare(), Status::NeedsEval);
+            assert!(!s.advance(&[], 50), "{waiting} is waiting");
+            let (logits, value) = hashed_eval(s.pending());
+            s.apply(&logits, value);
+        }
+        // Nor under another move than the one the waiting leaf is under.
+        assert_eq!(s.prepare(), Status::NeedsEval);
+        let under = s.path[0].1;
+        let aside = s.nodes[0].edges.iter().enumerate().find(|&(k, e)| k != under && e.child != NO_CHILD).unwrap().1.mv;
+        assert!(!s.advance(&[aside], 50), "a leaf is waiting elsewhere in the tree");
+        let (logits, value) = hashed_eval(s.pending());
+        s.apply(&logits, value);
+        assert!(s.advance(&[], 50));
+        finish(&mut s, hashed_eval);
+        assert_eq!(outcome_of(&s), outcome_of(&run(ChessPos::new(), puct(50), 0, hashed_eval)));
+        assert!(s.advance(&[aside], 50));
+
+        // Not a position that ends the game, and not under the halving search.
+        let win = Connect4::from_moves(&[3, 0, 3, 1, 3, 2]).unwrap();
+        let mut s = run(win, puct(400), 0, flat_eval);
+        assert_eq!(s.proven(), Some(Outcome::Win));
+        assert!(!s.advance(&[3], 400));
+        assert!(s.advance(&[], 400), "a settled root is still a root");
+        let mut s = run(Connect4::new(), Config { sims: 64, ..Config::default() }, 0, flat_eval);
+        assert!(!s.advance(&[], 64) && !s.advance(&[3], 64));
+    }
+
+    mod collisions;
+    mod levels;
 }
