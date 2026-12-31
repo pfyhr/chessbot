@@ -78,8 +78,26 @@ read, 1.4 TB free. Uplink from there: 33 to 35 MB/s measured; `push.sh` sends sh
 rented box at 25 MB/s at most, which is about what a 5090 consumes at 10x128
 (100k positions/s, 13 MB/s averaged with the push's pauses).
 
-**Rented boxes today** are in `docs/progress-page/rentals.csv`; chessbot's total so far is
-there too.
+**Net line: the long run** (`bench/results/2026-12-30-long-run` on branch `long-run`, worktree
+`chessbot-lc0fast`, on top of `size-study`). 10x128, one pass over 1122M positions, copies
+annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
+
+- At 5+0.05 (200 games each, our engine with TensorRT, 128 leaves, KeepTree, EarlyStop 133):
+  680M beats 340M by 96 ± 29, 1020M beats 340M by 104 ± 29, and **1020M is level with Lc0's
+  96x8 net in our engine (-5 ± 28)**, the net the gate uses.
+- At 800 nodes on jupiter: the 340M copy against the size study's 10x128, +21 ± 35 (a repeat
+  of one recipe). Three more matches were running in the night to 2026-12-31 (680M and 1020M
+  against 340M, 1020M against 680M; `runs/j.log` on jupiter, booked until 09:00).
+- Checkpoints: `~/repos/chessbot/runs/n2/res-10x128/branch_{340,680,1020}M.pt` on mercury,
+  `~/repos/chessbot-n1/runs/n0/n2-{340,680,1020}/gen1.pt` on jupiter. The main line's
+  `resume.pt` was not fetched before the box was destroyed.
+- The one-graph call as the default passed the 43 card tests and is 4 to 11 % faster with our
+  own net (same write-up, `clock/setup.log`).
+- Next question for the net line: does 15x192 pay for its speed at the clock once it has this
+  much data. 136 more shards are downloading to diskdatorn.
+
+**Rented boxes** are in `docs/progress-page/rentals.csv`: $23.77 for chessbot up to the
+morning of 2026-12-31. Vast credit was $15.51 before the last box ($1.26).
 
 ## State on 2026-12-30 (afternoon)
 
@@ -424,3 +442,11 @@ Noise off makes games deterministic: never reuse an opening beyond the colour sw
   (`guard.sh` on diskdatorn).
 - Lc0's storage sometimes answers with an error page, which plain `curl` saves as the tar:
   download with `curl -f` and check the size against the listing before converting.
+- Vast rewrites a box's `authorized_keys` now and then (seen once, two and a half hours into
+  a rental): a key added by hand is gone and a push from a third machine fails with
+  "Permission denied (publickey)". Keep a loop on the box that puts the key back
+  (`keep_key.sh` in the long run's write-up).
+- A driver that releases a training box must fetch `resume.pt` as well as the checkpoints,
+  or the run cannot be continued.
+- The trainer's `pos_per_s` halves while an annealed copy trains beside the main line; that is
+  not starvation.

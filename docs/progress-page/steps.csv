@@ -6,3 +6,7 @@ Size study 10x128,Size study 6x96,5+0.05 on the card,200,51,107,42,16,33
 Size study 15x192,Size study 10x128,5+0.05 on the card,200,26,109,65,-69,34
 Size study attention 10x256 at 800 nodes,Size study 10x128 at 800 nodes,800 nodes,200,58,56,86,-49,41
 Size study 15x192,Size study 6x96,5+0.05 on the card,200,35,108,57,-38,33
+Long run 10x128 at 340M at 800 nodes,Size study 10x128 at 800 nodes,800 nodes,200,70,72,58,21,35
+Long run 10x128 at 680M,Long run 10x128 at 340M,5+0.05 on the card,200,62,130,8,96,29
+Long run 10x128 at 1020M,Long run 10x128 at 340M,5+0.05 on the card,200,68,122,10,104,29
+Long run 10x128 at 1020M,Lc0 96x8 net in our engine,5+0.05 on the card,200,39,119,42,-5,28
