@@ -1,0 +1,41 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+== card tests
+...........................................                              [100%]
+43 passed in 36.69s
+== speed: n3-340, 128 leaves, TensorRT
+start        first  nodes    227935  nps   233329
+start        again  nodes    352754  nps   361775
+middlegame   first  nodes    121115  nps   124292
+middlegame   again  nodes    207263  nps   212774
+rook ending  first  nodes    367204  nps   377262
+rook ending  again  nodes    499948  nps   640195
+== speed: n3-680, 128 leaves, TensorRT
+start        first  nodes    225806  nps   231255
+start        again  nodes    348237  nps   357291
+middlegame   first  nodes    124634  nps   128622
+middlegame   again  nodes    215073  nps   220483
+rook ending  first  nodes    364185  nps   373613
+rook ending  again  nodes    499963  nps   641602
+== speed: n3-1020, 128 leaves, TensorRT
+start        first  nodes    223567  nps   228639
+start        again  nodes    345748  nps   354475
+middlegame   first  nodes    122046  nps   125826
+middlegame   again  nodes    214530  nps   219761
+rook ending  first  nodes    373787  nps   383355
+rook ending  again  nodes    499961  nps   646483
+== speed: n2-1020, 128 leaves, TensorRT
+start        first  nodes    329112  nps   336323
+start        again  nodes    436129  nps   447023
+middlegame   first  nodes    197727  nps   204169
+middlegame   again  nodes    311896  nps   319967
+rook ending  first  nodes    480795  nps   491858
+rook ending  again  nodes    499957  nps   729472
+== speed: Lc0's 96x8 net in our engine, 128 leaves, TensorRT
+start        first  nodes    290200  nps   296453
+start        again  nodes    398313  nps   408176
+middlegame   first  nodes    207646  nps   214230
+middlegame   again  nodes    319638  nps   327587
+rook ending  first  nodes    472860  nps   482867
+rook ending  again  nodes    434250  nps   752543
+SETUP_DONE
