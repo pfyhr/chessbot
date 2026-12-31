@@ -66,6 +66,11 @@ streams). The 43 tests of `test_play_forward.py` and `test_lc0_net.py` pass with
 The saving is 0.07 ms a call, a third of what the two graphs cost when timed alone: most of
 their time is the card's, not the launches'.
 
+**As the default, on a second box** (7800X3D, 2026-12-31, the box of
+`2026-12-30-long-run` on branch `long-run`): the same 43 tests pass with nothing set, and with
+our own 10x128 net the engine does 333k / 202k / 499k nodes a second from the start, a
+middlegame and a rook ending, against 302k / 182k / 481k with `AZ_TRT_ONE_GRAPH=0`: 4 to 11 %.
+
 ## 4. What is left
 
 At a fixed width a call of 128 on the 7800X3D box is 0.83 ms: 0.48 the network call, 0.29 the
