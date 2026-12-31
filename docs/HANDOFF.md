@@ -85,16 +85,35 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
 - At 5+0.05 (200 games each, our engine with TensorRT, 128 leaves, KeepTree, EarlyStop 133):
   680M beats 340M by 96 ± 29, 1020M beats 340M by 104 ± 29, and **1020M is level with Lc0's
   96x8 net in our engine (-5 ± 28)**, the net the gate uses.
-- At 800 nodes on jupiter: the 340M copy against the size study's 10x128, +21 ± 35 (a repeat
-  of one recipe). Three more matches were running in the night to 2026-12-31 (680M and 1020M
-  against 340M, 1020M against 680M; `runs/j.log` on jupiter, booked until 09:00).
+- At 800 nodes on jupiter (200 games each): the 340M copy against the size study's 10x128,
+  +21 ± 35 (a repeat of one recipe); 680M against 340M +76 ± 35; 1020M against 340M
+  +151 ± 39; 1020M against 680M +38 ± 36. The chain ended 07:04 on 2026-12-31 and its
+  booking row is marked done.
 - Checkpoints: `~/repos/chessbot/runs/n2/res-10x128/branch_{340,680,1020}M.pt` on mercury,
   `~/repos/chessbot-n1/runs/n0/n2-{340,680,1020}/gen1.pt` on jupiter. The main line's
   `resume.pt` was not fetched before the box was destroyed.
 - The one-graph call as the default passed the 43 card tests and is 4 to 11 % faster with our
   own net (same write-up, `clock/setup.log`).
-- Next question for the net line: does 15x192 pay for its speed at the clock once it has this
-  much data. 136 more shards are downloading to diskdatorn.
+- diskdatorn's store is complete since 04:57 on 2026-12-31: 424 shards, 221 GB, about 1.7
+  billion positions.
+
+**Running since 07:04 on 2026-12-31: the 15x192 run** (user: "15x192 rental, go"). Box
+69122738, RTX 5090 under a 7800X3D in South Korea, $0.401/h, traffic $0.0052/GB, 100 GB disk,
+watchdog at 17 h (about 00:05 on 2027-01-01). Same 288 shards, order, recipe and marks as the
+10x128 long run; about 11.5 h of training expected (31,900 positions/s in the size study).
+
+- Scripts: scratchpad `n3/` (`run3.sh` on mercury drives everything; log
+  `~/repos/chessbot/runs/n3/fetch.log`). diskdatorn pushes with three copies of `push3.sh` side by
+  side (one stream to Korea carries only 4 to 5 MB/s, three carry 13; 6 MB/s at most each,
+  never more than 80 shards waiting on the box; `push3.log`, `pushed3.txt`), guarded by
+  `guard3.sh`. On the box: `chain.sh`, `clean.sh`, `keep_key.sh`.
+- When training ends, `run3.sh` fetches the three annealed copies and `resume.pt` to
+  `~/repos/chessbot/runs/n3/res-15x192/`, then plays three clock matches on the same box
+  (15x192 against 10x128 at 1020M and at 680M, 15x192 at 1020M against Lc0's 96x8 net;
+  results in `runs/n3/clock/`), then releases the box. A failed training run leaves the box
+  held: look at `runs/n3/train.log`, then `touch
+  ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-n3/release` to destroy it.
+- Expected cost: about $7 (card 15 h, 151 GB of traffic $0.80, disk $0.30).
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $31.52 for
 chessbot up to the morning of 2026-12-31. The long run's box cost $9.49, of which $6.45 was
