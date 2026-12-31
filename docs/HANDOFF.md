@@ -127,6 +127,10 @@ watchdog at 17 h (about 00:05 on 2027-01-01). Same 288 shards, order, recipe and
   mercury, `./stop3.sh` on diskdatorn if it answers, then on jupiter three copies,
   `nohup ./jpush.sh 180.189.55.43 50360 140 $i 3 &` for i in 0 1 2. Do not push shards over
   a phone connection without asking. Delete `n3-backup/store` on jupiter after the run.
+- **13:44: all 288 shards are on the box**; diskdatorn's push and the keeper have ended and
+  the standby store on jupiter is deleted (the scripts remain). The run no longer needs the
+  home line for data; mercury still drives the fetch, the matches and the watchdog. The
+  340M copy reads 48.19 % top-1, policy loss 2.050 (10x128 long run: 47.88 %, 2.054).
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $31.52 for
 chessbot up to the morning of 2026-12-31. The long run's box cost $9.49, of which $6.45 was
