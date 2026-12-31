@@ -1,0 +1,41 @@
+[notice] To update, run: /root/engine/.venv/bin/python -m pip install --upgrade pip
+fastchess alpha 1.8.3 20261228-3d2abf7
+== card tests, one-graph call as the default
+...........................................                              [100%]
+43 passed in 34.18s
+== speed: n2-340, 128 leaves, TensorRT
+start        first  nodes    337010  nps   344676
+start        again  nodes    444140  nps   455456
+middlegame   first  nodes    203781  nps   210409
+middlegame   again  nodes    319063  nps   327206
+rook ending  first  nodes    473996  nps   485494
+rook ending  again  nodes    499960  nps   714290
+== speed: n2-680, 128 leaves, TensorRT
+start        first  nodes    333676  nps   340925
+start        again  nodes    447741  nps   458929
+middlegame   first  nodes    206602  nps   213363
+middlegame   again  nodes    323803  nps   332483
+rook ending  first  nodes    480476  nps   493165
+rook ending  again  nodes    499962  nps   748418
+== speed: n2-1020, 128 leaves, TensorRT
+start        first  nodes    326016  nps   333044
+start        again  nodes    436324  nps   447227
+middlegame   first  nodes    195919  nps   202246
+middlegame   again  nodes    312511  nps   320540
+rook ending  first  nodes    487167  nps   498988
+rook ending  again  nodes    499956  nps   756085
+== speed: n2-1020, 128 leaves, TensorRT, three launches a call (AZ_TRT_ONE_GRAPH=0)
+start        first  nodes    294982  nps   301558
+start        again  nodes    412990  nps   423628
+middlegame   first  nodes    178252  nps   182351
+middlegame   again  nodes    290606  nps   299482
+rook ending  first  nodes    467947  nps   481478
+rook ending  again  nodes    499957  nps   742963
+== speed: Lc0's 96x8 net in our engine, 128 leaves, TensorRT
+start        first  nodes    294818  nps   301460
+start        again  nodes    402955  nps   413226
+middlegame   first  nodes    207806  nps   214530
+middlegame   again  nodes    308180  nps   316416
+rook ending  first  nodes    499801  nps   525055
+rook ending  again  nodes    462926  nps   757840
+SETUP_DONE
