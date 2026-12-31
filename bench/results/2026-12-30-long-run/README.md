@@ -9,7 +9,8 @@ and 1020M, so the three checkpoints are the same run stopped at three lengths.
 by 104 ± 29: the second 340M positions are worth about 100 Elo; what the third 340M adds at
 the clock is not resolved (8 Elo, ± about 40). The 1020M net plays level with Lc0's 96x8 net in our own engine (-5 ± 28), the net
 the gate is measured with. Validation top-1 rises from 47.9 to 49.3 to 50.5 % and has not
-flattened. The run cost $2.31, the matches $1.26.**
+flattened. The run cost $9.49, of which $6.45 was the host's charge for the 165 GB of shards sent
+to the box and $2.27 the card; the matches cost $1.31.**
 
 ## Training
 
@@ -51,8 +52,16 @@ Two interruptions, both on the push side:
   the push gave up after six tries. The buffer covered the eight minutes until it was restarted.
   A loop on the box now puts the key back when it is gone.
 
-Box: instance 69015293, RTX 5090 under an EPYC 7452 (12.8 cores), $0.604/h, 3.82 h, $2.31.
-Training itself was 3.52 h, of which about 5 minutes were spent waiting for data.
+Box: instance 69015293, RTX 5090 under an EPYC 7452 (12.8 cores), $0.604/h, 3.78 h. Training
+itself was 3.52 h, of which about 5 minutes were spent waiting for data.
+
+**The traffic cost more than the training.** Vast charged $9.49 for this box: $2.27 for the
+card, $6.45 for 165 GB received ($0.039 a GB at this host), $0.70 for 250 GB of disk and $0.07
+for traffic out. I chose the box by its hourly price and did not look at its traffic price.
+Among the 5090 offers that night the price ran from $0.002 to $0.039 a GB, so the same push
+costs between $0.35 and $6.45. A box that is sent data has to be chosen by card price plus
+traffic (`inet_down_cost` in the offer), and with the disk the buffer needs (60 GB here), not
+250.
 
 ## Matches at the clock
 
@@ -89,7 +98,7 @@ Nodes a second, first search of each position, 128 leaves (`clock/setup.log`):
 The one-graph call, now the default, passed the 43 card tests on this box and is 4 to 11 %
 faster than three launches with our own net.
 
-Box: instance 69050625, 3.15 h, $1.26 (10 minutes of it uploading the checkpoints from here).
+Box: instance 69050625, 3.15 h, $1.31 as charged (10 minutes of it uploading the checkpoints from here).
 
 ## Matches at 800 nodes
 
