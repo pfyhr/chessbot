@@ -1,0 +1,6 @@
+1200 game positions from /Users/pfyhr/repos/chessbot/runs/lc0-val/training-run1-test80-20250819-2017; reference Stockfish 19 at 40000 nodes
+                                    game               alternative                   one off                   two off
+reference |v|                      0.265                     0.442                     0.677                     0.582
+ours                   MSE 0.072 r 0.820         MSE 0.207 r 0.706         MSE 0.318 r 0.667         MSE 0.328 r 0.666
+Lc0 net                MSE 0.094 r 0.756         MSE 0.177 r 0.752         MSE 0.174 r 0.810         MSE 0.189 r 0.822
+ours - Lc0       -0.022 [-0.030, -0.016]   +0.031 [+0.018, +0.044]   +0.144 [+0.125, +0.163]   +0.139 [+0.120, +0.159]

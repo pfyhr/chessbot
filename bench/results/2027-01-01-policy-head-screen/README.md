@@ -41,7 +41,7 @@ runs' order. Scripts in `box/`, logs in `logs/`.
 ## Validation
 
 `bench/val_large.py`, 307,200 positions of the validation shard, the same for every net
-(`logs/val_large.jsonl`). The policy loss is the cross-entropy over the legal moves, so that
+(`logs/val_large.jsonl`; the older nets on the same sample in `logs/val_large-older.jsonl`). The policy loss is the cross-entropy over the legal moves, so that
 nets trained either way can be compared; the value loss is against the game result for all.
 
 | net | top-1 | policy loss (legal) | value loss | hours on the card |
@@ -82,9 +82,24 @@ Paired differences (standard error 0.07 to 0.08 points of top-1, 0.0005 in polic
   recipe 10x128 read 49.58 % after 748M positions and 50.56 % after 1122M.
 - **What the run does not separate.** The mix was tried only with masking, and only at 0.3.
   Conv head with the mix and without masking is untested and is the likely best of these.
-- An earlier test (`net-diagnosis`, PR #13) found the search value as the whole target worse
-  than the game result, on a short continuation judged by the value after a random move.
-  `bench/value_offline.py` has not been run on these nets.
+
+### Value off the game line
+
+An earlier test (`net-diagnosis`, PR #13) found the search value as the whole target worse
+than the game result, on a short continuation judged by the value after a random move. The
+same check on the two masked nets (`bench/value_offline.py`, 1200 game positions and three
+neighbours of each, mean squared error against Stockfish 19 at 40,000 nodes;
+`logs/value_offline-*.txt`):
+
+| net | game position | one of the net's other choices | one random move off | two off |
+|---|---:|---:|---:|---:|
+| `r10-conv-mask` (game result) | 0.072 | 0.207 | 0.318 | 0.328 |
+| `r10-conv-mask-mix` (30 % search value) | 0.067 | 0.188 | 0.267 | 0.297 |
+| Lc0's 96x8 net, for scale | 0.094 | 0.177 | 0.174 | 0.189 |
+
+The mix is better in all four columns, most of all off the line (0.318 to 0.267 after a
+random move). The gap to Lc0's net off the line, known since that diagnosis, is narrower but
+still there.
 
 ## Matches at 800 nodes
 
@@ -106,4 +121,4 @@ two, and stopped with the box held. Fixed and restarted within five minutes.
 - 10x128 with the conv head and the value mix, without masking; and the mix at other ratios.
 - The same recipe at 15x192, to see whether the larger net pulls ahead once the value target
   is less noisy.
-- `bench/value_offline.py` on the new nets, and the matches above.
+- The matches above.
