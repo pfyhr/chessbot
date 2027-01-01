@@ -143,8 +143,8 @@ Scored with `bench/val_large.py` on the same 307,200 positions (`recipe/logs/val
 - Dropping the rate does most of the work at once: the `low` main line reads 50.0 to 50.4 %
   at a constant 5e-4 (trainer's small sample), against 49.0 to 49.6 % for `std` at 2e-3.
 - Not tested, because it cannot be from a resume file: a lower rate through the bulk of the
-  run, the batch size, weight decay, and the net's shape (the fully connected policy head is
-  9.9M of the 20.4M parameters).
+  run, the batch size, weight decay, and the net's shape (the two heads hold 9.9M of the
+  20.4M parameters).
 
 Box: instance 69251271 (5090 under a 7800X3D, South Korea), 4.36 h, $1.92 as charged. About a
 quarter of an hour of that went on fetching two resume files over a slow link after training
