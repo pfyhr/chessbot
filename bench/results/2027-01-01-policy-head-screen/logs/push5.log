@@ -1,0 +1,39 @@
+2027-01-01 08:13:03 [2/3] start to 180.189.55.43:16365, 6000 kB/s, cap 200 (0 sent before)
+2027-01-01 08:13:03 [0/3] start to 180.189.55.43:16365, 6000 kB/s, cap 200 (0 sent before)
+2027-01-01 08:13:03 [1/3] start to 180.189.55.43:16365, 6000 kB/s, cap 200 (0 sent before)
+2027-01-01 08:14:56 [2/3] sent 1 (last one 109 s, 542 MB, 0 waiting)
+2027-01-01 08:15:34 [1/3] sent 1 (last one 147 s, 690 MB, 0 waiting)
+2027-01-01 08:15:44 [0/3] sent val
+2027-01-01 08:17:05 [1/3] sent 2 (last one 87 s, 440 MB, 2 waiting)
+2027-01-01 08:17:15 [0/3] sent 1 (last one 87 s, 366 MB, 2 waiting)
+2027-01-01 08:17:17 [2/3] sent 2 (last one 137 s, 635 MB, 1 waiting)
+2027-01-01 08:18:23 [2/3] sent 3 (last one 62 s, 274 MB, 5 waiting)
+2027-01-01 08:19:21 [0/3] sent 2 (last one 122 s, 577 MB, 5 waiting)
+2027-01-01 08:19:41 [1/3] sent 3 (last one 152 s, 798 MB, 3 waiting)
+2027-01-01 08:20:06 [2/3] sent 4 (last one 99 s, 408 MB, 6 waiting)
+2027-01-01 08:21:25 [2/3] sent 5 (last one 75 s, 326 MB, 9 waiting)
+2027-01-01 08:21:26 [1/3] sent 4 (last one 101 s, 457 MB, 8 waiting)
+2027-01-01 08:21:27 [0/3] sent 3 (last one 122 s, 564 MB, 7 waiting)
+2027-01-01 08:24:02 [0/3] sent 4 (last one 151 s, 697 MB, 12 waiting)
+2027-01-01 08:24:12 [1/3] sent 5 (last one 162 s, 723 MB, 12 waiting)
+2027-01-01 08:27:01 [0/3] sent 5 (last one 175 s, 552 MB, 14 waiting)
+2027-01-01 08:34:06 [2/3] sent 10 (last one 155 s, 675 MB, 23 waiting)
+2027-01-01 08:35:40 [1/3] sent 10 (last one 106 s, 532 MB, 26 waiting)
+2027-01-01 08:36:03 [0/3] sent 10 (last one 98 s, 412 MB, 28 waiting)
+2027-01-01 09:02:51 guard ended rsync 401746 after 904 s
+2027-01-01 09:02:51 [1/3] retry training-run1-test80-20250328-1117 (1)
+2027-01-01 09:04:32 guard ended rsync 404344 after 913 s
+2027-01-01 09:04:32 [2/3] retry training-run1-test80-20250415-1017 (1)
+2027-01-01 09:23:19 guard ended rsync 425005 after 904 s
+2027-01-01 09:23:19 [1/3] retry training-run1-test80-20250214-0417 (1)
+2027-01-01 09:24:59 guard ended rsync 425781 after 919 s
+2027-01-01 09:24:59 [0/3] retry training-run1-test80-20250424-0717 (1)
+2027-01-01 09:32:19 [0/3] sent 20 (last one 97 s, 485 MB, 54 waiting)
+2027-01-01 09:36:50 [1/3] sent 20 (last one 227 s, 407 MB, 58 waiting)
+2027-01-01 09:37:21 [2/3] sent 20 (last one 339 s, 616 MB, 56 waiting)
+2027-01-01 10:06:52 [0/3] sent 30 (last one 221 s, 720 MB, 84 waiting)
+2027-01-01 10:07:48 [1/3] sent 30 (last one 227 s, 627 MB, 86 waiting)
+2027-01-01 10:08:50 [2/3] sent 30 (last one 90 s, 410 MB, 88 waiting)
+2027-01-01 10:08:50 [2/3] PUSH_DONE 30
+2027-01-01 10:09:13 [0/3] PUSH_DONE 31
+2027-01-01 10:10:01 [1/3] PUSH_DONE 31
