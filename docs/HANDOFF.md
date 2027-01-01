@@ -169,6 +169,10 @@ positions with the policy loss over legal moves (`bench/val_large.py`, `policy_l
 - **Conv head +0.5 points at both sizes; masking -0.63; value mix +1.95 on the masked net.**
   The last net at 374M positions sits between the old recipe's 748M (49.58 %) and 1122M
   (50.56 %). The size step stays +0.4 points with the conv head.
+- `bench/value_offline.py` agrees: against Stockfish the mixed net's value error is lower on
+  the game line (0.067 against 0.072) and after a random move (0.267 against 0.318; Lc0's
+  96x8 reads 0.174). The earlier finding that the search value hurts was for it as the whole
+  target.
 - Not separated: the mix without masking, and other ratios than 0.3. Conv head + mix without
   masking is the likely best and is untested. Then the same at 15x192.
 - Nets on mercury: `~/repos/chessbot/runs/n5/*/branch_340M.pt`; on jupiter as
