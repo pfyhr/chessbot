@@ -1,0 +1,25 @@
+2026-12-31 21:26:12 [2/3] start to 180.189.55.43:32429, 6000 kB/s, cap 200 (0 sent before)
+2026-12-31 21:26:12 [0/3] start to 180.189.55.43:32429, 6000 kB/s, cap 200 (0 sent before)
+2026-12-31 21:26:12 [1/3] start to 180.189.55.43:32429, 6000 kB/s, cap 200 (0 sent before)
+2026-12-31 21:27:45 [2/3] sent 1 (last one 89 s, 438 MB, 0 waiting)
+2026-12-31 21:28:09 [1/3] sent 1 (last one 113 s, 547 MB, 0 waiting)
+2026-12-31 21:28:39 [0/3] sent val
+2026-12-31 21:29:54 [0/3] sent 1 (last one 72 s, 323 MB, 2 waiting)
+2026-12-31 21:30:04 [2/3] sent 2 (last one 135 s, 682 MB, 1 waiting)
+2026-12-31 21:31:03 [1/3] sent 2 (last one 170 s, 726 MB, 2 waiting)
+2026-12-31 21:32:09 [2/3] sent 3 (last one 121 s, 584 MB, 4 waiting)
+2026-12-31 21:32:11 [0/3] sent 2 (last one 133 s, 618 MB, 3 waiting)
+2026-12-31 21:32:22 [1/3] sent 3 (last one 75 s, 374 MB, 5 waiting)
+2026-12-31 21:33:56 [0/3] sent 3 (last one 102 s, 486 MB, 7 waiting)
+2026-12-31 21:33:59 [1/3] sent 4 (last one 94 s, 488 MB, 8 waiting)
+2026-12-31 21:34:22 [2/3] sent 4 (last one 130 s, 644 MB, 7 waiting)
+2026-12-31 21:35:15 [0/3] sent 4 (last one 76 s, 381 MB, 9 waiting)
+2026-12-31 21:35:49 [2/3] sent 5 (last one 83 s, 423 MB, 11 waiting)
+2026-12-31 21:35:49 [1/3] sent 5 (last one 106 s, 560 MB, 10 waiting)
+2026-12-31 21:37:20 [0/3] sent 5 (last one 121 s, 644 MB, 12 waiting)
+2026-12-31 21:44:39 [2/3] sent 10 (last one 90 s, 458 MB, 24 waiting)
+2026-12-31 21:45:28 [1/3] sent 10 (last one 73 s, 356 MB, 26 waiting)
+2026-12-31 21:47:54 [0/3] sent 10 (last one 154 s, 751 MB, 28 waiting)
+2026-12-31 21:48:36 [2/3] PUSH_DONE 12
+2026-12-31 21:49:54 [1/3] PUSH_DONE 12
+2026-12-31 21:52:11 [0/3] PUSH_DONE 12

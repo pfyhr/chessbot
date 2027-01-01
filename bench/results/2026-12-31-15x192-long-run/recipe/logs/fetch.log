@@ -1,0 +1,9 @@
+/usr/bin/rsync
+started 5
+2026-12-31 21:31:06 started push and arms (180.189.55.43 32429)
+2026-12-31 22:56:07 fetched std/branch_1231M.pt (245560450 bytes)
+2027-01-01 00:06:41 fetched low/branch_1231M.pt (245560450 bytes)
+2027-01-01 01:25:34 fetched long/branch_1123M.pt (245560450 bytes)
+2027-01-01 01:33:27 fetched std/resume.pt (245557451 bytes)
+2027-01-01 01:40:29 fetched low/resume.pt (245557451 bytes)
+2027-01-01 01:40:29 RUN4_DONE
