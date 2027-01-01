@@ -1,0 +1,21 @@
+val: 5,559,051 positions
+net: {'blocks': 15, 'channels': 192, 'policy_head': 'fc', 'trunk': 'res'}, 20.44M params (10.59M outside the heads), device cuda
+resumed at step 273927, 1,122,004,992 positions, 0 live branches
+buffers filled in 1s
+kind=main step=274000 positions=1122304000 hours=0.0045 lr=0.0005 train_policy=2.023 train_value=0.6654 val_policy=2.015 val_value=0.7017 val_top1=0.4955 pos_per_s=1.789e+04 branches=0
+kind=main step=276000 positions=1130496000 hours=0.0798 lr=0.0005 train_policy=2.014 train_value=0.6279 val_policy=2.007 val_value=0.7103 val_top1=0.4976 pos_per_s=3.024e+04 branches=0
+kind=main step=278000 positions=1138688000 hours=0.155 lr=0.0005 train_policy=2.011 train_value=0.6355 val_policy=2.004 val_value=0.6997 val_top1=0.4988 pos_per_s=3.026e+04 branches=0
+kind=main step=280000 positions=1146880000 hours=0.2303 lr=0.0005 train_policy=2.009 train_value=0.6302 val_policy=2.001 val_value=0.698 val_top1=0.5032 pos_per_s=3.022e+04 branches=0
+kind=main step=282000 positions=1155072000 hours=0.3066 lr=0.0005 train_policy=2.008 train_value=0.6307 val_policy=1.999 val_value=0.7063 val_top1=0.5021 pos_per_s=2.984e+04 branches=0
+kind=main step=284000 positions=1163264000 hours=0.3824 lr=0.0005 train_policy=2.007 train_value=0.6326 val_policy=1.999 val_value=0.6948 val_top1=0.4961 pos_per_s=2.999e+04 branches=0
+kind=main step=286000 positions=1171456000 hours=0.4585 lr=0.0005 train_policy=2.004 train_value=0.6339 val_policy=1.997 val_value=0.6949 val_top1=0.5007 pos_per_s=2.99e+04 branches=0
+kind=main step=288000 positions=1179648000 hours=0.5344 lr=0.0005 train_policy=2.003 train_value=0.6379 val_policy=1.997 val_value=0.6994 val_top1=0.5021 pos_per_s=2.998e+04 branches=0
+kind=main step=290000 positions=1187840000 hours=0.6104 lr=0.0005 train_policy=2.004 train_value=0.6317 val_policy=1.995 val_value=0.6888 val_top1=0.5004 pos_per_s=2.996e+04 branches=0
+kind=main step=292000 positions=1196032000 hours=0.686 lr=0.0005 train_policy=2.001 train_value=0.6369 val_policy=1.995 val_value=0.6925 val_top1=0.5013 pos_per_s=3.009e+04 branches=0
+kind=main step=294000 positions=1204224000 hours=0.7613 lr=0.0005 train_policy=2.002 train_value=0.6342 val_policy=1.995 val_value=0.6976 val_top1=0.5007 pos_per_s=3.022e+04 branches=0
+kind=main step=296000 positions=1212416000 hours=0.8366 lr=0.0005 train_policy=2.001 train_value=0.6355 val_policy=1.994 val_value=0.6923 val_top1=0.5026 pos_per_s=3.024e+04 branches=0
+kind=main step=298000 positions=1220608000 hours=0.9116 lr=0.0005 train_policy=2.001 train_value=0.6368 val_policy=1.995 val_value=0.6945 val_top1=0.4999 pos_per_s=3.034e+04 branches=0
+kind=main step=300000 positions=1228800000 hours=0.9868 lr=0.0005 train_policy=1.999 train_value=0.6366 val_policy=1.994 val_value=0.6921 val_top1=0.5038 pos_per_s=3.024e+04 branches=0
+step=300538 branch 1,231,000,000 split at 1,231,003,648 positions
+kind=branch branch=1231000000 step=307180 positions=1258209280 hours=1.259 val_policy=1.987 val_value=0.678 val_top1=0.5054
+stopped: step 307180, 1,258,209,280 positions, 0 branches unfinished

@@ -1,0 +1,2 @@
+{"kind": "main", "step": 274000, "positions": 1122304000, "hours": 0.0038, "lr": 0.002, "train_policy": 2.022385270628211, "train_value": 0.6436038082593107, "val_policy": 2.0233832597732544, "val_value": 0.7388172522187233, "val_top1": 0.4888916015625, "pos_per_s": 21306.27574666524, "branches": 0}
+{"kind": "branch", "branch": 1123000000, "step": 307372, "positions": 1258995712, "hours": 1.2687, "val_policy": 1.9885367453098297, "val_value": 0.678065836429596, "val_top1": 0.50634765625}

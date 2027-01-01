@@ -1,0 +1,8 @@
+val: 5,559,051 positions
+net: {'blocks': 15, 'channels': 192, 'policy_head': 'fc', 'trunk': 'res'}, 20.44M params (10.59M outside the heads), device cuda
+resumed at step 273927, 1,122,004,992 positions, 0 live branches
+buffers filled in 1s
+kind=main step=274000 positions=1122304000 hours=0.0038 lr=0.002 train_policy=2.022 train_value=0.6436 val_policy=2.023 val_value=0.7388 val_top1=0.4889 pos_per_s=2.131e+04 branches=0
+step=274170 branch 1,123,000,000 split at 1,123,000,320 positions
+kind=branch branch=1123000000 step=307372 positions=1258995712 hours=1.269 val_policy=1.989 val_value=0.6781 val_top1=0.5063
+stopped: step 307372, 1,258,995,712 positions, 0 branches unfinished

@@ -1,0 +1,22 @@
+307,200 positions drawn from 5,559,051
+{"net": "10x128-340", "blocks": 10, "channels": 128, "top1": 47.994, "top1_se": 0.092, "policy": 2.0684, "value": 0.679, "seconds": 39}
+{"net": "10x128-680", "blocks": 10, "channels": 128, "top1": 49.575, "top1_se": 0.094, "policy": 2.0289, "value": 0.6719, "seconds": 39}
+{"net": "10x128-1020", "blocks": 10, "channels": 128, "top1": 50.557, "top1_se": 0.096, "policy": 2.01, "value": 0.668, "seconds": 39}
+{"net": "15x192-340", "blocks": 15, "channels": 192, "top1": 48.387, "top1_se": 0.095, "policy": 2.0603, "value": 0.6802, "seconds": 108}
+{"net": "15x192-680", "blocks": 15, "channels": 192, "top1": 49.946, "top1_se": 0.094, "policy": 2.0219, "value": 0.6718, "seconds": 108}
+{"net": "15x192-1020", "blocks": 15, "channels": 192, "top1": 50.582, "top1_se": 0.091, "policy": 2.0063, "value": 0.6672, "seconds": 108}
+{"pair": "10x128-680 minus 10x128-340", "top1": 1.5804, "top1_se": 0.0697, "policy": -0.0395, "policy_se": 0.0004, "value": -0.0071, "value_se": 0.0003}
+{"pair": "10x128-1020 minus 10x128-340", "top1": 2.5628, "top1_se": 0.0686, "policy": -0.0584, "policy_se": 0.0005, "value": -0.011, "value_se": 0.0003}
+{"pair": "15x192-340 minus 10x128-340", "top1": 0.3926, "top1_se": 0.0712, "policy": -0.0081, "policy_se": 0.0005, "value": 0.0011, "value_se": 0.0004}
+{"pair": "15x192-680 minus 10x128-340", "top1": 1.9518, "top1_se": 0.0693, "policy": -0.0465, "policy_se": 0.0005, "value": -0.0072, "value_se": 0.0004}
+{"pair": "15x192-1020 minus 10x128-340", "top1": 2.5876, "top1_se": 0.0708, "policy": -0.0621, "policy_se": 0.0005, "value": -0.0118, "value_se": 0.0004}
+{"pair": "10x128-1020 minus 10x128-680", "top1": 0.9824, "top1_se": 0.0605, "policy": -0.0189, "policy_se": 0.0003, "value": -0.004, "value_se": 0.0002}
+{"pair": "15x192-340 minus 10x128-680", "top1": -1.1878, "top1_se": 0.0761, "policy": 0.0314, "policy_se": 0.0005, "value": 0.0082, "value_se": 0.0004}
+{"pair": "15x192-680 minus 10x128-680", "top1": 0.3714, "top1_se": 0.0697, "policy": -0.007, "policy_se": 0.0004, "value": -0.0001, "value_se": 0.0004}
+{"pair": "15x192-1020 minus 10x128-680", "top1": 1.0072, "top1_se": 0.0717, "policy": -0.0226, "policy_se": 0.0005, "value": -0.0047, "value_se": 0.0004}
+{"pair": "15x192-340 minus 10x128-1020", "top1": -2.1702, "top1_se": 0.0756, "policy": 0.0503, "policy_se": 0.0005, "value": 0.0122, "value_se": 0.0004}
+{"pair": "15x192-680 minus 10x128-1020", "top1": -0.611, "top1_se": 0.0705, "policy": 0.0119, "policy_se": 0.0005, "value": 0.0038, "value_se": 0.0004}
+{"pair": "15x192-1020 minus 10x128-1020", "top1": 0.0247, "top1_se": 0.0678, "policy": -0.0037, "policy_se": 0.0004, "value": -0.0008, "value_se": 0.0004}
+{"pair": "15x192-680 minus 15x192-340", "top1": 1.5592, "top1_se": 0.0644, "policy": -0.0384, "policy_se": 0.0004, "value": -0.0084, "value_se": 0.0004}
+{"pair": "15x192-1020 minus 15x192-340", "top1": 2.195, "top1_se": 0.0713, "policy": -0.054, "policy_se": 0.0005, "value": -0.0129, "value_se": 0.0004}
+{"pair": "15x192-1020 minus 15x192-680", "top1": 0.6357, "top1_se": 0.0634, "policy": -0.0156, "policy_se": 0.0003, "value": -0.0046, "value_se": 0.0003}

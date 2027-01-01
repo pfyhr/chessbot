@@ -1,0 +1,16 @@
+307,200 positions drawn from 5,559,051
+{"net": "10x128-1020", "blocks": 10, "channels": 128, "top1": 50.557, "top1_se": 0.096, "policy": 2.01, "value": 0.668, "seconds": 39}
+{"net": "15x192-1020", "blocks": 15, "channels": 192, "top1": 50.582, "top1_se": 0.091, "policy": 2.0063, "value": 0.6672, "seconds": 108}
+{"net": "std", "blocks": 15, "channels": 192, "top1": 50.439, "top1_se": 0.091, "policy": 2.01, "value": 0.6718, "seconds": 108}
+{"net": "low", "blocks": 15, "channels": 192, "top1": 50.771, "top1_se": 0.089, "policy": 2.0013, "value": 0.6667, "seconds": 108}
+{"net": "long", "blocks": 15, "channels": 192, "top1": 50.767, "top1_se": 0.091, "policy": 2.0015, "value": 0.6671, "seconds": 108}
+{"pair": "15x192-1020 minus 10x128-1020", "top1": 0.0247, "top1_se": 0.0678, "policy": -0.0037, "policy_se": 0.0004, "value": -0.0008, "value_se": 0.0004}
+{"pair": "std minus 10x128-1020", "top1": -0.1178, "top1_se": 0.0719, "policy": 0.0, "policy_se": 0.0004, "value": 0.0038, "value_se": 0.0004}
+{"pair": "low minus 10x128-1020", "top1": 0.2145, "top1_se": 0.0688, "policy": -0.0086, "policy_se": 0.0004, "value": -0.0013, "value_se": 0.0004}
+{"pair": "long minus 10x128-1020", "top1": 0.2103, "top1_se": 0.0714, "policy": -0.0084, "policy_se": 0.0004, "value": -0.0009, "value_se": 0.0004}
+{"pair": "std minus 15x192-1020", "top1": -0.1426, "top1_se": 0.062, "policy": 0.0037, "policy_se": 0.0003, "value": 0.0045, "value_se": 0.0003}
+{"pair": "low minus 15x192-1020", "top1": 0.1898, "top1_se": 0.0555, "policy": -0.0049, "policy_se": 0.0002, "value": -0.0005, "value_se": 0.0003}
+{"pair": "long minus 15x192-1020", "top1": 0.1855, "top1_se": 0.0556, "policy": -0.0047, "policy_se": 0.0003, "value": -0.0001, "value_se": 0.0003}
+{"pair": "low minus std", "top1": 0.3324, "top1_se": 0.0539, "policy": -0.0086, "policy_se": 0.0003, "value": -0.0051, "value_se": 0.0003}
+{"pair": "long minus std", "top1": 0.3281, "top1_se": 0.0573, "policy": -0.0085, "policy_se": 0.0003, "value": -0.0047, "value_se": 0.0003}
+{"pair": "long minus low", "top1": -0.0042, "top1_se": 0.0467, "policy": 0.0002, "policy_se": 0.0002, "value": 0.0004, "value_se": 0.0002}
