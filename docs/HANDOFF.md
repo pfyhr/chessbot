@@ -185,6 +185,12 @@ positions with the policy loss over legal moves (`bench/val_large.py`, `policy_l
   to the write-up's "Matches at 800 nodes", `steps.csv` and the page, open the PR.
 - Box 69338214, 6.79 h, $3.13 as charged.
 
+**diskdatorn storage (2027-01-01).** The store stays on `/mnt/st3raid/chessbot` (221 GB; the
+user had a move to jupiter started and then cancelled it, and the shards are kept, used ones
+included). A scratch disk was added the same day: `/mnt/scratch1`, 2.7 TB free, an old
+single disk without RAID or backup, for replaceable data only; check `mountpoint -q
+/mnt/scratch1` before writing. Nothing of ours is on it yet. New Lc0 downloads belong there.
+
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $43.36 for
 chessbot up to 2027-01-01 (10x128 long run $9.49, of which $6.45 traffic; 15x192 run $6.78;
 recipe test $1.92; screening $3.13). **Vast credit: $2.07 at 15:00 on 2027-01-01**, which
