@@ -11,7 +11,8 @@ the same order, the same recipe and the same three marks as the 10x128 long run.
 engine it scores -30 ± 32, where 10x128 was level (-5 ± 28). On 307,000 validation positions
 its lead over 10x128 is 0.39 points of top-1 at 340M, 0.37 at 680M and 0.02 at 1020M: the
 larger net gains less from the last third of the data than the smaller one. It searches at
-62 to 69 % of 10x128's speed. 10x128 stays the net to play. The box cost $6.78. A recipe
+62 to 69 % of 10x128's speed; at 800 nodes it is ahead by 3 ± 35 at 680M and 42 ± 40 at 1020M,
+less than the speed costs. 10x128 stays the net to play. The box cost $6.78. A recipe
 test from the run's resume file (last section but one) found that the tail of the schedule is
 worth a third of a point of top-1 but does not put the larger net ahead; it cost $1.92.**
 
@@ -88,9 +89,27 @@ Nodes a second in the first search of a position, in thousands (`clock/setup.log
 - The clock margin is the same at all three amounts of data (-69, -60, -69), so more data did
   not move the trade. At 1020M, where validation finds no difference between the nets, the
   margin is about what the speed alone costs.
-- The size study's +76 ± 40 for 15x192 at 800 nodes was measured at 340M and has not been
-  repeated at 680M or 1020M.
+- At equal nodes the larger net's lead is small at these amounts of data: see the next
+  section.
 - The 43 card tests passed on this box before the matches.
+
+## Matches at 800 nodes
+
+Jupiter, 200 games each, PUCT, 8 leaves a call, nine games at a time (`jupiter/`), 15x192
+against 10x128 at equal data:
+
+| data | won / drawn / lost | Elo |
+|---|---|---:|
+| 340M (size study) | 88 / 67 / 45 | +76 ± 40 |
+| 680M | 61 / 80 / 59 | +3 ± 35 |
+| 1020M | 69 / 86 / 45 | +42 ± 40 |
+
+- The three do not agree well with one another; 680M and 1020M together give +23 ± 27. The
+  larger net is ahead at equal nodes by a few tens of Elo at most, less than the 50 to 60 its
+  speed costs at the clock.
+- The order of the three follows nothing in the validation figures, where the lead is the same
+  at 340M and 680M and gone at 1020M. With 200 games a match the errors are as large as the
+  differences.
 
 ## Where the data came from, and the cost
 
@@ -159,5 +178,3 @@ had ended.
   shorter one costs a third of a point.
 - A larger net needs a different lever than the schedule's tail. Candidates are in the last
   bullet of the recipe test; none has been tried.
-- Running on jupiter as this is written: matches at 800 nodes between the two nets at 1020M
-  and 680M, which say whether the larger net is still ahead at equal nodes.
