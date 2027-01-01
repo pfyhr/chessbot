@@ -152,30 +152,41 @@ tested on our side yet.
 - **Also**: a moves-left head as an extra task; mish instead of relu; and for the nets that
   carry Lc0 today a transformer body with smolgen (our `attn` trunk has none of that).
 
-**Running since 08:13 on 2027-01-01: the policy-head screening** (user: "Go for that
-screening run"). Box 69338214, 5090 under a 7800X3D in South Korea, $0.401/h, 80 GB disk,
-watchdog at 8 h (about 16:00). The size study's recipe and data (first 92 shards, 374M
-positions), four arms one after another: `r15-conv` (15x192, conv policy head), `r10-conv`
-(10x128, conv head), `r10-conv-mask` (conv head, `--mask-illegal`), `r10-conv-mask-mix`
-(the same with `--value-mix 0.3`). About 7 h and $3.30.
+**The policy-head screening (2027-01-01, done)**: `bench/results/2027-01-01-policy-head-screen`
+on branch `policy-screen` (worktree `chessbot-lc0fast`, pushed, stacked on `long-run-15x192`,
+no PR yet). Size study's recipe and data, 374M positions, scored on 307,200 validation
+positions with the policy loss over legal moves (`bench/val_large.py`, `policy_legal`):
 
-- Trainer change on branch `policy-screen` (worktree `chessbot-lc0fast`, pushed, no PR yet):
-  `--mask-illegal`, with `tests/test_masked_policy_loss.py`; `bench/val_large.py` now reports
-  the policy loss both ways (`policy_legal` is the one to compare masked nets on).
-- Scripts: scratchpad `n5/` and `~/repos/chessbot/runs/n5/` (`run5.sh` drives; log
-  `runs/n5/fetch.log`); diskdatorn pushes with `push5.sh` (`push5.log`). The driver puts this
-  branch's `train_supervised.py` over the box's copy.
-- When it ends the four annealed nets are in `runs/n5/*/branch_340M.pt` and the box is
-  released. Then: `bench/val_large.py` on them with the 340M nets of the long runs
-  (`runs/n2/res-10x128/branch_340M.pt`, `runs/n3/res-15x192/branch_340M.pt`), matches at 800
-  nodes on jupiter (book first), and a write-up. The question is whether 15x192 pulls ahead
-  of 10x128 once the policy head grows with the trunk.
+| net | top-1 | policy loss | value loss |
+|---|---:|---:|---:|
+| 10x128, dense head (long run's 340M copy) | 47.99 % | 2.0660 | 0.6790 |
+| 15x192, dense head | 48.39 % | 2.0579 | 0.6802 |
+| 10x128, conv head | 48.50 % | 2.0521 | 0.6793 |
+| 15x192, conv head | 48.93 % | 2.0402 | 0.6803 |
+| 10x128, conv head, `--mask-illegal` | 47.87 % | 2.0663 | 0.6816 |
+| 10x128, conv head, `--mask-illegal`, `--value-mix 0.3` | 49.82 % | 2.0208 | 0.6738 |
 
-**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $40.23 for
-chessbot up to 2027-01-01. The 10x128 long run's box cost $9.49, of which $6.45 was traffic
-(see the gotchas); the 15x192 box $6.78; the recipe test $1.92. Vast credit: $5.20 at 01:50
-on 2027-01-01. When a driver fetches large files from a Korean box to mercury it gets about
-0.5 MB/s: fetch only what is needed before the release, or the box idles meanwhile.
+- **Conv head +0.5 points at both sizes; masking -0.63; value mix +1.95 on the masked net.**
+  The last net at 374M positions sits between the old recipe's 748M (49.58 %) and 1122M
+  (50.56 %). The size step stays +0.4 points with the conv head.
+- Not separated: the mix without masking, and other ratios than 0.3. Conv head + mix without
+  masking is the likely best and is untested. Then the same at 15x192.
+- Nets on mercury: `~/repos/chessbot/runs/n5/*/branch_340M.pt`; on jupiter as
+  `runs/n0/{r10-conv,r15-conv,r10-conv-mask,r10-conv-mask-mix}/gen1.pt`. The size study's
+  four nets are copied to `~/repos/chessbot/runs/n1-nets/` on mercury.
+- **Running on jupiter since 15:00 on 2027-01-01** (booked until 07:00 on 2027-01-02, beside
+  another project's row that allows it): `jchain.sh "r10-conv-mask-mix n2-340 7701"
+  "r10-conv n2-340 7702" "r10-conv-mask-mix n2-680 7703" "r15-conv r10-conv 7704"`, 200 games
+  each at 800 nodes; results in `runs/j.log`. When done: mark the row done, add the results
+  to the write-up's "Matches at 800 nodes", `steps.csv` and the page, open the PR.
+- Box 69338214, 6.79 h, $3.13 as charged.
+
+**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $43.36 for
+chessbot up to 2027-01-01 (10x128 long run $9.49, of which $6.45 traffic; 15x192 run $6.78;
+recipe test $1.92; screening $3.13). **Vast credit: $2.07 at 15:00 on 2027-01-01**, which
+does not cover another run of more than four hours. When a driver fetches large files from
+a Korean box to mercury it gets about 0.5 MB/s: fetch only what is needed before the
+release, or the box idles meanwhile.
 
 ## State on 2026-12-30 (afternoon)
 
