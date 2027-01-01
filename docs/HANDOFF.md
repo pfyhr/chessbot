@@ -124,26 +124,28 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
   output `runs/jchain4.out`, results in `runs/j.log`, raw files in `runs/matches/`). Booked
   until 09:00 on 2027-01-01; mark the row done, then add the results to the write-up's table
   (PR #24), `steps.csv` and the page.
-- **Running since 21:31 on 2026-12-31: the recipe test** (user: "Yes go recipe test"). Box
-  69251271, 5090 under a 7800X3D in South Korea, $0.401/h, 50 GB disk, watchdog at 5.5 h
-  (about 02:50). Three arms continue the 15x192 main line from `resume.pt` (1122M positions,
-  constant 2e-3) over the same 36 unseen shards, 136M positions each, one after another:
-  `std` (2e-3 held 109M, a copy annealed over 27M), `low` (5e-4 held 109M, then the same
-  anneal), `long` (a copy annealed from 2e-3 over all 136M). About 1.2 h an arm, about $2
-  in all. Scripts: scratchpad `n4/` and `~/repos/chessbot/runs/n4/` (`run4.sh` drives; log
-  `runs/n4/fetch.log`); diskdatorn pushes with `push4.sh` (`push4.log`).
-- When it ends, `run4.sh` has fetched `runs/n4/{std,low,long}/branch_*.pt` and released the
-  box. Then score the three and the earlier checkpoints with `bench/val_large.py` (worktree
-  `chessbot-gate` has a venv with the built core; validation shard in `runs/lc0-val/`) and
-  write it up. A failed run leaves the box held: read `runs/n4/*/train.log`, then `touch
-  ~/repos/chessbot-headbench/runs/rentbench/RTX_5090-n4/release`.
-- Next after that, not yet agreed with the user: more data for 10x128 (the store holds 424
-  shards, about 1.7 billion positions).
+- **Recipe test (done 01:40 on 2027-01-01)**, in the same write-up (section "Recipe test",
+  logs in `recipe/`). Three arms from `resume.pt` over the same 136M unseen positions: a
+  lower held rate (`low`, 5e-4) and a long anneal (`long`, over all 136M) are equal and beat
+  a short anneal (`std`, 27M) by 0.33 ± 0.05 points of top-1. Neither gains more over the
+  1020M copy than the net's earlier slope, so the schedule's tail is not what holds 15x192
+  back. Keep the anneal at a tenth of the mark or longer. Files on mercury:
+  `~/repos/chessbot/runs/n4/{std,low,long}/branch_*.pt`, and `std/resume.pt`, `low/resume.pt`
+  (main lines at 1231M).
+- **Running on jupiter since 21:05 on 2026-12-31**: two matches at 800 nodes, 15x192 against
+  10x128 (`jchain.sh "n3-1020 n2-1020 7601" "n3-680 n2-680 7602"`, results in `runs/j.log`,
+  raw files in `runs/matches/`). The first is in: at 1020M 15x192 wins by 42 ± 40
+  (69 / 86 / 45), so it is still ahead at equal nodes. The second ends about 06:30. Booked
+  until 09:00 on 2027-01-01; mark the row done, then add both to the write-up's tables
+  (PR #24), `steps.csv` and the page.
+- Next, not yet agreed with the user: more data for 10x128 (the store holds 424 shards, about
+  1.7 billion positions), with the anneal kept at a tenth or longer.
 
-**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $38.31 for
-chessbot up to the evening of 2026-12-31. The 10x128 long run's box cost $9.49, of which
-$6.45 was traffic (see the gotchas); the 15x192 box cost $6.78, of which $0.91 traffic. Vast
-credit: $7.11 at 21:05 on 2026-12-31.
+**Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $40.23 for
+chessbot up to 2027-01-01. The 10x128 long run's box cost $9.49, of which $6.45 was traffic
+(see the gotchas); the 15x192 box $6.78; the recipe test $1.92. Vast credit: $5.20 at 01:50
+on 2027-01-01. When a driver fetches large files from a Korean box to mercury it gets about
+0.5 MB/s: fetch only what is needed before the release, or the box idles meanwhile.
 
 ## State on 2026-12-30 (afternoon)
 
