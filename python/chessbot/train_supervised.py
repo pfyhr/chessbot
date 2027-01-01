@@ -47,8 +47,20 @@ from chessbot.pipeline import unpack_obs
 from chessbot.train_chess import pick_device
 
 
-def sparse_losses(policy_logits, wdl_logits, idx, p, wdl_target):
-    logp = F.log_softmax(policy_logits.float(), dim=-1).gather(1, idx)
+def sparse_losses(policy_logits, wdl_logits, idx, p, wdl_target, mask_illegal=False):
+    """Policy and value cross-entropy against sparse targets.
+
+    `idx` lists each position's legal moves, padded with index 0 where `p` is 0.
+    By default the softmax runs over every output, so the net also pays for mass
+    it leaves on illegal moves. With `mask_illegal` it runs over the legal moves
+    only, which is what the search does with the logits and what Lc0 trains on.
+    """
+    if mask_illegal:
+        pad = (p == 0) & (idx == 0)
+        legal = policy_logits.float().gather(1, idx).masked_fill(pad, -1e9)
+        logp = F.log_softmax(legal, dim=-1)
+    else:
+        logp = F.log_softmax(policy_logits.float(), dim=-1).gather(1, idx)
     policy = -(p * logp).sum(1).mean()
     value = -(wdl_target * F.log_softmax(wdl_logits.float(), dim=-1)).sum(1).mean()
     return policy, value
@@ -80,13 +92,13 @@ def to_device(b: dict, device: str, value_mix: float):
 
 
 @torch.no_grad()
-def evaluate(net, batches, device, value_mix):
+def evaluate(net, batches, device, value_mix, mask_illegal=False):
     net.eval()
     tot = {"policy": 0.0, "value": 0.0, "top1": 0.0}
     for b in batches:
         x, idx, p, wdl = to_device(b, device, value_mix)
         logits, wl = net(x)
-        pl, vl = sparse_losses(logits, wl, idx, p, wdl)
+        pl, vl = sparse_losses(logits, wl, idx, p, wdl, mask_illegal)
         tot["policy"] += pl.item()
         tot["value"] += vl.item()
         # Does the net's favourite legal move match the target's favourite?
@@ -137,12 +149,12 @@ class Branch:
                     net=self.net.state_dict(), opt=self.opt.state_dict())
 
 
-def train_step(fwd, opt, amp, x, idx, p, wdl, lr):
+def train_step(fwd, opt, amp, x, idx, p, wdl, lr, mask_illegal=False):
     for g in opt.param_groups:
         g["lr"] = lr
     with amp:
         logits, wl = fwd(x)
-    pl, vl = sparse_losses(logits, wl, idx, p, wdl)
+    pl, vl = sparse_losses(logits, wl, idx, p, wdl, mask_illegal)
     opt.zero_grad(set_to_none=True)
     (pl + vl).backward()
     opt.step()
@@ -174,6 +186,8 @@ def main(argv=None):
     ap.add_argument("--max-hours", type=float, default=None,
                     help="stop at this wall clock (checkpointing first)")
     ap.add_argument("--value-mix", type=float, default=0.0)
+    ap.add_argument("--mask-illegal", action="store_true",
+                    help="policy loss over the legal moves only (see sparse_losses)")
     ap.add_argument("--extra", nargs="+", default=None,
                     help="--data: more shards, drawn apart from the rest (e.g. lines labelled by a teacher)")
     ap.add_argument("--extra-share", type=float, default=0.25, help="the part of each batch taken from --extra")
@@ -317,14 +331,14 @@ def main(argv=None):
             else:
                 lr = a.lr * min(1.0, (step + 1) / a.warmup) * 0.5 * (
                     1 + math.cos(math.pi * min(step, a.steps) / a.steps))
-            pl, vl = train_step(fwd, opt, amp, x, idx, p, wdl, lr)
+            pl, vl = train_step(fwd, opt, amp, x, idx, p, wdl, lr, a.mask_illegal)
             # Accumulate on the device: .item() here would sync every step.
             run["policy"] += pl.detach()
             run["value"] += vl.detach()
             run["n"] += 1
         for br in branches:
             train_step(br.fwd, br.opt, amp, x, idx, p, wdl,
-                       branch_lr(seen, br.start, br.length, a.lr))
+                       branch_lr(seen, br.start, br.length, a.lr), a.mask_illegal)
         step += 1
         seen += a.batch
 
@@ -337,7 +351,7 @@ def main(argv=None):
 
         # Finish branches that have annealed.
         for br in [br for br in branches if seen >= br.start + br.length]:
-            ev = evaluate(br.net, val_batches, device, a.value_mix)
+            ev = evaluate(br.net, val_batches, device, a.value_mix, a.mask_illegal)
             write_row(dict(kind="branch", branch=br.label, step=step, positions=seen,
                            hours=round((time.time() - t0) / 3600, 4),
                            val_policy=ev["policy"], val_value=ev["value"], val_top1=ev["top1"]))
@@ -347,7 +361,7 @@ def main(argv=None):
             done_branches.add(br.label)
 
         if main_live and step % a.eval_every == 0:
-            ev = evaluate(net, val_batches, device, a.value_mix)
+            ev = evaluate(net, val_batches, device, a.value_mix, a.mask_illegal)
             write_row(dict(kind="main", step=step, positions=seen, hours=round(hours, 4), lr=lr,
                            train_policy=float(run["policy"]) / max(1, run["n"]),
                            train_value=float(run["value"]) / max(1, run["n"]),
@@ -365,7 +379,7 @@ def main(argv=None):
 
     meta.update(step=step, positions=seen)
     if main_end is None:
-        ev = evaluate(net, val_batches, device, a.value_mix)
+        ev = evaluate(net, val_batches, device, a.value_mix, a.mask_illegal)
         write_row(dict(kind="main", step=step, positions=seen,
                        hours=round((time.time() - t0) / 3600, 4), lr=lr,
                        val_policy=ev["policy"], val_value=ev["value"], val_top1=ev["top1"],
