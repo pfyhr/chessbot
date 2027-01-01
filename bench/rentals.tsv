@@ -45,4 +45,5 @@ day	instance	run	hours	usd
 2026-12-31	69050625	RTX_5090-n2k	3.15	1.31
 2026-12-31	69122738	RTX_5090-n3	13.96	6.78
 2027-01-01	69251271	RTX_5090-n4	4.36	1.92
-# since 2026-12-20: $45.00 charged, $40.22 of it on boxes with a rent_bench log
+2027-01-01	69338214	RTX_5090-n5	6.79	3.13
+# since 2026-12-20: $48.13 charged, $43.35 of it on boxes with a rent_bench log
