@@ -119,25 +119,10 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
   the box's buffer, without a retry. A keeper on mercury and a standby push on jupiter were
   prepared for a power cut at home and not needed; `~/repos/chessbot-n1/runs/n3-backup/` on
   jupiter holds only the scripts now.
-- **Running on jupiter since 21:05 on 2026-12-31**: two matches at 800 nodes, 15x192 against
-  10x128 at 1020M and at 680M (`jchain.sh "n3-1020 n2-1020 7601" "n3-680 n2-680 7602"`,
-  output `runs/jchain4.out`, results in `runs/j.log`, raw files in `runs/matches/`). Booked
-  until 09:00 on 2027-01-01; mark the row done, then add the results to the write-up's table
-  (PR #24), `steps.csv` and the page.
-- **Recipe test (done 01:40 on 2027-01-01)**, in the same write-up (section "Recipe test",
-  logs in `recipe/`). Three arms from `resume.pt` over the same 136M unseen positions: a
-  lower held rate (`low`, 5e-4) and a long anneal (`long`, over all 136M) are equal and beat
-  a short anneal (`std`, 27M) by 0.33 ± 0.05 points of top-1. Neither gains more over the
-  1020M copy than the net's earlier slope, so the schedule's tail is not what holds 15x192
-  back. Keep the anneal at a tenth of the mark or longer. Files on mercury:
-  `~/repos/chessbot/runs/n4/{std,low,long}/branch_*.pt`, and `std/resume.pt`, `low/resume.pt`
-  (main lines at 1231M).
-- **Running on jupiter since 21:05 on 2026-12-31**: two matches at 800 nodes, 15x192 against
-  10x128 (`jchain.sh "n3-1020 n2-1020 7601" "n3-680 n2-680 7602"`, results in `runs/j.log`,
-  raw files in `runs/matches/`). The first is in: at 1020M 15x192 wins by 42 ± 40
-  (69 / 86 / 45), so it is still ahead at equal nodes. The second ends about 06:30. Booked
-  until 09:00 on 2027-01-01; mark the row done, then add both to the write-up's tables
-  (PR #24), `steps.csv` and the page.
+- **At 800 nodes on jupiter** (200 games each, done 05:28 on 2027-01-01, booking row marked
+  done): 15x192 against 10x128 at equal data, +3 ± 35 at 680M (61 / 80 / 59) and +42 ± 40
+  at 1020M (69 / 86 / 45); the size study had +76 ± 40 at 340M. Ahead at equal nodes by a
+  few tens of Elo at most, less than the 50 to 60 its speed costs at the clock.
 - Next, not yet agreed with the user: more data for 10x128 (the store holds 424 shards, about
   1.7 billion positions), with the anneal kept at a tenth or longer.
 

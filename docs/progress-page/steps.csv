@@ -16,3 +16,5 @@ Long run 10x128 at 1020M at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 n
 15x192 long run at 1020M,Long run 10x128 at 1020M,5+0.05 on the card,200,13,135,52,-69,26
 15x192 long run at 680M,Long run 10x128 at 680M,5+0.05 on the card,200,17,132,51,-60,28
 15x192 long run at 1020M,Lc0 96x8 net in our engine,5+0.05 on the card,200,34,115,51,-30,32
+15x192 long run at 1020M at 800 nodes,Long run 10x128 at 1020M at 800 nodes,800 nodes,200,69,86,45,42,40
+15x192 long run at 680M at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 nodes,200,61,80,59,3,35
