@@ -152,6 +152,25 @@ tested on our side yet.
 - **Also**: a moves-left head as an extra task; mish instead of relu; and for the nets that
   carry Lc0 today a transformer body with smolgen (our `attn` trunk has none of that).
 
+**Running since 08:13 on 2027-01-01: the policy-head screening** (user: "Go for that
+screening run"). Box 69338214, 5090 under a 7800X3D in South Korea, $0.401/h, 80 GB disk,
+watchdog at 8 h (about 16:00). The size study's recipe and data (first 92 shards, 374M
+positions), four arms one after another: `r15-conv` (15x192, conv policy head), `r10-conv`
+(10x128, conv head), `r10-conv-mask` (conv head, `--mask-illegal`), `r10-conv-mask-mix`
+(the same with `--value-mix 0.3`). About 7 h and $3.30.
+
+- Trainer change on branch `policy-screen` (worktree `chessbot-lc0fast`, pushed, no PR yet):
+  `--mask-illegal`, with `tests/test_masked_policy_loss.py`; `bench/val_large.py` now reports
+  the policy loss both ways (`policy_legal` is the one to compare masked nets on).
+- Scripts: scratchpad `n5/` and `~/repos/chessbot/runs/n5/` (`run5.sh` drives; log
+  `runs/n5/fetch.log`); diskdatorn pushes with `push5.sh` (`push5.log`). The driver puts this
+  branch's `train_supervised.py` over the box's copy.
+- When it ends the four annealed nets are in `runs/n5/*/branch_340M.pt` and the box is
+  released. Then: `bench/val_large.py` on them with the 340M nets of the long runs
+  (`runs/n2/res-10x128/branch_340M.pt`, `runs/n3/res-15x192/branch_340M.pt`), matches at 800
+  nodes on jupiter (book first), and a write-up. The question is whether 15x192 pulls ahead
+  of 10x128 once the policy head grows with the trunk.
+
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $40.23 for
 chessbot up to 2027-01-01. The 10x128 long run's box cost $9.49, of which $6.45 was traffic
 (see the gotchas); the 15x192 box $6.78; the recipe test $1.92. Vast credit: $5.20 at 01:50
