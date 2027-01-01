@@ -126,6 +126,32 @@ annealed at 340M, 680M and 1020M: top-1 47.9, 49.3, 50.5 %.
 - Next, not yet agreed with the user: more data for 10x128 (the store holds 424 shards, about
   1.7 billion positions), with the anneal kept at a tenth or longer.
 
+**Lc0's training code, read on 2027-01-01** (`github.com/LeelaChessZero/lczero-training`,
+`tf/tfprocess.py`, `tf/chunkparser.py`, `docs/example.textproto`, `docs/heads.md`; a copy is
+in the scratchpad `lc0src/`, read only, never run). Our residual net is Lc0's old one
+(SE blocks, WDL value head 32 channels to 128 to 3) except for what follows. None of these is
+tested on our side yet.
+
+- **Policy head.** Ours (`fc`): 1x1 conv to 32 channels, then one dense layer 2048 to 4672.
+  The 2048 features are the same whatever the trunk's width, so a wider trunk feeds the same
+  bottleneck. Lc0's default for residual nets is a 3x3 conv at the trunk's width then a conv
+  to the move planes; our `--policy-head conv` is that head and has not been used in the
+  size study or the long runs. Lc0's newer nets use an attention policy head.
+- **Policy loss.** Lc0 masks illegal moves before the softmax (`illegal_moves: MASK`); ours
+  takes the softmax over all 4672 outputs.
+- **Value target.** Ours is the game result (`--value-mix 0`). Lc0 mixes in the search value
+  (`q_ratio`), repairs results after blunders (`deblunder_threshold`) and rescores with
+  tablebases. Our shards store the search value, so `--value-mix` is free to try.
+- **Sampling.** Lc0 takes about 3 % of a game's positions at each visit
+  (`position_sampling_rate: 0.03`); we take every position once, so 1.1 billion positions
+  are about 8 million games.
+- **Optimiser.** Lc0's residual nets: SGD with Nesterov momentum, rate in steps, weight
+  averaging (SWA), batch renorm. Its current trainer: NadamW with beta2 0.98, weight decay on
+  the heads only, gradient clipping at 10, rate 1e-3 after a warm-up. Ours: AdamW with
+  default betas, decay 1e-4 on everything, no clipping, no averaging.
+- **Also**: a moves-left head as an extra task; mish instead of relu; and for the nets that
+  carry Lc0 today a transformer body with smolgen (our `attn` trunk has none of that).
+
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $40.23 for
 chessbot up to 2027-01-01. The 10x128 long run's box cost $9.49, of which $6.45 was traffic
 (see the gotchas); the 15x192 box $6.78; the recipe test $1.92. Vast credit: $5.20 at 01:50
