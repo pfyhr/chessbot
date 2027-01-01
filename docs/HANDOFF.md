@@ -70,7 +70,8 @@ phase profile and the one-graph TensorRT call. Write-ups: `bench/results/2026-12
   stop speed work and put the effort in the net.
 
 **Data store: diskdatorn** (the user's home NAS, `ssh pontus@diskdatorn` over Tailscale;
-4 cores, 7.8 GB RAM, Wi-Fi). Touch only `/mnt/st3raid/chessbot` there. It holds 288
+4 cores, 7.8 GB RAM, Wi-Fi). This paragraph is from 2026-12-30: the store has since moved to
+`/mnt/scratch1/chessbot` (see "diskdatorn storage" above); touch only that there. It holds 288
 converted Lc0 shards (about 1168M positions, 151 GB) in `lc0-store/`, the validation shard
 in `lc0-val/`, and a download of 136 more (`fetch2.sh`, four connections; Lc0's storage
 answers most requests with HTTP 525, so it trickles). Disk: 120 MB/s write, 130 to 200
@@ -185,11 +186,19 @@ positions with the policy loss over legal moves (`bench/val_large.py`, `policy_l
   to the write-up's "Matches at 800 nodes", `steps.csv` and the page, open the PR.
 - Box 69338214, 6.79 h, $3.13 as charged.
 
-**diskdatorn storage (2027-01-01).** The store stays on `/mnt/st3raid/chessbot` (221 GB; the
-user had a move to jupiter started and then cancelled it, and the shards are kept, used ones
-included). A scratch disk was added the same day: `/mnt/scratch1`, 2.7 TB free, an old
-single disk without RAID or backup, for replaceable data only; check `mountpoint -q
-/mnt/scratch1` before writing. Nothing of ours is on it yet. New Lc0 downloads belong there.
+**diskdatorn storage (2027-01-01).** The store is on **`/mnt/scratch1/chessbot`** since 20:26:
+moved from `/mnt/st3raid/chessbot` with the user's OK (sha256 of all 3,456 files identical,
+then deleted on st3raid; nothing of ours is left there). `/mnt/scratch1` is an old single 3 TB
+disk without RAID or backup, for replaceable data only; check `mountpoint -q /mnt/scratch1`
+before writing. The user gave it to this session and said to fetch and store more data there
+as we see fit.
+
+- **Running since 20:28**: `fetch3.sh` there (`fetch3.log`, 3 connections) downloads and
+  converts the 320 files of `want3.txt`, to bring the store from 424 shards (1.7 billion
+  positions) to about 744 (3 billion). The 136 files before took 10 hours.
+- The older scripts on mercury and in the write-ups (`push*.sh`, `start*.sh`, `fetch2.sh`)
+  have `/mnt/st3raid/chessbot` in them: change `D=` to `/mnt/scratch1/chessbot` before
+  reusing one. `all.txt` there lists the 3,098 files Lc0's storage had for test80 in 2025.
 
 **Rented boxes** are in `docs/progress-page/rentals.csv`, as Vast charged them: $43.36 for
 chessbot up to 2027-01-01 (10x128 long run $9.49, of which $6.45 traffic; 15x192 run $6.78;
