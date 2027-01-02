@@ -1,0 +1,8 @@
+{"net": "s-6x96", "blocks": 6, "channels": 96, "top1": 46.898, "top1_se": 0.096, "policy": 2.0966, "policy_legal": 2.0938, "value": 0.6828, "seconds": 18}
+{"net": "s-10x128", "blocks": 10, "channels": 128, "top1": 47.996, "top1_se": 0.094, "policy": 2.0719, "policy_legal": 2.0694, "value": 0.6804, "seconds": 39}
+{"net": "s-15x192", "blocks": 15, "channels": 192, "top1": 48.389, "top1_se": 0.093, "policy": 2.0584, "policy_legal": 2.0562, "value": 0.6833, "seconds": 108}
+{"net": "s-attn", "blocks": 10, "channels": 256, "top1": 47.768, "top1_se": 0.101, "policy": 2.0735, "policy_legal": 2.0716, "value": 0.6873, "seconds": 165}
+{"net": "r10-680", "blocks": 10, "channels": 128, "top1": 49.575, "top1_se": 0.094, "policy": 2.0289, "policy_legal": 2.0272, "value": 0.6719, "seconds": 39}
+{"net": "r10-1020", "blocks": 10, "channels": 128, "top1": 50.557, "top1_se": 0.096, "policy": 2.01, "policy_legal": 2.0086, "value": 0.668, "seconds": 40}
+{"net": "r15-680", "blocks": 15, "channels": 192, "top1": 49.946, "top1_se": 0.094, "policy": 2.0219, "policy_legal": 2.0203, "value": 0.6718, "seconds": 109}
+{"net": "r15-1020", "blocks": 15, "channels": 192, "top1": 50.582, "top1_se": 0.091, "policy": 2.0063, "policy_legal": 2.0049, "value": 0.6672, "seconds": 108}
