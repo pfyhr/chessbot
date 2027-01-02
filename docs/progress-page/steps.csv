@@ -18,3 +18,7 @@ Long run 10x128 at 1020M at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 n
 15x192 long run at 1020M,Lc0 96x8 net in our engine,5+0.05 on the card,200,34,115,51,-30,32
 15x192 long run at 1020M at 800 nodes,Long run 10x128 at 1020M at 800 nodes,800 nodes,200,69,86,45,42,40
 15x192 long run at 680M at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 nodes,200,61,80,59,3,35
+10x128 conv head masked loss value mix at 800 nodes,Long run 10x128 at 340M at 800 nodes,800 nodes,200,104,66,30,135,40
+10x128 conv head masked loss value mix at 800 nodes,Long run 10x128 at 680M at 800 nodes,800 nodes,200,70,73,57,23,32
+10x128 conv head at 800 nodes,Long run 10x128 at 340M at 800 nodes,800 nodes,200,66,81,53,23,36
+15x192 conv head at 800 nodes,10x128 conv head at 800 nodes,800 nodes,200,62,72,66,-7,37

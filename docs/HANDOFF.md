@@ -154,8 +154,7 @@ tested on our side yet.
   carry Lc0 today a transformer body with smolgen (our `attn` trunk has none of that).
 
 **The policy-head screening (2027-01-01, done)**: `bench/results/2027-01-01-policy-head-screen`
-on branch `policy-screen` (worktree `chessbot-lc0fast`, pushed, stacked on `long-run-15x192`,
-no PR yet). Size study's recipe and data, 374M positions, scored on 307,200 validation
+on branch `policy-screen` (worktree `chessbot-lc0fast`, PR #25, stacked on #24). Size study's recipe and data, 374M positions, scored on 307,200 validation
 positions with the policy loss over legal moves (`bench/val_large.py`, `policy_legal`):
 
 | net | top-1 | policy loss | value loss |
@@ -179,11 +178,12 @@ positions with the policy loss over legal moves (`bench/val_large.py`, `policy_l
 - Nets on mercury: `~/repos/chessbot/runs/n5/*/branch_340M.pt`; on jupiter as
   `runs/n0/{r10-conv,r15-conv,r10-conv-mask,r10-conv-mask-mix}/gen1.pt`. The size study's
   four nets are copied to `~/repos/chessbot/runs/n1-nets/` on mercury.
-- **Running on jupiter since 15:00 on 2027-01-01** (booked until 07:00 on 2027-01-02, beside
-  another project's row that allows it): `jchain.sh "r10-conv-mask-mix n2-340 7701"
-  "r10-conv n2-340 7702" "r10-conv-mask-mix n2-680 7703" "r15-conv r10-conv 7704"`, 200 games
-  each at 800 nodes; results in `runs/j.log`. When done: mark the row done, add the results
-  to the write-up's "Matches at 800 nodes", `steps.csv` and the page, open the PR.
+- **At 800 nodes on jupiter** (200 games each, done 07:54 on 2027-01-02, booking marked done):
+  the net with all three changes against the old recipe on the same data **+135 ± 40**
+  (104 / 66 / 30), against the old recipe's 680M copy +23 ± 32; conv head alone against the
+  old 340M copy +23 ± 36; **15x192 conv against 10x128 conv -7 ± 37**. Play confirms the
+  value mix; the larger net still shows no lead.
+- PR #25 (`policy-screen`, stacked on #24).
 - Box 69338214, 6.79 h, $3.13 as charged.
 
 **diskdatorn storage (2027-01-01).** The store is on **`/mnt/scratch1/chessbot`** since 20:26:
@@ -193,7 +193,7 @@ disk without RAID or backup, for replaceable data only; check `mountpoint -q /mn
 before writing. The user gave it to this session and said to fetch and store more data there
 as we see fit.
 
-- **Running since 20:28**: `fetch3.sh` there (`fetch3.log`, 3 connections) downloads and
+- **Running since 20:28 on 2027-01-01** (212 of 320 converted at 07:58 on 2027-01-02): `fetch3.sh` there (`fetch3.log`, 3 connections) downloads and
   converts the 320 files of `want3.txt`, to bring the store from 424 shards (1.7 billion
   positions) to about 744 (3 billion). The 136 files before took 10 hours.
 - The older scripts on mercury and in the write-ups (`push*.sh`, `start*.sh`, `fetch2.sh`)
