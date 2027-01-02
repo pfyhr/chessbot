@@ -1,0 +1,481 @@
+Indexing opening suite...
+Started game 4 of 200 (r10-conv vs r15-conv)
+Started game 1 of 200 (r15-conv vs r10-conv)
+Started game 7 of 200 (r15-conv vs r10-conv)
+Started game 3 of 200 (r15-conv vs r10-conv)
+Started game 6 of 200 (r10-conv vs r15-conv)
+Started game 5 of 200 (r15-conv vs r10-conv)
+Started game 9 of 200 (r15-conv vs r10-conv)
+Started game 2 of 200 (r10-conv vs r15-conv)
+Started game 8 of 200 (r10-conv vs r15-conv)
+Finished game 8 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 10 of 200 (r10-conv vs r15-conv)
+Finished game 7 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 11 of 200 (r15-conv vs r10-conv)
+Finished game 6 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 12 of 200 (r10-conv vs r15-conv)
+Finished game 1 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 13 of 200 (r15-conv vs r10-conv)
+Finished game 5 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 14 of 200 (r10-conv vs r15-conv)
+Finished game 4 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 15 of 200 (r15-conv vs r10-conv)
+Finished game 10 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 16 of 200 (r10-conv vs r15-conv)
+Finished game 2 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 17 of 200 (r15-conv vs r10-conv)
+Finished game 3 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 18 of 200 (r10-conv vs r15-conv)
+Finished game 11 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 19 of 200 (r15-conv vs r10-conv)
+Finished game 12 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 20 of 200 (r10-conv vs r15-conv)
+Finished game 19 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 21 of 200 (r15-conv vs r10-conv)
+Finished game 9 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 22 of 200 (r10-conv vs r15-conv)
+Finished game 13 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 23 of 200 (r15-conv vs r10-conv)
+Finished game 15 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 24 of 200 (r10-conv vs r15-conv)
+Finished game 20 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -24.86 +/- 155.22, nElo: -31.20 +/- 181.99
+LOS: 36.84 %, DrawRatio: 14.29 %, PairsRatio: 1.00
+Games: 14, Wins: 3, Losses: 4, Draws: 7, Points: 6.5 (46.43 %)
+Ptnml(0-2): [1, 2, 1, 3, 0], WL/DD Ratio: 0.00
+--------------------------------------------------
+Started game 25 of 200 (r15-conv vs r10-conv)
+Finished game 22 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 26 of 200 (r10-conv vs r15-conv)
+Finished game 24 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 27 of 200 (r15-conv vs r10-conv)
+Finished game 14 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 28 of 200 (r10-conv vs r15-conv)
+Finished game 16 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 29 of 200 (r15-conv vs r10-conv)
+Finished game 21 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 30 of 200 (r10-conv vs r15-conv)
+Finished game 17 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 31 of 200 (r15-conv vs r10-conv)
+Finished game 18 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 32 of 200 (r10-conv vs r15-conv)
+Finished game 30 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 33 of 200 (r15-conv vs r10-conv)
+Finished game 23 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 34 of 200 (r10-conv vs r15-conv)
+Finished game 25 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 35 of 200 (r15-conv vs r10-conv)
+Finished game 32 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 36 of 200 (r10-conv vs r15-conv)
+Finished game 26 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 37 of 200 (r15-conv vs r10-conv)
+Finished game 31 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 38 of 200 (r10-conv vs r15-conv)
+Finished game 33 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 39 of 200 (r15-conv vs r10-conv)
+Finished game 34 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 40 of 200 (r10-conv vs r15-conv)
+Finished game 27 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 41 of 200 (r15-conv vs r10-conv)
+Finished game 28 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 42 of 200 (r10-conv vs r15-conv)
+Finished game 35 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 43 of 200 (r15-conv vs r10-conv)
+Finished game 29 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 44 of 200 (r10-conv vs r15-conv)
+Finished game 38 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 45 of 200 (r15-conv vs r10-conv)
+Finished game 43 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 46 of 200 (r10-conv vs r15-conv)
+Finished game 36 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 47 of 200 (r15-conv vs r10-conv)
+Finished game 37 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 48 of 200 (r10-conv vs r15-conv)
+Finished game 41 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 49 of 200 (r15-conv vs r10-conv)
+Finished game 42 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 50 of 200 (r10-conv vs r15-conv)
+Finished game 44 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 51 of 200 (r15-conv vs r10-conv)
+Finished game 46 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 52 of 200 (r10-conv vs r15-conv)
+Finished game 39 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 53 of 200 (r15-conv vs r10-conv)
+Finished game 47 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 54 of 200 (r10-conv vs r15-conv)
+Finished game 45 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 55 of 200 (r15-conv vs r10-conv)
+Finished game 40 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -7.55 +/- 53.74, nElo: -14.23 +/- 100.40
+LOS: 39.06 %, DrawRatio: 56.52 %, PairsRatio: 1.00
+Games: 46, Wins: 14, Losses: 15, Draws: 17, Points: 22.5 (48.91 %)
+Ptnml(0-2): [1, 4, 13, 5, 0], WL/DD Ratio: 2.25
+--------------------------------------------------
+Started game 56 of 200 (r10-conv vs r15-conv)
+Finished game 48 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 57 of 200 (r15-conv vs r10-conv)
+Finished game 55 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 58 of 200 (r10-conv vs r15-conv)
+Finished game 49 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 59 of 200 (r15-conv vs r10-conv)
+Finished game 54 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 60 of 200 (r10-conv vs r15-conv)
+Finished game 50 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 61 of 200 (r15-conv vs r10-conv)
+Finished game 51 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 62 of 200 (r10-conv vs r15-conv)
+Finished game 56 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 63 of 200 (r15-conv vs r10-conv)
+Finished game 52 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 64 of 200 (r10-conv vs r15-conv)
+Finished game 63 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 65 of 200 (r15-conv vs r10-conv)
+Finished game 57 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 66 of 200 (r10-conv vs r15-conv)
+Finished game 58 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 67 of 200 (r15-conv vs r10-conv)
+Finished game 60 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 68 of 200 (r10-conv vs r15-conv)
+Finished game 68 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 69 of 200 (r15-conv vs r10-conv)
+Finished game 64 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 70 of 200 (r10-conv vs r15-conv)
+Finished game 59 (r15-conv vs r10-conv): 0-1 {Black mates}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -11.59 +/- 55.99, nElo: -18.36 +/- 87.91
+LOS: 34.11 %, DrawRatio: 50.00 %, PairsRatio: 0.88
+Games: 60, Wins: 17, Losses: 19, Draws: 24, Points: 29.0 (48.33 %)
+Ptnml(0-2): [2, 6, 15, 6, 1], WL/DD Ratio: 1.50
+--------------------------------------------------
+Started game 71 of 200 (r15-conv vs r10-conv)
+Finished game 62 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 72 of 200 (r10-conv vs r15-conv)
+Finished game 65 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 73 of 200 (r15-conv vs r10-conv)
+Finished game 66 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 74 of 200 (r10-conv vs r15-conv)
+Finished game 67 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 75 of 200 (r15-conv vs r10-conv)
+Finished game 72 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 76 of 200 (r10-conv vs r15-conv)
+Finished game 70 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 77 of 200 (r15-conv vs r10-conv)
+Finished game 73 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 78 of 200 (r10-conv vs r15-conv)
+Finished game 69 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 79 of 200 (r15-conv vs r10-conv)
+Finished game 74 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 80 of 200 (r10-conv vs r15-conv)
+Finished game 71 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 81 of 200 (r15-conv vs r10-conv)
+Finished game 53 (r15-conv vs r10-conv): 1/2-1/2 {Draw by fifty moves rule}
+Started game 82 of 200 (r10-conv vs r15-conv)
+Finished game 77 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 83 of 200 (r15-conv vs r10-conv)
+Finished game 75 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 84 of 200 (r10-conv vs r15-conv)
+Finished game 80 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 85 of 200 (r15-conv vs r10-conv)
+Finished game 61 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 86 of 200 (r10-conv vs r15-conv)
+Finished game 83 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 87 of 200 (r15-conv vs r10-conv)
+Finished game 78 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 88 of 200 (r10-conv vs r15-conv)
+Finished game 79 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -31.26 +/- 54.52, nElo: -44.82 +/- 77.10
+LOS: 12.73 %, DrawRatio: 46.15 %, PairsRatio: 0.75
+Games: 78, Wins: 20, Losses: 27, Draws: 31, Points: 35.5 (45.51 %)
+Ptnml(0-2): [5, 7, 18, 8, 1], WL/DD Ratio: 1.25
+--------------------------------------------------
+Started game 89 of 200 (r15-conv vs r10-conv)
+Finished game 84 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 90 of 200 (r10-conv vs r15-conv)
+Finished game 85 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 91 of 200 (r15-conv vs r10-conv)
+Finished game 76 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 92 of 200 (r10-conv vs r15-conv)
+Finished game 81 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 93 of 200 (r15-conv vs r10-conv)
+Finished game 87 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 94 of 200 (r10-conv vs r15-conv)
+Finished game 82 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 95 of 200 (r15-conv vs r10-conv)
+Finished game 86 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 96 of 200 (r10-conv vs r15-conv)
+Finished game 90 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 97 of 200 (r15-conv vs r10-conv)
+Finished game 88 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 98 of 200 (r10-conv vs r15-conv)
+Finished game 92 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 99 of 200 (r15-conv vs r10-conv)
+Finished game 91 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 100 of 200 (r10-conv vs r15-conv)
+Finished game 89 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 101 of 200 (r15-conv vs r10-conv)
+Finished game 93 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 102 of 200 (r10-conv vs r15-conv)
+Finished game 95 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 103 of 200 (r15-conv vs r10-conv)
+Finished game 94 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 104 of 200 (r10-conv vs r15-conv)
+Finished game 97 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 105 of 200 (r15-conv vs r10-conv)
+Finished game 96 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 106 of 200 (r10-conv vs r15-conv)
+Finished game 102 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 107 of 200 (r15-conv vs r10-conv)
+Finished game 101 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 108 of 200 (r10-conv vs r15-conv)
+Finished game 98 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 109 of 200 (r15-conv vs r10-conv)
+Finished game 103 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 110 of 200 (r10-conv vs r15-conv)
+Finished game 99 (r15-conv vs r10-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 111 of 200 (r15-conv vs r10-conv)
+Finished game 104 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 112 of 200 (r10-conv vs r15-conv)
+Finished game 107 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 113 of 200 (r15-conv vs r10-conv)
+Finished game 105 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 114 of 200 (r10-conv vs r15-conv)
+Finished game 110 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 115 of 200 (r15-conv vs r10-conv)
+Finished game 108 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 116 of 200 (r10-conv vs r15-conv)
+Finished game 116 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 117 of 200 (r15-conv vs r10-conv)
+Finished game 112 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 118 of 200 (r10-conv vs r15-conv)
+Finished game 100 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -0.00 +/- 50.11, nElo: 0.00 +/- 66.14
+LOS: 50.00 %, DrawRatio: 43.40 %, PairsRatio: 1.14
+Games: 106, Wins: 33, Losses: 33, Draws: 40, Points: 53.0 (50.00 %)
+Ptnml(0-2): [6, 8, 23, 12, 4], WL/DD Ratio: 1.30
+--------------------------------------------------
+Started game 119 of 200 (r15-conv vs r10-conv)
+Finished game 106 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 120 of 200 (r10-conv vs r15-conv)
+Finished game 109 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 121 of 200 (r15-conv vs r10-conv)
+Finished game 118 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 122 of 200 (r10-conv vs r15-conv)
+Finished game 117 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 123 of 200 (r15-conv vs r10-conv)
+Finished game 113 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 124 of 200 (r10-conv vs r15-conv)
+Finished game 111 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 125 of 200 (r15-conv vs r10-conv)
+Finished game 121 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 126 of 200 (r10-conv vs r15-conv)
+Finished game 114 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 127 of 200 (r15-conv vs r10-conv)
+Finished game 120 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 128 of 200 (r10-conv vs r15-conv)
+Finished game 119 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -0.00 +/- 47.89, nElo: 0.00 +/- 62.69
+LOS: 50.00 %, DrawRatio: 40.68 %, PairsRatio: 1.19
+Games: 118, Wins: 37, Losses: 37, Draws: 44, Points: 59.0 (50.00 %)
+Ptnml(0-2): [7, 9, 24, 15, 4], WL/DD Ratio: 1.40
+--------------------------------------------------
+Started game 129 of 200 (r15-conv vs r10-conv)
+Finished game 124 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 130 of 200 (r10-conv vs r15-conv)
+Finished game 125 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 131 of 200 (r15-conv vs r10-conv)
+Finished game 123 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 132 of 200 (r10-conv vs r15-conv)
+Finished game 130 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 133 of 200 (r15-conv vs r10-conv)
+Finished game 122 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 134 of 200 (r10-conv vs r15-conv)
+Finished game 132 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 135 of 200 (r15-conv vs r10-conv)
+Finished game 133 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 136 of 200 (r10-conv vs r15-conv)
+Finished game 135 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 137 of 200 (r15-conv vs r10-conv)
+Finished game 127 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 138 of 200 (r10-conv vs r15-conv)
+Finished game 131 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 139 of 200 (r15-conv vs r10-conv)
+Finished game 129 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 140 of 200 (r10-conv vs r15-conv)
+Finished game 126 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 141 of 200 (r15-conv vs r10-conv)
+Finished game 128 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 142 of 200 (r10-conv vs r15-conv)
+Finished game 136 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 143 of 200 (r15-conv vs r10-conv)
+Finished game 138 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 144 of 200 (r10-conv vs r15-conv)
+Finished game 115 (r15-conv vs r10-conv): 1/2-1/2 {Draw by stalemate}
+Started game 145 of 200 (r15-conv vs r10-conv)
+Finished game 139 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 146 of 200 (r10-conv vs r15-conv)
+Finished game 140 (r10-conv vs r15-conv): 0-1 {Black mates}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 5.11 +/- 43.88, nElo: 6.84 +/- 58.39
+LOS: 59.08 %, DrawRatio: 41.18 %, PairsRatio: 1.22
+Games: 136, Wins: 43, Losses: 41, Draws: 52, Points: 69.0 (50.74 %)
+Ptnml(0-2): [7, 11, 28, 17, 5], WL/DD Ratio: 1.33
+--------------------------------------------------
+Started game 147 of 200 (r15-conv vs r10-conv)
+Finished game 144 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 148 of 200 (r10-conv vs r15-conv)
+Finished game 137 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 149 of 200 (r15-conv vs r10-conv)
+Finished game 142 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 150 of 200 (r10-conv vs r15-conv)
+Finished game 141 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 151 of 200 (r15-conv vs r10-conv)
+Finished game 134 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 152 of 200 (r10-conv vs r15-conv)
+Finished game 143 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 153 of 200 (r15-conv vs r10-conv)
+Finished game 146 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 154 of 200 (r10-conv vs r15-conv)
+Finished game 147 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 155 of 200 (r15-conv vs r10-conv)
+Finished game 148 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 156 of 200 (r10-conv vs r15-conv)
+Finished game 149 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 157 of 200 (r15-conv vs r10-conv)
+Finished game 145 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 158 of 200 (r10-conv vs r15-conv)
+Finished game 151 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 159 of 200 (r15-conv vs r10-conv)
+Finished game 153 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 160 of 200 (r10-conv vs r15-conv)
+Finished game 152 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 161 of 200 (r15-conv vs r10-conv)
+Finished game 159 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 162 of 200 (r10-conv vs r15-conv)
+Finished game 157 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 163 of 200 (r15-conv vs r10-conv)
+Finished game 158 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 164 of 200 (r10-conv vs r15-conv)
+Finished game 155 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 165 of 200 (r15-conv vs r10-conv)
+Finished game 160 (r10-conv vs r15-conv): 0-1 {Black mates}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: 4.51 +/- 41.67, nElo: 5.97 +/- 54.87
+LOS: 58.44 %, DrawRatio: 40.26 %, PairsRatio: 1.19
+Games: 154, Wins: 49, Losses: 47, Draws: 58, Points: 78.0 (50.65 %)
+Ptnml(0-2): [8, 13, 31, 19, 6], WL/DD Ratio: 1.38
+--------------------------------------------------
+Started game 166 of 200 (r10-conv vs r15-conv)
+Finished game 150 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 167 of 200 (r15-conv vs r10-conv)
+Finished game 162 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 168 of 200 (r10-conv vs r15-conv)
+Finished game 163 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 169 of 200 (r15-conv vs r10-conv)
+Finished game 154 (r10-conv vs r15-conv): 1/2-1/2 {Draw by fifty moves rule}
+Started game 170 of 200 (r10-conv vs r15-conv)
+Finished game 164 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 171 of 200 (r15-conv vs r10-conv)
+Finished game 167 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 172 of 200 (r10-conv vs r15-conv)
+Finished game 165 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 173 of 200 (r15-conv vs r10-conv)
+Finished game 166 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 174 of 200 (r10-conv vs r15-conv)
+Finished game 156 (r10-conv vs r15-conv): 1/2-1/2 {Draw by fifty moves rule}
+Started game 175 of 200 (r15-conv vs r10-conv)
+Finished game 171 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 176 of 200 (r10-conv vs r15-conv)
+Finished game 161 (r15-conv vs r10-conv): 1/2-1/2 {Draw by fifty moves rule}
+Started game 177 of 200 (r15-conv vs r10-conv)
+Finished game 169 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 178 of 200 (r10-conv vs r15-conv)
+Finished game 170 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 179 of 200 (r15-conv vs r10-conv)
+Finished game 168 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 180 of 200 (r10-conv vs r15-conv)
+Finished game 176 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 181 of 200 (r15-conv vs r10-conv)
+Finished game 172 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 182 of 200 (r10-conv vs r15-conv)
+Finished game 177 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 183 of 200 (r15-conv vs r10-conv)
+Finished game 174 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 184 of 200 (r10-conv vs r15-conv)
+Finished game 179 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 185 of 200 (r15-conv vs r10-conv)
+Finished game 173 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 186 of 200 (r10-conv vs r15-conv)
+Finished game 185 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 187 of 200 (r15-conv vs r10-conv)
+Finished game 181 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 188 of 200 (r10-conv vs r15-conv)
+Finished game 180 (r10-conv vs r15-conv): 0-1 {Black mates}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -0.00 +/- 38.85, nElo: 0.00 +/- 51.33
+LOS: 50.00 %, DrawRatio: 40.91 %, PairsRatio: 1.08
+Games: 176, Wins: 56, Losses: 56, Draws: 64, Points: 88.0 (50.00 %)
+Ptnml(0-2): [9, 16, 36, 20, 7], WL/DD Ratio: 1.57
+--------------------------------------------------
+Started game 189 of 200 (r15-conv vs r10-conv)
+Finished game 178 (r10-conv vs r15-conv): 1/2-1/2 {Draw by insufficient mating material}
+Started game 190 of 200 (r10-conv vs r15-conv)
+Finished game 184 (r10-conv vs r15-conv): 0-1 {Black mates}
+Started game 191 of 200 (r15-conv vs r10-conv)
+Finished game 186 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 192 of 200 (r10-conv vs r15-conv)
+Finished game 183 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 193 of 200 (r15-conv vs r10-conv)
+Finished game 189 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 194 of 200 (r10-conv vs r15-conv)
+Finished game 175 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 195 of 200 (r15-conv vs r10-conv)
+Finished game 188 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Started game 196 of 200 (r10-conv vs r15-conv)
+Finished game 190 (r10-conv vs r15-conv): 1-0 {White mates}
+Started game 197 of 200 (r15-conv vs r10-conv)
+Finished game 182 (r10-conv vs r15-conv): 1/2-1/2 {Draw by stalemate}
+Started game 198 of 200 (r10-conv vs r15-conv)
+Finished game 187 (r15-conv vs r10-conv): 0-1 {Black mates}
+Started game 199 of 200 (r15-conv vs r10-conv)
+Finished game 193 (r15-conv vs r10-conv): 1-0 {White mates}
+Started game 200 of 200 (r10-conv vs r15-conv)
+Finished game 191 (r15-conv vs r10-conv): 0-1 {Black mates}
+Finished game 195 (r15-conv vs r10-conv): 1-0 {White mates}
+Finished game 192 (r10-conv vs r15-conv): 0-1 {Black mates}
+Finished game 198 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 194 (r10-conv vs r15-conv): 1-0 {White mates}
+Finished game 200 (r10-conv vs r15-conv): 1/2-1/2 {Draw by 3-fold repetition}
+Finished game 196 (r10-conv vs r15-conv): 0-1 {Black mates}
+Finished game 199 (r15-conv vs r10-conv): 1-0 {White mates}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -7.02 +/- 37.17, nElo: -9.18 +/- 48.39
+LOS: 35.51 %, DrawRatio: 40.40 %, PairsRatio: 0.97
+Games: 198, Wins: 62, Losses: 66, Draws: 70, Points: 97.0 (48.99 %)
+Ptnml(0-2): [11, 19, 40, 21, 8], WL/DD Ratio: 1.67
+--------------------------------------------------
+Finished game 197 (r15-conv vs r10-conv): 1/2-1/2 {Draw by 3-fold repetition}
+--------------------------------------------------
+Results of r15-conv vs r10-conv (800 nodes, NULL, NULL, openings-8moves-4000.epd):
+Elo: -6.95 +/- 36.80, nElo: -9.13 +/- 48.15
+LOS: 35.51 %, DrawRatio: 41.00 %, PairsRatio: 0.97
+Games: 200, Wins: 62, Losses: 66, Draws: 72, Points: 98.0 (49.00 %)
+Ptnml(0-2): [11, 19, 41, 21, 8], WL/DD Ratio: 1.56
+--------------------------------------------------
+Finished match
+Total Time: 06:46:02 (hours:minutes:seconds)
+

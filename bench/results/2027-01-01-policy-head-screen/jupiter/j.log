@@ -1,0 +1,4 @@
+2027-01-01 18:31:24 r10-conv-mask-mix against n2-340 at 800, seed 7701: Elo: 134.95 +/- 39.54, nElo: 182.49 +/- 48.15 Games: 200, Wins: 104, Losses: 30, Draws: 66, Points: 137.0 (68.50 %) ; faults 0
+2027-01-01 21:32:43 r10-conv against n2-340 at 800, seed 7702: Elo: 22.62 +/- 35.55, nElo: 30.83 +/- 48.15 Games: 200, Wins: 66, Losses: 53, Draws: 81, Points: 106.5 (53.25 %) ; faults 0
+2027-01-02 01:08:01 r10-conv-mask-mix against n2-680 at 800, seed 7703: Elo: 22.62 +/- 32.41, nElo: 33.80 +/- 48.15 Games: 200, Wins: 70, Losses: 57, Draws: 73, Points: 106.5 (53.25 %) ; faults 0
+2027-01-02 07:54:04 r15-conv against r10-conv at 800, seed 7704: Elo: -6.95 +/- 36.80, nElo: -9.13 +/- 48.15 Games: 200, Wins: 62, Losses: 66, Draws: 72, Points: 98.0 (49.00 %) ; faults 0

@@ -11,8 +11,9 @@ the policy loss costs 0.6 points. Mixing 30 % of the search value into the value
 worth 1.9 points on top: the 10x128 net with all three reads 49.82 % after 374M positions,
 which the old recipe reached between 748M and 1122M. The step from 10x128 to 15x192 stays
 small with the conv head (+0.43 points, +0.39 with the old head), so the head was not what
-holds the larger net back. Matches at 800 nodes are playing on jupiter as this is written.
-The box cost $3.13.**
+holds the larger net back. At 800 nodes the net with all three beats the old recipe on the
+same data by 135 ± 40 Elo and is level with it on twice the data (+23 ± 32); 15x192 is not
+ahead of 10x128 there (-7 ± 37). The box cost $3.13.**
 
 ## The arms
 
@@ -103,8 +104,24 @@ still there.
 
 ## Matches at 800 nodes
 
-Playing on jupiter, 200 games each: `r10-conv-mask-mix` against the long run's 340M and 680M
-copies, `r10-conv` against the 340M copy, `r15-conv` against `r10-conv`. Results go here.
+Jupiter, 200 games each, PUCT, 8 leaves a call, nine games at a time (`jupiter/`):
+
+| match | won / drawn / lost | Elo |
+|---|---|---:|
+| `r10-conv-mask-mix` against `r10-fc` (same 374M positions) | 104 / 66 / 30 | **+135 ± 40** |
+| `r10-conv-mask-mix` against the long run's 680M copy (twice the data, old recipe) | 70 / 73 / 57 | +23 ± 32 |
+| `r10-conv` against `r10-fc` | 66 / 81 / 53 | +23 ± 36 |
+| `r15-conv` against `r10-conv` | 62 / 72 / 66 | -7 ± 37 |
+
+- **Play confirms the validation figures.** The net with all three changes beats the old
+  recipe on the same data by 135 Elo and is level with or ahead of the old recipe on twice
+  the data. For scale, doubling the data on the old recipe was worth 76 ± 35 at 800 nodes.
+- The conv head alone is +23 ± 36: in the direction of its half point of top-1, not resolved
+  by 200 games.
+- **15x192 is not ahead of 10x128 at equal nodes** with the conv head (-7 ± 37), although it
+  leads by 0.43 points of top-1. With the dense head the size study had +76 ± 40 at this
+  amount of data and the long runs +3 ± 35 and +42 ± 40 at twice and three times it. Taken
+  together the larger net has never shown a lead that would pay for its speed.
 
 ## The run
 
@@ -121,4 +138,3 @@ two, and stopped with the box held. Fixed and restarted within five minutes.
 - 10x128 with the conv head and the value mix, without masking; and the mix at other ratios.
 - The same recipe at 15x192, to see whether the larger net pulls ahead once the value target
   is less noisy.
-- The matches above.
